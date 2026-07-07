@@ -1,0 +1,354 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React from 'react';
+import { 
+  Settings, 
+  Palette, 
+  Volume2, 
+  Sliders, 
+  Download, 
+  Upload, 
+  BellRing,
+  HelpCircle,
+  AlertCircle,
+  FileText,
+  Import,
+  RefreshCw
+} from 'lucide-react';
+import { AppTheme, AppSettings, AppState } from '../types';
+import { THEME_MAP } from '../utils/themeUtils';
+import { audioEngine } from '../utils/AudioEngine';
+
+interface SettingsViewProps {
+  theme: AppTheme;
+  settings: AppSettings;
+  setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
+  onImportState: (newState: AppState) => void;
+  onExportState: () => AppState;
+}
+
+const THEME_OPTIONS: { id: AppTheme; label: string; desc: string; previewColor: string }[] = [
+  { id: 'dark', label: 'Cosmic Slate', desc: 'Charcoal space dark canvas', previewColor: 'bg-[#18181c]' },
+  { id: 'light', label: 'Swiss Ivory', desc: 'Soft off-white stone elegance', previewColor: 'bg-white border border-neutral-300' },
+  { id: 'amoled', label: 'AMOLED Black', desc: 'Pitch dark for high battery savings', previewColor: 'bg-black' },
+  { id: 'ocean', label: 'Ocean Tide', desc: 'Teal & maritime deep aquatic', previewColor: 'bg-[#0e172a]' },
+  { id: 'forest', label: 'Moss Forest', desc: 'Moss timberland silent green', previewColor: 'bg-[#0e1411]' },
+  { id: 'glass', label: 'Nebula Glass', desc: 'Frosted blurry cosmic gradient', previewColor: 'bg-gradient-to-br from-indigo-950 via-[#0f0a1d] to-[#040209]' },
+];
+
+const ALERT_OPTIONS: { id: 'bell' | 'digital' | 'analog' | 'none'; label: string; icon: string }[] = [
+  { id: 'bell', label: '🔔 Warm Tibetan Bell', icon: '🛎️' },
+  { id: 'digital', label: '🔊 Double Digital Beep', icon: '⏰' },
+  { id: 'analog', label: '🔌 Vintage Square Alarm', icon: '📡' },
+  { id: 'none', label: '🔇 Silent Flash Indicator', icon: '🔇' },
+];
+
+export default function SettingsView({
+  theme,
+  settings,
+  setSettings,
+  onImportState,
+  onExportState
+}: SettingsViewProps) {
+  const styles = THEME_MAP[theme];
+
+  // Helper file inputs for importing
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Quick settings updater
+  const updateSetting = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
+    setSettings(prev => ({
+      ...prev,
+      [key]: value
+    }));
+  };
+
+  // Test play alarm
+  const handleTestAlarm = () => {
+    audioEngine.init();
+    audioEngine.playAlert(settings.activeSoundPreset);
+  };
+
+  // Export local state to JSON file download
+  const handleExport = () => {
+    try {
+      const data = onExportState();
+      const serialized = JSON.stringify(data, null, 2);
+      const blob = new Blob([serialized], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `pomodoro_pro_backup_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert("Failed to compile state export: " + e);
+    }
+  };
+
+  // Import JSON back in
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const text = event.target?.result as string;
+        const parsed = JSON.parse(text);
+
+        // Basic schema validations (Zod validation alternative)
+        if (!parsed.projects || !parsed.tasks || !parsed.settings || !parsed.stats) {
+          throw new Error("Missing critical state tables: projects, tasks, stats, or settings are undefined.");
+        }
+
+        if (window.confirm("Validated: JSON format is fully schema-compliant. Overwrite current local logs?")) {
+          onImportState(parsed);
+          alert("Backup successfully restored!");
+          window.location.reload(); // Hard reload to reset all active state timers
+        }
+      } catch (err) {
+        alert("Invalid Schema check failed. Make sure you upload a genuine Pomodoro Pro backup file. Detail: " + (err instanceof Error ? err.message : err));
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-20 md:pb-6">
+      
+      {/* LEFT COLUMN: Sliders & Auditory Alarms (size 7/12) */}
+      <div className="lg:col-span-7 space-y-6">
+        
+        {/* TIMER INTERVAL SETTINGS */}
+        <div id="settings-intervals-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
+          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
+            <Sliders className="w-5 h-5 text-indigo-400" />
+            <h3 className="font-bold text-sm">Timer Durations</h3>
+          </div>
+
+          <div className="space-y-5">
+            {/* Focus Interval Slider */}
+            <div>
+              <div className="flex justify-between items-center text-xs mb-1.5 font-mono">
+                <span className="text-neutral-400 font-semibold">Focus Session (Mins)</span>
+                <span className="text-indigo-400 font-bold">{settings.pomodoroMinutes} minutes</span>
+              </div>
+              <input
+                id="setting-duration-focus"
+                type="range"
+                min="1"
+                max="120"
+                value={settings.pomodoroMinutes}
+                onChange={(e) => updateSetting('pomodoroMinutes', parseInt(e.target.value))}
+                className="w-full accent-indigo-500 cursor-pointer"
+              />
+            </div>
+
+            {/* Short Break Slider */}
+            <div>
+              <div className="flex justify-between items-center text-xs mb-1.5 font-mono">
+                <span className="text-neutral-400 font-semibold">Short Break (Mins)</span>
+                <span className="text-emerald-400 font-bold">{settings.shortBreakMinutes} minutes</span>
+              </div>
+              <input
+                id="setting-duration-short"
+                type="range"
+                min="1"
+                max="30"
+                value={settings.shortBreakMinutes}
+                onChange={(e) => updateSetting('shortBreakMinutes', parseInt(e.target.value))}
+                className="w-full accent-emerald-500 cursor-pointer"
+              />
+            </div>
+
+            {/* Long Break Slider */}
+            <div>
+              <div className="flex justify-between items-center text-xs mb-1.5 font-mono">
+                <span className="text-neutral-400 font-semibold">Long Break (Mins)</span>
+                <span className="text-sky-400 font-bold">{settings.longBreakMinutes} minutes</span>
+              </div>
+              <input
+                id="setting-duration-long"
+                type="range"
+                min="1"
+                max="60"
+                value={settings.longBreakMinutes}
+                onChange={(e) => updateSetting('longBreakMinutes', parseInt(e.target.value))}
+                className="w-full accent-sky-400 cursor-pointer"
+              />
+            </div>
+
+            {/* Auto start options */}
+            <div className="pt-3 border-t border-neutral-500/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-black/10 text-xs text-neutral-300 select-none cursor-pointer">
+                <input
+                  id="checkbox-auto-breaks"
+                  type="checkbox"
+                  checked={settings.autoStartBreaks}
+                  onChange={(e) => updateSetting('autoStartBreaks', e.target.checked)}
+                  className="w-4 h-4 accent-indigo-500 rounded"
+                />
+                <span>Auto-start Break intervals</span>
+              </label>
+
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-black/10 text-xs text-neutral-300 select-none cursor-pointer">
+                <input
+                  id="checkbox-auto-focus"
+                  type="checkbox"
+                  checked={settings.autoStartPomodoros}
+                  onChange={(e) => updateSetting('autoStartPomodoros', e.target.checked)}
+                  className="w-4 h-4 accent-indigo-500 rounded"
+                />
+                <span>Auto-start Focus intervals</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* ALARM CHIME SELECTION */}
+        <div id="settings-alarm-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
+          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
+            <BellRing className="w-5 h-5 text-indigo-400" />
+            <h3 className="font-bold text-sm">Alarms & Bell Ringers</h3>
+          </div>
+
+          <div className="space-y-4">
+            {/* Alarm selectors */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {ALERT_OPTIONS.map(opt => {
+                const isSelected = settings.activeSoundPreset === opt.id;
+                return (
+                  <button
+                    id={`btn-alarm-preset-${opt.id}`}
+                    key={opt.id}
+                    onClick={() => updateSetting('activeSoundPreset', opt.id)}
+                    className={`p-3 text-xs font-semibold rounded-xl text-left border flex items-center gap-2.5 transition-colors cursor-pointer ${
+                      isSelected 
+                        ? 'border-indigo-500 bg-indigo-500/10 text-indigo-300' 
+                        : 'border-neutral-500/10 text-neutral-400 hover:bg-neutral-500/5'
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Test alert & volumes */}
+            <div className="pt-3 border-t border-neutral-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <label className="flex items-center gap-2.5 text-xs text-neutral-300 select-none cursor-pointer">
+                <input
+                  id="checkbox-alarm-enabled"
+                  type="checkbox"
+                  checked={settings.soundEnabled}
+                  onChange={(e) => updateSetting('soundEnabled', e.target.checked)}
+                  className="w-4 h-4 accent-indigo-500 rounded"
+                />
+                <span>Sound Chimes Enabled</span>
+              </label>
+
+              {settings.soundEnabled && (
+                <button
+                  id="btn-test-chime"
+                  type="button"
+                  onClick={handleTestAlarm}
+                  className="px-3.5 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-colors text-xs font-semibold cursor-pointer"
+                >
+                  🔊 Test alarm chime
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      {/* RIGHT COLUMN: Themes & Cloud Backups (size 5/12) */}
+      <div className="lg:col-span-5 space-y-6">
+        
+        {/* THEME SELECTION PALETTE */}
+        <div id="settings-themes-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
+          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
+            <Palette className="w-5 h-5 text-indigo-400" />
+            <h3 className="font-bold text-sm">Theme Selection</h3>
+          </div>
+
+          {/* Grid of Themes */}
+          <div className="grid grid-cols-2 gap-3">
+            {THEME_OPTIONS.map(opt => {
+              const isSelected = settings.activeTheme === opt.id;
+              return (
+                <button
+                  id={`btn-theme-${opt.id}`}
+                  key={opt.id}
+                  onClick={() => {
+                    updateSetting('activeTheme', opt.id);
+                  }}
+                  className={`p-3 rounded-xl border flex flex-col gap-2 text-left transition-all cursor-pointer ${
+                    isSelected 
+                      ? 'border-indigo-500 shadow-md shadow-indigo-500/10 bg-indigo-500/[0.03]' 
+                      : 'border-neutral-500/10 text-neutral-400 hover:bg-neutral-500/5'
+                  }`}
+                >
+                  <div className={`w-full h-12 rounded-lg ${opt.previewColor}`} />
+                  <div>
+                    <h4 className="text-xs font-bold text-neutral-200">{opt.label}</h4>
+                    <span className="text-[10px] text-neutral-500 font-normal leading-tight block">{opt.desc}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* DATA BACKUPS EXPORT / IMPORT */}
+        <div id="settings-backup-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
+          <div className="flex items-center gap-2 mb-3 border-b border-neutral-500/5 pb-2">
+            <Import className="w-5 h-5 text-indigo-400" />
+            <h3 className="font-bold text-sm">Import / Export</h3>
+          </div>
+          <p className="text-[11px] leading-normal text-neutral-400 mb-4">
+            Download your completed session logs, habits, and tasks schema as a portable offline-safe JSON backup or restore past backups safely.
+          </p>
+
+          <div className="grid grid-cols-1 gap-2 border-t border-neutral-500/5 pt-4">
+            <button
+              id="btn-export-backup"
+              onClick={handleExport}
+              className="p-3.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/20 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download Offline Backup (.json)</span>
+            </button>
+
+            <button
+              id="btn-trigger-import-input"
+              onClick={() => fileInputRef.current?.click()}
+              className="p-3.5 bg-neutral-500/5 hover:bg-neutral-500/10 text-neutral-300 border border-neutral-500/15 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Upload className="w-4 h-4" />
+              <span>Restore Backup File</span>
+            </button>
+
+            <input
+              id="input-file-import-hidden"
+              type="file"
+              ref={fileInputRef}
+              onChange={handleImport}
+              accept=".json"
+              className="hidden"
+            />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

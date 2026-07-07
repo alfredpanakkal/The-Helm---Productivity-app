@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Pro - Focus Studio</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            'glow-indigo': '0 0 20px rgba(99, 102, 241, 0.15)',
+            'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.15)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Alpine.js CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.25);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.45);
+    }
+  </style>
+</head>
+<body 
+  x-data="app()" 
+  x-init="initApp()" 
+  :class="themeClasses[activeTheme]"
+  class="min-h-screen text-neutral-200 transition-colors duration-500 font-sans"
+>
+  <div class="max-w-7xl mx-auto px-4 py-6 md:py-10 flex flex-col min-h-screen">
+    
+    <!-- HEADER BAR -->
+    <header class="flex items-center justify-between mb-8 md:mb-12 border-b border-neutral-500/10 pb-5">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 shadow-glow-indigo text-indigo-400">
+          <i data-lucide="timer" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold font-display tracking-tight text-white flex items-center gap-2">
+            <span>Pomodoro Pro</span>
+            <span class="text-[10px] uppercase font-mono bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded font-bold tracking-wider">Studio</span>
+          </h1>
+          <p class="text-xs text-neutral-400">Offline-first high-precision productivity companion</p>
+        </div>
+      </div>
+
+      <!-- Live Clock & Theme Toggles -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex flex-col text-right font-mono text-[11px] text-neutral-400 bg-neutral-500/5 px-3 py-1.5 rounded-xl border border-neutral-500/10">
+          <span class="text-neutral-200 font-semibold" x-text="liveDate"></span>
+          <span class="text-indigo-400" x-text="liveTime"></span>
+        </div>
+
+        <!-- Quick Theme Selector -->
+        <div class="relative" x-data="{ open: false }">
+          <button 
+            @click="open = !open" 
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-500/5 hover:bg-neutral-500/10 border border-neutral-500/10 text-xs font-medium cursor-pointer transition-colors"
+          >
+            <i data-lucide="palette" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span class="capitalize" x-text="activeTheme"></span>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-neutral-400"></i>
+          </button>
+          
+          <div 
+            x-show="open" 
+            @click.outside="open = false" 
+            x-transition 
+            x-cloak
+            class="absolute right-0 mt-1.5 w-40 rounded-xl bg-neutral-900 border border-neutral-800 shadow-2xl p-1.5 z-50 text-left text-xs divide-y divide-neutral-800/50"
+          >
+            <template x-for="theme in themes" :key="theme">
+              <button 
+                @click="setTheme(theme); open = false" 
+                class="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-800 capitalize transition-colors flex items-center justify-between"
+                :class="activeTheme === theme ? 'text-indigo-400 font-bold bg-indigo-500/5' : 'text-neutral-300'"
+              >
+                <span x-text="theme"></span>
+                <span x-show="activeTheme === theme" class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN TWO-COLUMN WORKSPACE -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1">
+      
+      <!-- LEFT COLUMN: COUNTDOWN TIMER & TARGET CONNECT -->
+      <section class="lg:col-span-7 flex flex-col gap-6">
+        
+        <!-- MAIN TIMER DISPLAY CARD -->
+        <div id="main-timer-card" class="rounded-3xl border border-neutral-500/10 bg-neutral-900/45 p-8 md:p-10 text-center relative overflow-hidden shadow-xl" :class="timerRunning ? 'shadow-glow-indigo' : ''">
+          <!-- Ambient decorative light glow -->
+          <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
+          
+          <!-- Mode Tabs -->
+          <div class="flex items-center justify-center gap-1 bg-black/20 p-1 rounded-2xl w-full max-w-sm mx-auto mb-8 border border-neutral-800">
+            <template x-for="(mName, mId) in modes" :key="mId">
+              <button 
+                @click="switchMode(mId)"
+                class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer"
+                :class="activeMode === mId 
+                  ? 'bg-indigo-500 text-white shadow-md' 
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-500/5'"
+                x-text="mName"
+              ></button>
+            </template>
+          </div>
+
+          <!-- Circular Arc / Numerical Countdown Display -->
+          <div class="relative w-64 h-64 mx-auto mb-8 flex items-center justify-center">
+            <!-- SVG Progress Ring background -->
+            <svg class="absolute inset-0 w-full h-full transform -rotate-95">
+              <circle 
+                cx="128" 
+                cy="128" 
+                r="116" 
+                stroke-width="6" 
+                stroke="rgba(255,255,255,0.03)" 
+                fill="transparent"
+              />
+              <circle 
+                cx="128" 
+                cy="128" 
+                r="116" 
+                stroke-width="6" 
+                stroke="currentColor" 
+                class="text-indigo-500 transition-all duration-300" 
+                fill="transparent"
+                :stroke-dasharray="2 * Math.PI * 116"
+                :stroke-dashoffset="(1 - progressPercent / 100) * (2 * Math.PI * 116)"
+              />
+            </svg>
+
+            <!-- Digital counter readings -->
+            <div class="text-center z-10">
+              <div class="text-[52px] font-display font-bold text-white tracking-tighter leading-none select-none mb-1" x-text="formattedTime"></div>
+              <div class="text-[10px] uppercase tracking-widest font-mono text-neutral-400 font-semibold" x-text="modes[activeMode] + ' phase'"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Playback Actions -->
+          <div class="flex items-center justify-center gap-4 mb-8">
+            <button 
+              @click="resetTimer()" 
+              class="p-3.5 rounded-2xl bg-neutral-800 hover:bg-neutral-700 hover:text-white border border-neutral-700/50 text-neutral-300 transition-all cursor-pointer shadow-sm active:scale-95"
+              title="Reset Timer"
+            >
+              <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </button>
+            
+            <button 
+              @click="toggleTimer()" 
+              class="py-4 px-8 rounded-2xl text-sm font-bold tracking-wider flex items-center gap-3 transition-all cursor-pointer active:scale-95 text-white"
+              :class="timerRunning 
+                ? 'bg-amber-600 hover:bg-amber-500 shadow-md' 
+                : 'bg-indigo-600 hover:bg-indigo-500 shadow-glow-indigo'"
+            >
+              <template x-if="timerRunning">
+                <span class="flex items-center gap-2"><i data-lucide="pause" class="w-5 h-5"></i> Pause</span>
+              </template>
+              <template x-if="!timerRunning">
+                <span class="flex items-center gap-2"><i data-lucide="play" class="w-5 h-5 fill-current"></i> Focus Now</span>
+              </template>
+            </button>
+
+            <button 
+              @click="skipTimer()" 
+              class="p-3.5 rounded-2xl bg-neutral-800 hover:bg-neutral-700 hover:text-white border border-neutral-700/50 text-neutral-300 transition-all cursor-pointer shadow-sm active:scale-95"
+              title="Skip Phase"
+            >
+              <i data-lucide="skip-forward" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- TARGET CONNECT WIDGET (Previous request implementation) -->
+          <div class="border-t border-neutral-800 pt-6 mt-2 max-w-md mx-auto relative z-20">
+            <!-- If task is actively connected -->
+            <template x-if="activeTask">
+              <div class="flex items-center justify-between gap-3 w-full px-4 py-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 text-indigo-300 shadow-sm text-left">
+                <div class="flex items-center gap-2 truncate">
+                  <i data-lucide="briefcase" class="w-4 h-4 text-indigo-400 shrink-0" :style="{ color: activeProject?.color || '#818cf8' }"></i>
+                  <div class="truncate">
+                    <span class="text-[9px] uppercase tracking-wider font-mono text-indigo-400 block font-semibold leading-none mb-0.5" x-text="activeProject?.name || 'Quick Task'"></span>
+                    <span class="text-xs font-semibold text-white block truncate leading-tight" x-text="activeTask.name"></span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[10px] font-mono bg-indigo-500/15 px-2 py-0.5 rounded text-indigo-300 font-bold flex items-center gap-0.5 shrink-0">
+                    <span x-text="activeTask.actualPomodoros + '/' + activeTask.estimatedPomodoros"></span>
+                    <span>🍅</span>
+                  </span>
+                  <button 
+                    @click="unbindTask()" 
+                    class="p-1 rounded-full hover:bg-indigo-500/20 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                    title="Disconnect task"
+                  >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </template>
+
+            <!-- If no task is connected -> Search / Type-to-Create Box -->
+            <template x-if="!activeTask">
+              <div class="relative w-full text-left" x-data="{ showSuggestions: false }" @click.outside="showSuggestions = false">
+                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-black/25 border border-neutral-800 focus-within:border-indigo-500/50 focus-within:ring-1 focus-within:ring-indigo-500/30 transition-all">
+                  <i data-lucide="target" class="w-4 h-4 text-neutral-400 ml-1 shrink-0"></i>
+                  <input 
+                    type="text"
+                    x-model="taskSearchInput"
+                    @focus="showSuggestions = true"
+                    @input="showSuggestions = true"
+                    @keydown.enter="createQuickTask()"
+                    placeholder="Type to create task OR select focus target..."
+                    class="w-full bg-transparent text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none"
+                  />
+                  
+                  <button 
+                    x-show="taskSearchInput" 
+                    @click="taskSearchInput = ''"
+                    class="p-1 rounded-full hover:bg-neutral-500/15 text-neutral-400 hover:text-white shrink-0"
+                  >
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+
+                  <button 
+                    @click="showSuggestions = !showSuggestions"
+                    class="p-1 rounded-full hover:bg-neutral-500/15 text-neutral-400 hover:text-white shrink-0"
+                  >
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <!-- Suggestions dropdown list -->
+                <div 
+                  x-show="showSuggestions" 
+                  x-cloak
+                  x-transition
+                  class="absolute left-0 right-0 mt-1.5 max-h-52 overflow-y-auto rounded-xl shadow-2xl bg-neutral-900 border border-neutral-800 z-50 text-xs divide-y divide-neutral-800"
+                >
+                  <!-- Quick create action -->
+                  <template x-if="taskSearchInput.trim().length > 0">
+                    <button
+                      @click="createQuickTask(); showSuggestions = false"
+                      class="w-full px-4 py-2.5 hover:bg-indigo-500/10 text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
+                    >
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                      <span>Create & Select: <strong class="text-white" x-text="'&ldquo;' + taskSearchInput.trim() + '&rdquo;'"></strong></span>
+                    </button>
+                  </template>
+
+                  <!-- Filtered Task list -->
+                  <div class="max-h-40 overflow-y-auto">
+                    <template x-for="task in getFilteredTasks()" :key="task.id">
+                      <button
+                        @click="bindTask(task.id); showSuggestions = false"
+                        class="w-full px-4 py-2.5 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
+                      >
+                        <div class="flex items-center gap-2 truncate">
+                          <span 
+                            class="w-1.5 h-1.5 rounded-full shrink-0" 
+                            :style="{ backgroundColor: getProjectColor(task.projectId) }"
+                          ></span>
+                          <span class="truncate font-medium" x-text="task.name"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 text-neutral-500 text-[10px] font-mono">
+                          <span class="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400 max-w-24 truncate" x-text="getProjectName(task.projectId)"></span>
+                          <span x-text="task.actualPomodoros + '/' + task.estimatedPomodoros + ' 🍅'"></span>
+                        </div>
+                      </button>
+                    </template>
+                  </div>
+
+                  <!-- Empty State -->
+                  <template x-if="getFilteredTasks().length === 0 && !taskSearchInput.trim()">
+                    <div class="px-4 py-4 text-neutral-500 italic text-center font-mono">
+                      No active tasks in backlog. Type to add!
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- MOTIVATIONAL QUOTE CARD -->
+        <div id="quote-panel" class="p-6 rounded-2xl bg-neutral-900/35 border border-neutral-500/10 relative overflow-hidden flex flex-col justify-center min-h-[110px]">
+          <div class="absolute -right-6 -bottom-6 text-neutral-500/5 select-none font-display text-8xl font-bold">“</div>
+          <div class="relative z-10 transition-opacity duration-500">
+            <p class="text-sm font-medium italic text-neutral-200" x-text="'&ldquo;' + activeQuote.text + '&rdquo;'"></p>
+            <p class="text-xs font-mono text-indigo-400/80 mt-1.5" x-text="'— ' + activeQuote.author"></p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: BACKLOG, CREATE & SESSION HISTORY -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- ACTIVE FOCUS BACKLOG CARD -->
+        <div id="backlog-card" class="p-6 rounded-3xl border border-neutral-500/10 bg-neutral-900/45 shadow-lg">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4 text-indigo-400"></i>
+              <span>Active Focus Backlog</span>
+            </h3>
+            <span class="text-[10px] font-mono bg-indigo-500/10 px-2 py-0.5 rounded-md text-indigo-300 font-semibold" x-text="getActiveTaskCount() + ' Active'"></span>
+          </div>
+
+          <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <template x-for="task in tasks.filter(t => t.status !== 'done')" :key="task.id">
+              <div 
+                class="p-3 rounded-xl border text-xs transition-all flex items-center justify-between gap-3"
+                :class="selectedTaskId === task.id 
+                  ? 'border-indigo-500/40 bg-indigo-500/5 shadow-xs' 
+                  : 'border-neutral-500/10 hover:border-neutral-500/20 bg-black/10'"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span 
+                      class="w-1.5 h-1.5 rounded-full shrink-0" 
+                      :style="{ backgroundColor: getProjectColor(task.projectId) }"
+                    ></span>
+                    <span class="text-[10px] font-mono text-neutral-400 truncate" x-text="getProjectName(task.projectId)"></span>
+                  </div>
+                  <p class="font-semibold text-neutral-200 truncate" :class="selectedTaskId === task.id ? 'text-indigo-200 font-bold' : ''" x-text="task.name"></p>
+                </div>
+
+                <div class="flex items-center gap-3 shrink-0">
+                  <div class="text-right font-mono text-[10px] text-neutral-400">
+                    <span class="text-neutral-300 font-bold" x-text="task.actualPomodoros + '/' + task.estimatedPomodoros + ' 🍅'"></span>
+                    <div class="text-[9px] mt-0.5 text-neutral-500" x-text="(Math.round((task.actualPomodoros * 25 / 60) * 10) / 10) + ' hrs'"></div>
+                  </div>
+
+                  <!-- Bind or Active button -->
+                  <template x-if="selectedTaskId === task.id">
+                    <div class="px-2 py-1 rounded bg-indigo-500/20 text-indigo-400 font-mono font-bold text-[9px] uppercase tracking-wider">
+                      Active
+                    </div>
+                  </template>
+                  <template x-if="selectedTaskId !== task.id">
+                    <button
+                      @click="bindTask(task.id)"
+                      class="p-1.5 rounded-lg bg-neutral-800 hover:bg-indigo-500 hover:text-white text-neutral-400 transition-all cursor-pointer"
+                      title="Bind to timer"
+                    >
+                      <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                    </button>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+            <!-- Backlog empty state -->
+            <template x-if="getActiveTaskCount() === 0">
+              <div class="text-center py-8 text-neutral-500 italic text-xs font-mono">
+                Your backlog is completely clean! Try adding or typing a new task above.
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- NEW DETAILED TASK FORM -->
+        <div id="new-task-card" class="p-6 rounded-3xl border border-neutral-500/10 bg-neutral-900/45 shadow-lg" x-data="{ expanded: false }">
+          <button 
+            @click="expanded = !expanded" 
+            class="flex items-center justify-between w-full text-sm font-semibold text-white focus:outline-none"
+          >
+            <div class="flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-400"></i>
+              <span>Create Detailed Task</span>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400 transition-transform duration-300" :class="expanded ? 'rotate-180' : ''"></i>
+          </button>
+
+          <div x-show="expanded" x-transition x-cloak class="mt-4 space-y-3.5 pt-3 border-t border-neutral-800/60">
+            <!-- Name -->
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Task Name</label>
+              <input 
+                type="text" 
+                x-model="formTaskName"
+                placeholder="What are you working on?" 
+                class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 text-white"
+              />
+            </div>
+
+            <!-- Project & Estimate -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Project</label>
+                <select 
+                  x-model="formProjectId"
+                  class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/20 text-xs focus:outline-none focus:border-indigo-500/50 text-neutral-300"
+                >
+                  <template x-for="proj in projects" :key="proj.id">
+                    <option :value="proj.id" x-text="proj.name"></option>
+                  </template>
+                </select>
+              </div>
+              
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Est. Pomodoros</label>
+                <div class="flex items-center gap-2">
+                  <input 
+                    type="number" 
+                    min="1" 
+                    max="10" 
+                    x-model="formEstimatedPomos"
+                    class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs text-center focus:outline-none focus:border-indigo-500/50 text-white"
+                  />
+                  <span class="text-sm">🍅</span>
+                </div>
+              </div>
+            </div>
+
+            <button 
+              @click="submitTaskForm(); expanded = false"
+              class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs tracking-wide transition-all shadow-md cursor-pointer mt-2"
+            >
+              Add to Backlog
+            </button>
+          </div>
+        </div>
+
+        <!-- CORE STATS QUICK VIEW -->
+        <div id="stats-card" class="p-6 rounded-3xl border border-neutral-500/10 bg-neutral-900/45 shadow-lg">
+          <h3 class="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-400"></i>
+            <span>Daily Progress Analytics</span>
+          </h3>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3 bg-black/15 rounded-2xl border border-neutral-800 text-center">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-1">Focus Mins</span>
+              <span class="text-lg font-bold font-display text-indigo-400" x-text="stats.totalMinutes">0</span>
+            </div>
+            
+            <div class="p-3 bg-black/15 rounded-2xl border border-neutral-800 text-center">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-1">Pomodoros</span>
+              <span class="text-lg font-bold font-display text-emerald-400" x-text="stats.completedPomodoros">0</span>
+            </div>
+
+            <div class="p-3 bg-black/15 rounded-2xl border border-neutral-800 text-center">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block mb-1">Streak Days</span>
+              <span class="text-lg font-bold font-display text-amber-500" x-text="stats.streakDays">1</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER SYSTEM CREDIT -->
+    <footer class="mt-auto pt-10 border-t border-neutral-500/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500 font-mono">
+      <span>Pomodoro Focus Studio Engine v2.0</span>
+      <div class="flex items-center gap-4">
+        <span>Web Audio API active</span>
+        <span>•</span>
+        <span>All data saved locally</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // PROCEDURAL AUDIO SYNTHESIZER
+    // This utilizes standard Web Audio API to play fully synthesized beep/chime/clicks
+    // without requiring any external audio assets! Truly single-file.
+    const playProceduralSound = (type) => {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        if (type === 'bell') {
+          // Glass chime/bell finish sound
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.15);
+          
+          gain.gain.setValueAtTime(0.4, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+          
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 1.2);
+        } else if (type === 'beep') {
+          // Classic double-beep alert
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(980, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + 0.08);
+          
+          const osc2 = ctx.createOscillator();
+          const gain2 = ctx.createGain();
+          osc2.connect(gain2);
+          gain2.connect(ctx.destination);
+          osc2.type = 'square';
+          osc2.frequency.setValueAtTime(980, ctx.currentTime + 0.12);
+          gain2.gain.setValueAtTime(0.15, ctx.currentTime + 0.12);
+          gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.1);
+          osc2.start(ctx.currentTime + 0.12);
+          osc2.stop(ctx.currentTime + 0.25);
+        } else if (type === 'click') {
+          // Tactile ticking/click feedback
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(250, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(20, ctx.currentTime + 0.04);
+          
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+          
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.04);
+        }
+      } catch (e) {
+        console.warn("Audio Context init/play blocked by user permissions.", e);
+      }
+    };
+
+    // MOTIVATIONAL QUOTE BANK
+    const QUOTES = [
+      { text: "Your mind is for having ideas, not holding them.", author: "David Allen" },
+      { text: "Focus is a muscle, and you build it by choosing one thing and letting go of everything else.", author: "Deep Work Guide" },
+      { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+      { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+      { text: "Great things are done by a series of small things brought together.", author: "Vincent Van Gogh" },
+      { text: "It is not that we have a short time to live, but that we waste a lot of it.", author: "Seneca" },
+      { text: "He who has a why to live can bear almost any how.", author: "Friedrich Nietzsche" }
+    ];
+
+    // THEME MAPS
+    const THEME_CLASSES = {
+      dark: 'bg-neutral-950 text-neutral-100',
+      light: 'bg-neutral-50 text-neutral-900',
+      amoled: 'bg-black text-neutral-100',
+      ocean: 'bg-slate-950 text-slate-100',
+      forest: 'bg-zinc-950 text-zinc-100'
+    };
+
+    // DEFAULT DATA CONSTANTS
+    const DEFAULT_PROJECTS = [
+      { id: 'p1', name: 'Work & Coding', color: '#6366f1' },
+      { id: 'p2', name: 'Studies & Reading', color: '#f97316' },
+      { id: 'p3', name: 'Personal Studio', color: '#10b981' }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: 't1', name: 'Focus Studio Customizer', projectId: 'p1', status: 'todo', estimatedPomodoros: 4, actualPomodoros: 1, createdAt: new Date().toISOString() },
+      { id: 't2', name: 'Review Seneca Meditations', projectId: 'p2', status: 'todo', estimatedPomodoros: 2, actualPomodoros: 0, createdAt: new Date().toISOString() },
+      { id: 't3', name: 'Procedural Audio testing', projectId: 'p3', status: 'todo', estimatedPomodoros: 3, actualPomodoros: 2, createdAt: new Date().toISOString() }
+    ];
+
+    // ALPINE CORE APP CONTROLLER
+    function app() {
+      return {
+        // App State
+        activeTheme: 'dark',
+        themes: ['dark', 'light', 'amoled', 'ocean', 'forest'],
+        themeClasses: THEME_CLASSES,
+        
+        projects: DEFAULT_PROJECTS,
+        tasks: DEFAULT_TASKS,
+        
+        // Timer logic state
+        activeMode: 'pomodoro',
+        modes: {
+          pomodoro: 'Pomodoro',
+          shortBreak: 'Short Break',
+          longBreak: 'Long Break'
+        },
+        modeDurations: {
+          pomodoro: 25 * 60,
+          shortBreak: 5 * 60,
+          longBreak: 15 * 60
+        },
+        timeLeft: 25 * 60,
+        timerRunning: false,
+        timerInterval: null,
+        
+        // Selection bindings
+        selectedTaskId: '',
+        activeTask: null,
+        activeProject: null,
+        
+        // Search & suggestions input
+        taskSearchInput: '',
+        
+        // Quick detailed creation form
+        formTaskName: '',
+        formProjectId: 'p1',
+        formEstimatedPomos: 2,
+        
+        // Header Live Clock
+        liveDate: '',
+        liveTime: '',
+        
+        // Quote
+        activeQuote: QUOTES[0],
+        
+        // User Statistics
+        stats: {
+          totalMinutes: 0,
+          completedPomodoros: 0,
+          streakDays: 1
+        },
+
+        // INITIALIZATION
+        initApp() {
+          // Initialize Lucide icons on start
+          this.$nextTick(() => {
+            if (window.lucide) {
+              window.lucide.createIcons();
+            }
+          });
+
+          // Fetch from LocalStorage if present
+          if (localStorage.getItem('pomodoro_app_theme')) {
+            this.activeTheme = localStorage.getItem('pomodoro_app_theme');
+          }
+          if (localStorage.getItem('pomodoro_app_tasks')) {
+            this.tasks = JSON.parse(localStorage.getItem('pomodoro_app_tasks'));
+          }
+          if (localStorage.getItem('pomodoro_app_stats')) {
+            this.stats = JSON.parse(localStorage.getItem('pomodoro_app_stats'));
+          }
+
+          // Prime timer based on activeMode
+          this.timeLeft = this.modeDurations[this.activeMode];
+
+          // Launch Live Clock update
+          this.updateClock();
+          setInterval(() => this.updateClock(), 1000);
+
+          // Quote cycler
+          setInterval(() => {
+            const randomIndex = Math.floor(Math.random() * QUOTES.length);
+            this.activeQuote = QUOTES[randomIndex];
+          }, 15000);
+        },
+
+        // THEME DISPATCHER
+        setTheme(themeName) {
+          this.activeTheme = themeName;
+          localStorage.setItem('pomodoro_app_theme', themeName);
+          playProceduralSound('click');
+        },
+
+        // CLOCK SYSTEM
+        updateClock() {
+          const now = new Date();
+          const optionsDate = { weekday: 'short', month: 'short', day: 'numeric' };
+          this.liveDate = now.toLocaleDateString('en-US', optionsDate);
+          
+          let hrs = now.getHours();
+          const mins = String(now.getMinutes()).padStart(2, '0');
+          const ampm = hrs >= 12 ? 'PM' : 'AM';
+          hrs = hrs % 12 || 12;
+          this.liveTime = `${hrs}:${mins} ${ampm}`;
+        },
+
+        // GETTERS & CONVERTERS
+        getProjectColor(projectId) {
+          const p = this.projects.find(proj => proj.id === projectId);
+          return p ? p.color : '#a3a3a3';
+        },
+
+        getProjectName(projectId) {
+          const p = this.projects.find(proj => proj.id === projectId);
+          return p ? p.name : 'Personal Studio';
+        },
+
+        getActiveTaskCount() {
+          return this.tasks.filter(t => t.status !== 'done').length;
+        },
+
+        getFilteredTasks() {
+          const input = this.taskSearchInput.toLowerCase().trim();
+          return this.tasks.filter(t => {
+            const matchesSearch = t.name.toLowerCase().includes(input);
+            const isActive = t.status !== 'done';
+            return matchesSearch && isActive;
+          });
+        },
+
+        // TASK CONNECTOR & STATE ACTIONS
+        bindTask(taskId) {
+          this.selectedTaskId = taskId;
+          this.activeTask = this.tasks.find(t => t.id === taskId) || null;
+          this.activeProject = this.activeTask 
+            ? this.projects.find(p => p.id === this.activeTask.projectId) || null
+            : null;
+          
+          this.taskSearchInput = '';
+          playProceduralSound('click');
+          
+          this.$nextTick(() => {
+            if (window.lucide) window.lucide.createIcons();
+          });
+        },
+
+        unbindTask() {
+          this.selectedTaskId = '';
+          this.activeTask = null;
+          this.activeProject = null;
+          playProceduralSound('click');
+        },
+
+        createQuickTask() {
+          if (!this.taskSearchInput.trim()) return;
+          const newId = 't_' + Date.now();
+          const newTask = {
+            id: newId,
+            name: this.taskSearchInput.trim(),
+            projectId: 'p1', // Default Work Project
+            status: 'todo',
+            estimatedPomodoros: 2,
+            actualPomodoros: 0,
+            createdAt: new Date().toISOString()
+          };
+
+          this.tasks.unshift(newTask);
+          this.saveTasksToLocalStorage();
+          this.bindTask(newId);
+          playProceduralSound('beep');
+        },
+
+        submitTaskForm() {
+          if (!this.formTaskName.trim()) return;
+          const newId = 't_' + Date.now();
+          const newTask = {
+            id: newId,
+            name: this.formTaskName.trim(),
+            projectId: this.formProjectId,
+            status: 'todo',
+            estimatedPomodoros: parseInt(this.formEstimatedPomos) || 2,
+            actualPomodoros: 0,
+            createdAt: new Date().toISOString()
+          };
+
+          this.tasks.unshift(newTask);
+          this.saveTasksToLocalStorage();
+          this.formTaskName = '';
+          playProceduralSound('beep');
+        },
+
+        saveTasksToLocalStorage() {
+          localStorage.setItem('pomodoro_app_tasks', JSON.stringify(this.tasks));
+        },
+
+        saveStatsToLocalStorage() {
+          localStorage.setItem('pomodoro_app_stats', JSON.stringify(this.stats));
+        },
+
+        // TIMER ACTIONS & TICK CONTROLLER
+        switchMode(modeId) {
+          this.timerRunning = false;
+          if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+          }
+          this.activeMode = modeId;
+          this.timeLeft = this.modeDurations[modeId];
+          playProceduralSound('click');
+        },
+
+        get progressPercent() {
+          const total = this.modeDurations[this.activeMode];
+          return ((total - this.timeLeft) / total) * 100;
+        },
+
+        get formattedTime() {
+          const mins = Math.floor(this.timeLeft / 60);
+          const secs = this.timeLeft % 60;
+          return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        },
+
+        toggleTimer() {
+          if (this.timerRunning) {
+            // Pause
+            this.timerRunning = false;
+            if (this.timerInterval) {
+              clearInterval(this.timerInterval);
+              this.timerInterval = null;
+            }
+            playProceduralSound('click');
+          } else {
+            // Start Focus session
+            this.timerRunning = true;
+            playProceduralSound('click');
+            this.timerInterval = setInterval(() => {
+              if (this.timeLeft > 0) {
+                this.timeLeft--;
+                
+                // Document title countdown helper
+                document.title = `(${this.formattedTime}) Pomodoro Pro`;
+              } else {
+                // Completed!
+                this.onPhaseComplete();
+              }
+            }, 1000);
+          }
+        },
+
+        resetTimer() {
+          this.timerRunning = false;
+          if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+          }
+          this.timeLeft = this.modeDurations[this.activeMode];
+          document.title = "Pomodoro Pro - Focus Studio";
+          playProceduralSound('click');
+        },
+
+        skipTimer() {
+          this.onPhaseComplete();
+        },
+
+        onPhaseComplete() {
+          this.timerRunning = false;
+          if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+          }
+          
+          document.title = "Done! - Pomodoro Pro";
+          playProceduralSound('bell');
+
+          // Record Stats
+          if (this.activeMode === 'pomodoro') {
+            this.stats.completedPomodoros++;
+            const durationMins = Math.round(this.modeDurations.pomodoro / 60);
+            this.stats.totalMinutes += durationMins;
+
+            // Increment connected task pomodoros
+            if (this.activeTask) {
+              this.activeTask.actualPomodoros++;
+              this.saveTasksToLocalStorage();
+            }
+          }
+
+          this.saveStatsToLocalStorage();
+
+          // Auto roll to next appropriate phase
+          if (this.activeMode === 'pomodoro') {
+            // Switch to break
+            if (this.stats.completedPomodoros % 4 === 0) {
+              this.switchMode('longBreak');
+            } else {
+              this.switchMode('shortBreak');
+            }
+          } else {
+            // Switch to focus session
+            this.switchMode('pomodoro');
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
