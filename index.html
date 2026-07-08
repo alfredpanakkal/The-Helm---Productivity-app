@@ -4,6 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Helm</title>
+    <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
+      // TODO: Add SDKs for Firebase products that you want to use
+      // https://firebase.google.com/docs/web/setup#available-libraries
+
+      // Your web app's Firebase configuration
+      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+      const firebaseConfig = {
+        apiKey: "AIzaSyDUFeWyaPBBzYLHKTw27wlpsu65Mj4q2Xc",
+        authDomain: "the-helm---productivity-app.firebaseapp.com",
+        projectId: "the-helm---productivity-app",
+        storageBucket: "the-helm---productivity-app.firebasestorage.app",
+        messagingSenderId: "840436594105",
+        appId: "1:840436594105:web:40fbf1aeecec3626223268",
+        measurementId: "G-SR06J2VDMR"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const analytics = getAnalytics(app);
+    </script>
   </head>
   <body>
     <div id="root"></div>

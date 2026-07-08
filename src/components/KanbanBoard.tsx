@@ -13,9 +13,13 @@ import {
   AlertTriangle,
   Move,
   CheckCircle,
-  Briefcase
+  Briefcase,
+  Plus,
+  X,
+  PlusCircle,
+  FolderPlus
 } from 'lucide-react';
-import { Task, Project, TaskStatus, AppTheme } from '../types';
+import { Task, Project, TaskStatus, AppTheme, Priority, Subtask } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 
 interface KanbanBoardProps {
@@ -23,6 +27,7 @@ interface KanbanBoardProps {
   tasks: Task[];
   projects: Project[];
   setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
+  setProjects?: React.Dispatch<React.SetStateAction<Project[]>>;
   onAwardXP?: (amount: number, reason: string) => void;
 }
 
@@ -39,12 +44,37 @@ export default function KanbanBoard({
   tasks,
   projects,
   setTasks,
+  setProjects,
   onAwardXP
 }: KanbanBoardProps) {
   const styles = THEME_MAP[theme];
 
   // Drag and Drop HTML5 tracking states
   const [draggedTaskId, setDraggedTaskId] = React.useState<string | null>(null);
+
+  // Add Task Modal & Form States
+  const [showAddTaskModal, setShowAddTaskModal] = React.useState(false);
+  const [taskName, setTaskName] = React.useState('');
+  const [taskDesc, setTaskDesc] = React.useState('');
+  const [taskPriority, setTaskPriority] = React.useState<Priority>('medium');
+  const [taskEst, setTaskEst] = React.useState(2);
+  const [taskDueDate, setTaskDueDate] = React.useState(new Date().toISOString().split('T')[0]);
+  const [taskStatus, setTaskStatus] = React.useState<TaskStatus>('todo');
+  const [taskProjId, setTaskProjId] = React.useState(projects[0]?.id || '');
+  const [subtasks, setSubtasks] = React.useState<string[]>([]);
+  const [subtaskInput, setSubtaskInput] = React.useState('');
+
+  // Inline project creation state inside add task form
+  const [isCreatingProj, setIsCreatingProj] = React.useState(false);
+  const [newProjName, setNewProjName] = React.useState('');
+  const [newProjColor, setNewProjColor] = React.useState('#6366f1');
+
+  // Keep taskProjId synced if projects load late
+  React.useEffect(() => {
+    if (projects.length > 0 && !taskProjId) {
+      setTaskProjId(projects[0].id);
+    }
+  }, [projects, taskProjId]);
 
   const handleDragStart = (e: React.DragEvent, id: string) => {
     setDraggedTaskId(id);
@@ -97,16 +127,128 @@ export default function KanbanBoard({
     }
   };
 
+  // Open task creator modal with a preselected column/status
+  const openAddTask = (status: TaskStatus) => {
+    setTaskStatus(status);
+    if (projects.length > 0) {
+      setTaskProjId(projects[0].id);
+    } else {
+      setTaskProjId('');
+    }
+    setSubtasks([]);
+    setSubtaskInput('');
+    setIsCreatingProj(false);
+    setNewProjName('');
+    setShowAddTaskModal(true);
+  };
+
+  // Subtask helper methods
+  const handleAddSubtask = () => {
+    if (!subtaskInput.trim()) return;
+    setSubtasks(prev => [...prev, subtaskInput.trim()]);
+    setSubtaskInput('');
+  };
+
+  const handleRemoveSubtask = (index: number) => {
+    setSubtasks(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Submit new task
+  const handleCreateTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!taskName.trim()) return;
+
+    let finalProjId = taskProjId;
+
+    // 1. Create a project inline if requested or if there are absolutely no projects
+    if (isCreatingProj && newProjName.trim() && setProjects) {
+      const newProjId = 'p_' + Date.now();
+      const newProj = {
+        id: newProjId,
+        name: newProjName.trim(),
+        description: 'Auto-created from Kanban',
+        color: newProjColor,
+        icon: 'Code',
+        status: 'active' as const,
+        createdAt: new Date().toISOString()
+      };
+      setProjects(prev => [...prev, newProj]);
+      finalProjId = newProjId;
+    } else if (projects.length === 0 && setProjects) {
+      // Create a default project
+      const newProjId = 'p_' + Date.now();
+      const newProj = {
+        id: newProjId,
+        name: 'General Tasks',
+        description: 'Workspace backlog auto-created',
+        color: '#6366f1',
+        icon: 'Code',
+        status: 'active' as const,
+        createdAt: new Date().toISOString()
+      };
+      setProjects(prev => [...prev, newProj]);
+      finalProjId = newProjId;
+    } else if (!finalProjId && projects.length > 0) {
+      finalProjId = projects[0].id;
+    }
+
+    // 2. Format subtasks
+    const formattedSubtasks: Subtask[] = subtasks.map((text, idx) => ({
+      id: `ts_${Date.now()}_${idx}`,
+      name: text,
+      completed: false
+    }));
+
+    // 3. Create task
+    const newTask: Task = {
+      id: 't_' + Date.now(),
+      name: taskName.trim(),
+      description: taskDesc.trim(),
+      priority: taskPriority,
+      status: taskStatus,
+      dueDate: taskDueDate,
+      projectId: finalProjId,
+      estimatedPomodoros: taskEst,
+      actualPomodoros: 0,
+      subtasks: formattedSubtasks,
+      createdAt: new Date().toISOString()
+    };
+
+    setTasks(prev => [...prev, newTask]);
+
+    // 4. Reset form & close modal
+    setTaskName('');
+    setTaskDesc('');
+    setTaskPriority('medium');
+    setTaskEst(2);
+    setSubtasks([]);
+    setSubtaskInput('');
+    setIsCreatingProj(false);
+    setNewProjName('');
+    setShowAddTaskModal(false);
+  };
+
   return (
-    <div className="space-y-4 pb-24 md:pb-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-neutral-500/10 pb-4">
+    <div className="space-y-4 pb-24 md:pb-6 relative">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-500/10 pb-4">
         <div>
           <h2 className="font-bold tracking-tight text-lg">Interactive Kanban Flow</h2>
           <p className="text-xs text-neutral-400">Drag & drop cards or tap controls on mobile to transition statuses.</p>
         </div>
-        <div className="flex items-center gap-2.5 font-mono text-[11px] text-amber-500/90 font-semibold bg-amber-500/5 px-3 py-1.5 rounded-lg border border-amber-500/15">
-          <AlertTriangle className="w-3.5 h-3.5" />
-          <span>Doing column WIP limit is strictly enforced (Max 3)</span>
+        
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-amber-500/90 font-semibold bg-amber-500/5 px-3 py-1.5 rounded-lg border border-amber-500/15">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span>Doing column WIP limit is strictly enforced (Max 3)</span>
+          </div>
+
+          <button
+            id="btn-kanban-global-add"
+            onClick={() => openAddTask('todo')}
+            className="px-3.5 py-1.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer shadow-md shadow-indigo-500/10"
+          >
+            <Plus className="w-4 h-4" /> Add Task
+          </button>
         </div>
       </div>
 
@@ -130,19 +272,29 @@ export default function KanbanBoard({
             >
               {/* Column Header */}
               <div className="flex items-center justify-between mb-3.5 border-b border-neutral-500/5 pb-2 shrink-0">
-                <div>
+                <div className="min-w-0 pr-1">
                   <h3 className="font-bold text-xs tracking-wide uppercase flex items-center gap-1.5">
-                    {col.id === 'done' && <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />}
-                    <span>{col.label}</span>
+                    {col.id === 'done' && <CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                    <span className="truncate">{col.label}</span>
                   </h3>
-                  <span className="text-[10px] text-neutral-500 font-mono block">{col.description}</span>
+                  <span className="text-[10px] text-neutral-500 font-mono block truncate">{col.description}</span>
                 </div>
                 
-                <span className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] ${
-                  isOverLimit ? 'bg-amber-500 text-black animate-pulse' : 'bg-neutral-500/15 text-neutral-400'
-                }`}>
-                  {colTasks.length} {col.limit ? `of ${col.limit}` : ''}
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    id={`btn-col-add-task-${col.id}`}
+                    onClick={() => openAddTask(col.id)}
+                    className="p-1 rounded-lg hover:bg-neutral-500/10 text-neutral-500 hover:text-indigo-400 transition-colors cursor-pointer"
+                    title={`Add task directly to ${col.label}`}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                  <span className={`px-2 py-0.5 rounded-full font-mono font-bold text-[10px] ${
+                    isOverLimit ? 'bg-amber-500 text-black animate-pulse' : 'bg-neutral-500/15 text-neutral-400'
+                  }`}>
+                    {colTasks.length} {col.limit ? `of ${col.limit}` : ''}
+                  </span>
+                </div>
               </div>
 
               {/* Warnings */}
@@ -254,6 +406,248 @@ export default function KanbanBoard({
           );
         })}
       </div>
+
+      {/* RENDER ADD TASK POPUP DIALOG MODAL */}
+      {showAddTaskModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+          <div 
+            id="modal-add-task-container"
+            className={`w-full max-w-lg rounded-2xl p-6 ${styles.cardBg} border ${styles.border} shadow-2xl relative overflow-y-auto max-h-[90vh]`}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between mb-4 border-b border-neutral-500/10 pb-3">
+              <div>
+                <h3 className="text-md font-bold tracking-tight text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                  <PlusCircle className="w-5 h-5 text-indigo-500" />
+                  <span>Create Focus Task</span>
+                </h3>
+                <p className="text-xs text-neutral-400">Add a new item to your Kanban board</p>
+              </div>
+              <button
+                onClick={() => setShowAddTaskModal(false)}
+                className="p-1.5 rounded-lg hover:bg-neutral-500/10 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+                aria-label="Close task form"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Body / Form */}
+            <form onSubmit={handleCreateTask} className="space-y-4">
+              <div>
+                <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Task Title</label>
+                <input
+                  id="kanban-task-name"
+                  type="text"
+                  required
+                  placeholder="e.g. Code database interface layer"
+                  value={taskName}
+                  onChange={(e) => setTaskName(e.target.value)}
+                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Description</label>
+                <textarea
+                  id="kanban-task-desc"
+                  placeholder="Task goals, links, details..."
+                  value={taskDesc}
+                  onChange={(e) => setTaskDesc(e.target.value)}
+                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs h-16 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Project Selector or Inline Creator */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-mono font-bold text-neutral-400 block">Parent Project</label>
+                    <button
+                      type="button"
+                      onClick={() => setIsCreatingProj(!isCreatingProj)}
+                      className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold font-mono flex items-center gap-1 cursor-pointer"
+                    >
+                      {isCreatingProj ? 'Choose Existing' : '+ New Folder'}
+                    </button>
+                  </div>
+
+                  {isCreatingProj ? (
+                    <div className="p-3 bg-black/10 border border-neutral-500/10 rounded-xl space-y-2">
+                      <input
+                        id="kanban-new-proj-name"
+                        type="text"
+                        placeholder="New folder title..."
+                        value={newProjName}
+                        onChange={(e) => setNewProjName(e.target.value)}
+                        className="w-full p-2 bg-neutral-100 dark:bg-black/35 border border-neutral-200 dark:border-neutral-500/20 rounded-lg text-[11px] focus:outline-none text-neutral-800 dark:text-white"
+                      />
+                      <div className="flex gap-1.5 items-center justify-between">
+                        <span className="text-[10px] text-neutral-400 font-mono">Accent:</span>
+                        <div className="flex gap-1">
+                          {['#6366f1', '#f97316', '#10b981', '#3b82f6', '#ec4899'].map(c => (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() => setNewProjColor(c)}
+                              className="w-4 h-4 rounded-full border border-white/10 hover:scale-110 transition-transform cursor-pointer"
+                              style={{ backgroundColor: c, boxShadow: newProjColor === c ? '0 0 4px white' : 'none' }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      {projects.length === 0 ? (
+                        <div className="p-2.5 bg-indigo-500/5 text-indigo-400 rounded-xl text-[11px] border border-indigo-500/15 leading-snug">
+                          No folders found. A default <strong>'General Tasks'</strong> folder will be created automatically.
+                        </div>
+                      ) : (
+                        <select
+                          id="kanban-task-project-id"
+                          value={taskProjId}
+                          onChange={(e) => setTaskProjId(e.target.value)}
+                          className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                        >
+                          {projects.map(p => (
+                            <option key={p.id} value={p.id}>{p.name}</option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Column/Status Selector */}
+                <div>
+                  <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Kanban Column</label>
+                  <select
+                    id="kanban-task-status"
+                    value={taskStatus}
+                    onChange={(e) => setTaskStatus(e.target.value as TaskStatus)}
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                  >
+                    {COLUMNS.map(col => (
+                      <option key={col.id} value={col.id}>{col.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Priority</label>
+                  <select
+                    id="kanban-task-priority"
+                    value={taskPriority}
+                    onChange={(e) => setTaskPriority(e.target.value as Priority)}
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                  >
+                    <option value="low">☕ Low</option>
+                    <option value="medium">⚡ Medium</option>
+                    <option value="high">🔥 High</option>
+                    <option value="urgent">🚨 Urgent</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Est. Pomodoros (🍅)</label>
+                  <input
+                    id="kanban-task-estimate"
+                    type="number"
+                    min="1"
+                    max="15"
+                    value={taskEst}
+                    onChange={(e) => setTaskEst(parseInt(e.target.value) || 2)}
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Due Date</label>
+                  <input
+                    id="kanban-task-due-date"
+                    type="date"
+                    value={taskDueDate}
+                    onChange={(e) => setTaskDueDate(e.target.value)}
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                  />
+                </div>
+              </div>
+
+              {/* Subtask additions nested inside Task Creator */}
+              <div className="border-t border-neutral-500/5 pt-3">
+                <label className="text-xs font-mono font-bold text-neutral-400 block mb-1.5">Checklist / Subtasks</label>
+                <div className="flex gap-2">
+                  <input
+                    id="kanban-subtask-draft"
+                    type="text"
+                    placeholder="e.g. Write unit tests"
+                    value={subtaskInput}
+                    onChange={(e) => setSubtaskInput(e.target.value)}
+                    className="flex-1 p-2 bg-neutral-100 dark:bg-black/25 border border-neutral-200 dark:border-neutral-500/20 rounded-lg text-xs focus:outline-none text-neutral-800 dark:text-white"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddSubtask();
+                      }
+                    }}
+                  />
+                  <button
+                    id="btn-kanban-add-form-subtask"
+                    type="button"
+                    onClick={handleAddSubtask}
+                    className="px-3.5 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                  >
+                    Add Item
+                  </button>
+                </div>
+
+                {subtasks.length > 0 && (
+                  <ul className="mt-3 space-y-1.5">
+                    {subtasks.map((text, idx) => (
+                      <li key={idx} className="flex items-center justify-between px-3 py-2 bg-black/10 rounded-lg text-xs border border-neutral-500/5">
+                        <span className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                          <span className="text-neutral-700 dark:text-neutral-300">{text}</span>
+                        </span>
+                        <button
+                          id={`btn-kanban-remove-form-subtask-${idx}`}
+                          type="button"
+                          onClick={() => handleRemoveSubtask(idx)}
+                          className="text-red-400 hover:text-red-500 cursor-pointer text-xs"
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="flex gap-2.5 justify-end pt-4 border-t border-neutral-500/10">
+                <button
+                  id="btn-kanban-cancel-task"
+                  type="button"
+                  onClick={() => setShowAddTaskModal(false)}
+                  className="px-4 py-2 hover:bg-neutral-500/10 text-xs text-neutral-400 rounded-xl cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  id="btn-kanban-submit-task"
+                  type="submit"
+                  className="px-5 py-2 bg-indigo-500 text-white hover:bg-indigo-600 font-semibold text-xs rounded-xl cursor-pointer"
+                >
+                  Save & Place Task
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+

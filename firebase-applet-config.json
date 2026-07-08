@@ -1,10 +1,10 @@
 {
-  "projectId": "seraphic-point-xlsxp",
-  "appId": "1:1087256918416:web:1a08f1e24b146d60df9b15",
-  "apiKey": "AIzaSyCiSULtPhBv5rvIPDaOtejecmGpqqcyPAI",
-  "authDomain": "seraphic-point-xlsxp.firebaseapp.com",
+  "projectId": "the-helm---productivity-app",
+  "appId": "1:840436594105:web:40fbf1aeecec3626223268",
+  "apiKey": "AIzaSyDUFeWyaPBBzYLHKTw27wlpsu65Mj4q2Xc",
+  "authDomain": "the-helm---productivity-app.firebaseapp.com",
   "firestoreDatabaseId": "ai-studio-pomodoropro-619c8bb0-aedf-4d80-b015-626ba76a5cb9",
-  "storageBucket": "seraphic-point-xlsxp.firebasestorage.app",
-  "messagingSenderId": "1087256918416",
-  "measurementId": ""
+  "storageBucket": "the-helm---productivity-app.firebasestorage.app",
+  "messagingSenderId": "840436594105",
+  "measurementId": "G-SR06J2VDMR"
 }

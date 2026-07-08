@@ -273,33 +273,33 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     <div id="music-player-panel" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-pink-500/10 text-pink-500">
+          <div className="p-2.5 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-500">
             <Music4 className="w-5.5 h-5.5" />
           </div>
           <div>
             <h2 className="font-bold text-lg tracking-tight">Focus Soundscape</h2>
-            <p className="text-xs text-neutral-400">Procedural audio synthesizer — 100% offline</p>
+            <p className="text-xs text-slate-500 dark:text-neutral-400">Procedural audio synthesizer — 100% offline</p>
           </div>
         </div>
         {isPlaying ? (
           <button
             id="music-stop-btn"
             onClick={stopAllAmbient}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 border border-red-500/20 text-xs font-semibold hover:bg-red-500/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-600 dark:text-red-500 border border-red-500/20 text-xs font-semibold hover:bg-red-500/20 transition-all cursor-pointer"
           >
             <Square className="w-3.5 h-3.5 fill-current" />
             Stop Synth
           </button>
         ) : (
-          <span className="text-xs text-neutral-400 flex items-center gap-1.5 font-mono">
-            <span className="w-2 h-2 rounded-full bg-neutral-600"></span> IDLE
+          <span className="text-xs text-slate-500 dark:text-neutral-400 flex items-center gap-1.5 font-mono">
+            <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-neutral-600"></span> IDLE
           </span>
         )}
       </div>
 
       {/* Real-time Web Audio Synthesizer Visualizer */}
       <div className="mb-6">
-        <div className="relative rounded-xl overflow-hidden bg-neutral-100/30 dark:bg-black/25 p-2 border border-neutral-500/5">
+        <div className="relative rounded-xl overflow-hidden bg-slate-100/50 dark:bg-black/25 p-2 border border-slate-200 dark:border-neutral-500/5">
           <canvas
             ref={canvasRef}
             className="w-full block"
@@ -315,8 +315,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('rainyStudy')}
           className={`px-3 py-2.5 rounded-xl border text-xs font-medium transition-all text-center cursor-pointer ${
             volumeSettings.rain > 0 && volumeSettings.noise > 0
-              ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400 font-semibold'
-              : 'border-neutral-500/10 hover:bg-neutral-500/5'
+              ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-semibold'
+              : 'border-slate-200 dark:border-neutral-500/10 hover:bg-slate-50 dark:hover:bg-neutral-500/5'
           }`}
         >
           🌧️ Rainy Cafe
@@ -326,8 +326,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('forestCabin')}
           className={`px-3 py-2.5 rounded-xl border text-xs font-medium transition-all text-center cursor-pointer ${
             volumeSettings.forest > 0
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-semibold'
-              : 'border-neutral-500/10 hover:bg-neutral-500/5'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold'
+              : 'border-slate-200 dark:border-neutral-500/10 hover:bg-slate-50 dark:hover:bg-neutral-500/5'
           }`}
         >
           🌲 Pine Forest
@@ -337,8 +337,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('oceanFocus')}
           className={`px-3 py-2.5 rounded-xl border text-xs font-medium transition-all text-center cursor-pointer ${
             volumeSettings.waves > 0
-              ? 'bg-sky-500/10 border-sky-500/30 text-sky-400 font-semibold'
-              : 'border-neutral-500/10 hover:bg-neutral-500/5'
+              ? 'bg-sky-500/10 border-sky-500/30 text-sky-600 dark:text-sky-400 font-semibold'
+              : 'border-slate-200 dark:border-neutral-500/10 hover:bg-slate-50 dark:hover:bg-neutral-500/5'
           }`}
         >
           🌊 Surf Focus
@@ -348,8 +348,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('whiteOut')}
           className={`px-3 py-2.5 rounded-xl border text-xs font-medium transition-all text-center cursor-pointer ${
             volumeSettings.noise > 0 && volumeSettings.rain === 0
-              ? 'bg-pink-500/10 border-pink-500/30 text-pink-400 font-semibold'
-              : 'border-neutral-500/10 hover:bg-neutral-500/5'
+              ? 'bg-pink-500/10 border-pink-500/30 text-pink-600 dark:text-pink-400 font-semibold'
+              : 'border-slate-200 dark:border-neutral-500/10 hover:bg-slate-50 dark:hover:bg-neutral-500/5'
           }`}
         >
           🎚️ Brown Noise
@@ -359,13 +359,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       {/* Main Mixers */}
       <div className="space-y-4">
         {/* Master Volume */}
-        <div className={`p-4 rounded-xl border ${styles.border} bg-neutral-500/5`}>
+        <div className={`p-4 rounded-xl border ${styles.border} bg-slate-500/5`}>
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2 text-sm font-semibold">
-              {volumeSettings.master > 0 ? <Volume2 className="w-4 h-4 text-indigo-400" /> : <VolumeX className="w-4 h-4 text-neutral-500" />}
+              {volumeSettings.master > 0 ? <Volume2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
               <span>Master Gain</span>
             </div>
-            <span className="text-xs font-mono font-bold text-indigo-400 tabular-nums">{volumeSettings.master}%</span>
+            <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">{volumeSettings.master}%</span>
           </div>
           <input
             id="slider-volume-master"
@@ -374,20 +374,20 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             max="100"
             value={volumeSettings.master}
             onChange={(e) => handleVolumeChange('master', parseInt(e.target.value))}
-            className="w-full accent-indigo-500 cursor-pointer"
+            className="w-full accent-indigo-600 dark:accent-indigo-500 cursor-pointer"
           />
         </div>
 
         {/* 4 Procedural Channels */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Channel 1: Rain */}
-          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.rain > 0 ? 'bg-[#3b82f6]/5' : ''}`}>
+          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.rain > 0 ? 'bg-blue-500/10' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <CloudRain className={`w-4 h-4 ${volumeSettings.rain > 0 ? 'text-[#3b82f6]' : 'text-neutral-500'}`} />
+                <CloudRain className={`w-4 h-4 ${volumeSettings.rain > 0 ? 'text-blue-600 dark:text-[#3b82f6]' : 'text-slate-500'}`} />
                 <span>Rain Shower</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.rain}%</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-neutral-400 tabular-nums">{volumeSettings.rain}%</span>
             </div>
             <input
               id="slider-volume-rain"
@@ -396,18 +396,18 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.rain}
               onChange={(e) => handleVolumeChange('rain', parseInt(e.target.value))}
-              className="w-full accent-[#3b82f6] cursor-pointer"
+              className="w-full accent-blue-600 dark:accent-[#3b82f6] cursor-pointer"
             />
           </div>
 
           {/* Channel 2: Forest */}
-          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.forest > 0 ? 'bg-emerald-500/5' : ''}`}>
+          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.forest > 0 ? 'bg-emerald-500/10' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <Trees className={`w-4 h-4 ${volumeSettings.forest > 0 ? 'text-emerald-500' : 'text-neutral-500'}`} />
+                <Trees className={`w-4 h-4 ${volumeSettings.forest > 0 ? 'text-emerald-600 dark:text-emerald-500' : 'text-slate-500'}`} />
                 <span>Woodlands & Birds</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.forest}%</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-neutral-400 tabular-nums">{volumeSettings.forest}%</span>
             </div>
             <input
               id="slider-volume-forest"
@@ -416,18 +416,18 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.forest}
               onChange={(e) => handleVolumeChange('forest', parseInt(e.target.value))}
-              className="w-full accent-emerald-500 cursor-pointer"
+              className="w-full accent-emerald-600 dark:accent-emerald-500 cursor-pointer"
             />
           </div>
 
           {/* Channel 3: Ocean */}
-          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.waves > 0 ? 'bg-sky-500/5' : ''}`}>
+          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.waves > 0 ? 'bg-sky-500/10' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <Waves className={`w-4 h-4 ${volumeSettings.waves > 0 ? 'text-sky-400' : 'text-neutral-500'}`} />
+                <Waves className={`w-4 h-4 ${volumeSettings.waves > 0 ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500'}`} />
                 <span>Ocean Tides LFO</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.waves}%</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-neutral-400 tabular-nums">{volumeSettings.waves}%</span>
             </div>
             <input
               id="slider-volume-waves"
@@ -436,18 +436,18 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.waves}
               onChange={(e) => handleVolumeChange('waves', parseInt(e.target.value))}
-              className="w-full accent-sky-400 cursor-pointer"
+              className="w-full accent-sky-600 dark:accent-sky-400 cursor-pointer"
             />
           </div>
 
           {/* Channel 4: Brown Noise */}
-          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.noise > 0 ? 'bg-pink-500/5' : ''}`}>
+          <div className={`p-4 rounded-xl border ${styles.border} transition-colors ${volumeSettings.noise > 0 ? 'bg-pink-500/10' : ''}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <Radio className={`w-4 h-4 ${volumeSettings.noise > 0 ? 'text-pink-400' : 'text-neutral-500'}`} />
+                <Radio className={`w-4 h-4 ${volumeSettings.noise > 0 ? 'text-pink-600 dark:text-pink-400' : 'text-slate-500'}`} />
                 <span>Deep Brown Focus</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.noise}%</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-neutral-400 tabular-nums">{volumeSettings.noise}%</span>
             </div>
             <input
               id="slider-volume-noise"
@@ -456,7 +456,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.noise}
               onChange={(e) => handleVolumeChange('noise', parseInt(e.target.value))}
-              className="w-full accent-pink-400 cursor-pointer"
+              className="w-full accent-pink-600 dark:accent-pink-400 cursor-pointer"
             />
           </div>
         </div>

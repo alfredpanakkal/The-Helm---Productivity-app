@@ -16,7 +16,7 @@ const THEME_ACCENT_COLORS: Record<string, string> = {
   ocean: '#0ea5e9',
   forest: '#10b981',
   glass: '#ec4899',
-  light: '#6366f1', // fallback, though light is removed
+  light: '#0056D2', // High-visibility royal blue for contrast on light backgrounds
 };
 
 interface Particle {
@@ -42,6 +42,7 @@ export default function InteractiveBackground({ theme }: InteractiveBackgroundPr
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const mouseRef = React.useRef<{ x: number; y: number }>({ x: -1000, y: -1000 });
   const targetColor = THEME_ACCENT_COLORS[theme] || '#6366f1';
+  const isLight = theme === 'light';
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -155,7 +156,7 @@ export default function InteractiveBackground({ theme }: InteractiveBackgroundPr
           const dist = Math.sqrt(dx * dx + dy * dy);
 
           if (dist < 130) {
-            const alpha = (1 - dist / 130) * 0.08;
+            const alpha = (1 - dist / 130) * (isLight ? 0.16 : 0.08);
             ctx.strokeStyle = targetColor;
             ctx.globalAlpha = alpha;
             ctx.beginPath();
@@ -187,7 +188,7 @@ export default function InteractiveBackground({ theme }: InteractiveBackgroundPr
           p.x -= (dx / dist) * force * 0.9;
           p.y -= (dy / dist) * force * 0.9;
           // Increase glowing intensity near cursor
-          p.alpha = Math.min(1, p.baseAlpha + force * 0.4);
+          p.alpha = Math.min(1, p.baseAlpha + force * (isLight ? 0.6 : 0.4));
         } else {
           // Return to base alpha
           if (p.baseAlpha > 0) {
@@ -250,7 +251,7 @@ export default function InteractiveBackground({ theme }: InteractiveBackgroundPr
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0"
-      style={{ mixBlendMode: 'screen' }}
+      style={{ mixBlendMode: isLight ? 'multiply' : 'screen', opacity: isLight ? 0.85 : 1 }}
     />
   );
 }

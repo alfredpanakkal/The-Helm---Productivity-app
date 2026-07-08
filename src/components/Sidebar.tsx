@@ -86,7 +86,7 @@ export default function Sidebar({
               </div>
               <div>
                 <h1 style={{ fontSize: '21px' }} className="font-bold tracking-tight text-lg">The Helm</h1>
-                <span style={{ fontSize: '8px' }} className="text-[10px] font-mono tracking-widest text-indigo-400 font-semibold uppercase">V1.2 Premium</span>
+                <span style={{ fontSize: '8px' }} className="text-[10px] font-mono tracking-widest text-indigo-600 dark:text-indigo-400 font-semibold uppercase">V1.2 Premium</span>
               </div>
             </div>
           )}
@@ -106,10 +106,10 @@ export default function Sidebar({
 
         {/* Level & XP widget */}
         {!isCollapsed ? (
-          <div className={`m-4 p-4 rounded-xl border ${styles.border} bg-neutral-100 dark:bg-black/10`}>
+          <div className={`m-4 p-4 rounded-xl border ${styles.border} bg-slate-50 dark:bg-black/10`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-sm">
+                <div className="w-8 h-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">
                   {level}
                 </div>
                 <div>
@@ -117,14 +117,14 @@ export default function Sidebar({
                   <div className="text-[10px] opacity-75 font-mono tabular-nums">{xp} / {xpNeeded} XP</div>
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-amber-500 text-xs font-bold font-mono tabular-nums">
+              <div className="flex items-center gap-1 text-amber-600 dark:text-amber-500 text-xs font-bold font-mono tabular-nums">
                 <Zap className="w-3.5 h-3.5 fill-current" />
                 {streak}d
               </div>
             </div>
-            <div className="w-full bg-neutral-500/20 rounded-full h-1.5 overflow-hidden">
+            <div className="w-full bg-slate-200 dark:bg-neutral-800 rounded-full h-1.5 overflow-hidden">
               <div 
-                className="bg-indigo-500 h-full transition-all duration-500" 
+                className="bg-indigo-600 dark:bg-indigo-500 h-full transition-all duration-500" 
                 style={{ width: `${xpProgressPercent}%` }}
               ></div>
             </div>
@@ -152,7 +152,7 @@ export default function Sidebar({
                 className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-200 ${
                   isActive 
                     ? `${styles.accent} ${styles.glowEffect}` 
-                    : `hover:bg-neutral-500/10 ${styles.textSecondary}`
+                    : `hover:bg-slate-100 dark:hover:bg-neutral-500/10 ${styles.textSecondary}`
                 }`}
               >
                 <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'opacity-80'}`} />
@@ -165,18 +165,18 @@ export default function Sidebar({
         </nav>
 
         {/* Footer info */}
-        <div className={`p-4 border-t ${styles.border} text-center cursor-pointer hover:bg-neutral-500/5 transition-colors`} onClick={onAuthClick}>
+        <div className={`p-4 border-t ${styles.border} text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-neutral-500/5 transition-colors`} onClick={onAuthClick}>
           {!isCollapsed ? (
             currentUser ? (
               <div className="space-y-1.5 text-left">
-                <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider">
                   <CloudLightning className="w-3.5 h-3.5" />
                   <span>Sync Connected</span>
                 </div>
-                <div className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 truncate font-mono">{currentUser.email}</div>
+                <div className="text-xs font-semibold text-slate-800 dark:text-neutral-300 truncate font-mono">{currentUser.email}</div>
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-2 text-xs font-mono text-indigo-400 hover:text-indigo-300 font-bold">
+              <div className="flex items-center justify-center gap-2 text-xs font-mono text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-bold">
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sync with Cloud</span>
               </div>
@@ -186,7 +186,7 @@ export default function Sidebar({
               {currentUser ? (
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
               ) : (
-                <LogIn className="w-4 h-4 text-indigo-400" />
+                <LogIn className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               )}
             </div>
           )}
@@ -207,7 +207,7 @@ export default function Sidebar({
               key={item.id}
               onClick={() => setCurrentTab(item.id)}
               className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-                isActive ? 'text-indigo-500 scale-105' : 'text-neutral-400 opacity-80'
+                isActive ? 'text-indigo-600 dark:text-indigo-500 scale-105' : 'text-slate-500 dark:text-neutral-400 opacity-80'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -220,7 +220,7 @@ export default function Sidebar({
           id="mobile-tab-achievements"
           onClick={() => setCurrentTab('achievements')}
           className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-            currentTab === 'achievements' ? 'text-indigo-500 scale-105' : 'text-neutral-400 opacity-80'
+            currentTab === 'achievements' ? 'text-indigo-600 dark:text-indigo-500 scale-105' : 'text-slate-500 dark:text-neutral-400 opacity-80'
           }`}
         >
           <Award className="w-5 h-5" />
@@ -230,7 +230,7 @@ export default function Sidebar({
           id="mobile-tab-settings"
           onClick={() => setCurrentTab('settings')}
           className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-            currentTab === 'settings' ? 'text-indigo-500 scale-105' : 'text-neutral-400 opacity-80'
+            currentTab === 'settings' ? 'text-indigo-600 dark:text-indigo-500 scale-105' : 'text-slate-500 dark:text-neutral-400 opacity-80'
           }`}
         >
           <Settings className="w-5 h-5" />

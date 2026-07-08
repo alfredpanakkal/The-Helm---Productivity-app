@@ -375,8 +375,8 @@ export default function App() {
     };
   };
 
-  // Grab active theme styles safely, converting 'light' to 'dark'
-  const activeTheme = settings.activeTheme === 'light' ? 'dark' : (settings.activeTheme || 'dark');
+  // Grab active theme styles safely
+  const activeTheme = settings.activeTheme || 'dark';
   const styles = THEME_MAP[activeTheme];
 
   // Define if the user is classified as Admin
@@ -483,6 +483,7 @@ export default function App() {
                 tasks={tasks}
                 projects={projects}
                 setTasks={setTasks}
+                setProjects={setProjects}
                 onAwardXP={(amt, reason) => awardXP(amt, reason)}
               />
             )}
