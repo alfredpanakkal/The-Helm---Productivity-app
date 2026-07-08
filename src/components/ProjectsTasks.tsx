@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { Project, Task, Priority, TaskStatus, Subtask, AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
+import ModalDialog from './ModalDialog';
 
 interface ProjectsTasksProps {
   theme: AppTheme;
@@ -91,6 +92,17 @@ export default function ProjectsTasks({
   // Active expanded checklist tracker
   const [expandedChecklistTaskId, setExpandedChecklistTaskId] = React.useState<string | null>(null);
 
+  // Custom dialog state
+  const [dialog, setDialog] = React.useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'info' | 'confirm' | 'warn' | 'success';
+    confirmLabel?: string;
+    cancelLabel?: string;
+    onConfirm: () => void;
+  } | null>(null);
+
   // Quick helper to render project dynamic icons
   const getProjectIcon = (iconName: string) => {
     const matched = ICON_PRESETS.find(i => i.name === iconName);
@@ -125,16 +137,32 @@ export default function ProjectsTasks({
   // Delete Project (along with its tasks safely)
   const handleDeleteProject = (projId: string) => {
     if (projects.length <= 1) {
-      alert("You must keep at least one project in your workflow.");
+      setDialog({
+        isOpen: true,
+        title: "Action Restricted",
+        message: "You must keep at least one project in your workflow to organize your focus backlog.",
+        type: "info",
+        onConfirm: () => setDialog(null)
+      });
       return;
     }
-    if (window.confirm("Are you sure? This will delete the project and all of its associated tasks!")) {
-      setProjects(prev => prev.filter(p => p.id !== projId));
-      setTasks(prev => prev.filter(t => t.projectId !== projId));
-      if (selectedProjectId === projId) {
-        setSelectedProjectId('all');
+
+    setDialog({
+      isOpen: true,
+      title: "Delete Project?",
+      message: "Are you sure? This will permanently delete the project and all of its associated focus tasks! This action is irreversible.",
+      type: "warn",
+      confirmLabel: "Delete Project",
+      cancelLabel: "Cancel",
+      onConfirm: () => {
+        setProjects(prev => prev.filter(p => p.id !== projId));
+        setTasks(prev => prev.filter(t => t.projectId !== projId));
+        if (selectedProjectId === projId) {
+          setSelectedProjectId('all');
+        }
+        setDialog(null);
       }
-    }
+    });
   };
 
   // Add Task
@@ -183,9 +211,18 @@ export default function ProjectsTasks({
 
   // Delete Task
   const handleDeleteTask = (taskId: string) => {
-    if (window.confirm("Delete this task?")) {
-      setTasks(prev => prev.filter(t => t.id !== taskId));
-    }
+    setDialog({
+      isOpen: true,
+      title: "Delete Task?",
+      message: "Are you sure you want to permanently delete this focus task? All progress details will be removed.",
+      type: "confirm",
+      confirmLabel: "Delete",
+      cancelLabel: "Cancel",
+      onConfirm: () => {
+        setTasks(prev => prev.filter(t => t.id !== taskId));
+        setDialog(null);
+      }
+    });
   };
 
   // Toggle Subtask Completion in Active Task
@@ -410,7 +447,7 @@ export default function ProjectsTasks({
                 placeholder="Fuzzy Search tasks..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="p-2 bg-black/10 border border-neutral-500/25 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-300"
+                className="p-2 bg-neutral-100 dark:bg-black/10 border border-neutral-200 dark:border-neutral-500/25 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
               />
               <button
                 id="btn-show-add-task"
@@ -435,7 +472,7 @@ export default function ProjectsTasks({
                     placeholder="e.g. Audit security logs"
                     value={new_taskName}
                     onChange={(e) => setNewTaskName(e.target.value)}
-                    className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
                   />
                 </div>
 
@@ -445,7 +482,7 @@ export default function ProjectsTasks({
                     id="input-task-project-id"
                     value={new_taskProjId}
                     onChange={(e) => setNewTaskProjId(e.target.value)}
-                    className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
                   >
                     {projects.map(p => (
                       <option key={p.id} value={p.id}>{p.name}</option>
@@ -461,7 +498,7 @@ export default function ProjectsTasks({
                   placeholder="Task goals and context..."
                   value={new_taskDesc}
                   onChange={(e) => setNewTaskDesc(e.target.value)}
-                  className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs h-20 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white"
+                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs h-20 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
                 />
               </div>
 
@@ -472,7 +509,7 @@ export default function ProjectsTasks({
                     id="input-task-priority"
                     value={new_taskPriority}
                     onChange={(e) => setNewTaskPriority(e.target.value as Priority)}
-                    className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
                   >
                     <option value="low">☕ Low</option>
                     <option value="medium">⚡ Medium</option>
@@ -490,7 +527,7 @@ export default function ProjectsTasks({
                     max="15"
                     value={new_taskEst}
                     onChange={(e) => setNewTaskEst(parseInt(e.target.value))}
-                    className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
                   />
                 </div>
 
@@ -501,7 +538,7 @@ export default function ProjectsTasks({
                     type="date"
                     value={new_taskDueDate}
                     onChange={(e) => setNewTaskDueDate(e.target.value)}
-                    className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
                   />
                 </div>
               </div>
@@ -516,7 +553,7 @@ export default function ProjectsTasks({
                     placeholder="e.g. Test edge cases"
                     value={newSubtaskText}
                     onChange={(e) => setNewSubtaskText(e.target.value)}
-                    className="flex-1 p-2 bg-black/25 border border-neutral-500/20 rounded-lg text-xs focus:outline-none"
+                    className="flex-1 p-2 bg-neutral-100 dark:bg-black/25 border border-neutral-200 dark:border-neutral-500/20 rounded-lg text-xs focus:outline-none text-neutral-800 dark:text-white"
                   />
                   <button
                     id="btn-add-form-subtask"
@@ -622,7 +659,7 @@ export default function ProjectsTasks({
                         </span>
                       </div>
 
-                      <h4 className={`text-sm font-bold ${task.status === 'done' ? 'line-through text-neutral-500' : 'text-neutral-200'}`}>
+                      <h4 className={`text-sm font-bold ${task.status === 'done' ? 'line-through text-neutral-500' : 'text-neutral-800 dark:text-neutral-200'}`}>
                         {task.name}
                       </h4>
                       {task.description && (
@@ -680,7 +717,7 @@ export default function ProjectsTasks({
                             placeholder="Add new list item..."
                             value={inlineSubtaskTexts[task.id] || ''}
                             onChange={(e) => setInlineSubtaskTexts(prev => ({ ...prev, [task.id]: e.target.value }))}
-                            className="flex-1 p-2 bg-black/15 border border-neutral-500/25 rounded-lg text-xs text-white"
+                            className="flex-1 p-2 bg-neutral-100 dark:bg-black/15 border border-neutral-200 dark:border-neutral-500/25 rounded-lg text-xs text-neutral-800 dark:text-white"
                           />
                           <button
                             id={`btn-add-inline-subtask-${task.id}`}
@@ -705,7 +742,7 @@ export default function ProjectsTasks({
                                 ) : (
                                   <Square className="w-4 h-4 text-neutral-500 shrink-0" />
                                 )}
-                                <span className={sub.completed ? 'line-through text-neutral-500' : 'text-neutral-300'}>
+                                <span className={sub.completed ? 'line-through text-neutral-500' : 'text-neutral-700 dark:text-neutral-300'}>
                                   {sub.name}
                                 </span>
                               </button>
@@ -721,6 +758,20 @@ export default function ProjectsTasks({
           )}
         </div>
       </div>
+
+      {dialog && (
+        <ModalDialog
+          isOpen={dialog.isOpen}
+          title={dialog.title}
+          message={dialog.message}
+          type={dialog.type}
+          confirmLabel={dialog.confirmLabel}
+          cancelLabel={dialog.cancelLabel}
+          onConfirm={dialog.onConfirm}
+          onCancel={() => setDialog(null)}
+          theme={theme}
+        />
+      )}
     </div>
   );
 }

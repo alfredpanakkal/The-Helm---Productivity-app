@@ -72,7 +72,7 @@ export default function AchievementsView({
             </span>
           </div>
 
-          <h2 className="font-bold text-lg text-white tracking-tight">Focus Specialist</h2>
+          <h2 className="font-bold text-lg text-neutral-800 dark:text-white tracking-tight">Focus Specialist</h2>
           <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase mt-0.5">Tier {stats.level} Scholar</span>
 
           {/* Level Progress meter */}
@@ -169,7 +169,7 @@ export default function AchievementsView({
 
                   {/* Text descriptions */}
                   <div className="space-y-1">
-                    <h4 className={`text-sm font-bold ${isUnlocked ? 'text-neutral-100' : 'text-neutral-500'}`}>
+                    <h4 className={`text-sm font-bold ${isUnlocked ? 'text-neutral-800 dark:text-neutral-100' : 'text-neutral-500'}`}>
                       {ach.title}
                     </h4>
                     <p className="text-xs text-neutral-400 leading-normal">

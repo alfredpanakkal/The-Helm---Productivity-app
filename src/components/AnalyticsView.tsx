@@ -235,7 +235,7 @@ export default function AnalyticsView({
               />
             </svg>
             <div className="absolute flex flex-col items-center">
-              <span className="text-4xl font-bold font-mono tracking-tight text-white">{focusScore}</span>
+              <span className="text-4xl font-bold font-mono tracking-tight text-neutral-800 dark:text-white tabular-nums">{focusScore}</span>
               <span className="text-[10px] uppercase font-mono tracking-widest text-neutral-500 font-semibold mt-0.5">Rating Score</span>
             </div>
           </div>
@@ -243,15 +243,15 @@ export default function AnalyticsView({
           <div className="space-y-1.5 border-t border-neutral-500/5 pt-4 w-full">
             <div className="flex justify-between text-xs text-neutral-400">
               <span>Goal completions:</span>
-              <span className="font-mono font-bold text-white">35% weight</span>
+              <span className="font-mono font-bold text-neutral-800 dark:text-white tabular-nums">35% weight</span>
             </div>
             <div className="flex justify-between text-xs text-neutral-400">
               <span>Circadian alignment:</span>
-              <span className="font-mono font-bold text-white">25% weight</span>
+              <span className="font-mono font-bold text-neutral-800 dark:text-white tabular-nums">25% weight</span>
             </div>
             <div className="flex justify-between text-xs text-neutral-400">
               <span>Consistency rating:</span>
-              <span className="font-mono font-bold text-white">25% weight</span>
+              <span className="font-mono font-bold text-neutral-800 dark:text-white tabular-nums">25% weight</span>
             </div>
           </div>
         </div>
@@ -262,7 +262,7 @@ export default function AnalyticsView({
             <Clock className="w-5 h-5 text-indigo-400 shrink-0" />
             <div>
               <span className="text-[10px] text-neutral-500 font-mono uppercase block">Total Time</span>
-              <span className="text-md font-bold text-white block">{totalMinutes} Mins</span>
+              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">{totalMinutes} Mins</span>
             </div>
           </div>
 
@@ -270,7 +270,7 @@ export default function AnalyticsView({
             <Zap className="w-5 h-5 text-amber-500 shrink-0" />
             <div>
               <span className="text-[10px] text-neutral-500 font-mono uppercase block">Focus Sessions</span>
-              <span className="text-md font-bold text-white block">{completedPomodoros} Done</span>
+              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">{completedPomodoros} Done</span>
             </div>
           </div>
 
@@ -278,7 +278,7 @@ export default function AnalyticsView({
             <Activity className="w-5 h-5 text-pink-400 shrink-0" />
             <div>
               <span className="text-[10px] text-neutral-500 font-mono uppercase block">Avg Length</span>
-              <span className="text-md font-bold text-white block">{avgSessionLength} Mins</span>
+              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">{avgSessionLength} Mins</span>
             </div>
           </div>
 
@@ -286,7 +286,7 @@ export default function AnalyticsView({
             <Calendar className="w-5 h-5 text-emerald-400 shrink-0" />
             <div>
               <span className="text-[10px] text-neutral-500 font-mono uppercase block">Active habits</span>
-              <span className="text-md font-bold text-white block">3 Systems</span>
+              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">3 Systems</span>
             </div>
           </div>
         </div>
@@ -348,7 +348,7 @@ export default function AnalyticsView({
                           cx={p.x}
                           cy={p.y}
                           r="4"
-                          className="fill-indigo-500 stroke-[#18181c]"
+                          className="fill-indigo-500 stroke-[#fafaf8] dark:stroke-[#18181c]"
                           strokeWidth="2"
                         />
                         {/* Data values displayed above nodes */}
@@ -357,7 +357,7 @@ export default function AnalyticsView({
                             x={p.x}
                             y={p.y - 10}
                             textAnchor="middle"
-                            className="fill-indigo-300 font-mono text-[9px] font-bold"
+                            className="fill-indigo-600 dark:fill-indigo-300 font-mono text-[9px] font-bold"
                           >
                             {p.minutes}m
                           </text>
@@ -397,10 +397,10 @@ export default function AnalyticsView({
                 // Tier colors
                 const tierColors = [
                   'bg-neutral-500/5 hover:bg-neutral-500/10',                       // Tier 0
-                  'bg-indigo-950/40 border border-indigo-900/30 hover:bg-indigo-900/40', // Tier 1
-                  'bg-indigo-800/40 border border-indigo-700/30 hover:bg-indigo-700/40', // Tier 2
-                  'bg-indigo-600/70 border border-indigo-500/30 hover:bg-indigo-500/70', // Tier 3
-                  'bg-indigo-500 border border-indigo-400/30 shadow-[0_0_10px_rgba(99,102,241,0.4)]' // Tier 4
+                  'bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/40', // Tier 1
+                  'bg-indigo-100 dark:bg-indigo-800/40 border border-indigo-200 dark:border-indigo-700/30 hover:bg-indigo-200 dark:hover:bg-indigo-700/40', // Tier 2
+                  'bg-indigo-400 dark:bg-indigo-600/70 border border-indigo-300 dark:border-indigo-500/30 hover:bg-indigo-500 dark:hover:bg-indigo-500/70', // Tier 3
+                  'bg-indigo-600 dark:bg-indigo-500 border border-indigo-500 dark:border-indigo-400/30 shadow-[0_0_10px_rgba(99,102,241,0.2)] dark:shadow-[0_0_10px_rgba(99,102,241,0.4)]' // Tier 4
                 ];
 
                 return (
@@ -418,10 +418,10 @@ export default function AnalyticsView({
             <div className="flex items-center gap-2.5 mt-5 text-[10px] font-mono text-neutral-500">
               <span>Less</span>
               <div className="w-3 h-3 rounded-sm bg-neutral-500/10"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-950/40"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-800/40"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-600/70"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-500"></div>
+              <div className="w-3 h-3 rounded-sm bg-indigo-50 dark:bg-indigo-950/40"></div>
+              <div className="w-3 h-3 rounded-sm bg-indigo-100 dark:bg-indigo-800/40"></div>
+              <div className="w-3 h-3 rounded-sm bg-indigo-400 dark:bg-indigo-600/70"></div>
+              <div className="w-3 h-3 rounded-sm bg-indigo-600 dark:bg-indigo-500"></div>
               <span>More</span>
             </div>
           </div>
@@ -436,13 +436,13 @@ export default function AnalyticsView({
 
           <div className="space-y-3.5">
             {smartInsights.map((ins, idx) => (
-              <div key={idx} className="flex gap-3.5 items-start p-3 bg-black/10 rounded-xl border border-neutral-500/5">
+              <div key={idx} className="flex gap-3.5 items-start p-3 bg-neutral-100/60 dark:bg-black/10 rounded-xl border border-neutral-200 dark:border-neutral-500/5">
                 <div className="mt-0.5 shrink-0">
                   <Info className="w-4.5 h-4.5 text-indigo-400" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-neutral-200">{ins.title}</h4>
-                  <p className="text-[11px] leading-relaxed text-neutral-400 mt-0.5">{ins.text}</p>
+                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{ins.title}</h4>
+                  <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400 mt-0.5">{ins.text}</p>
                 </div>
               </div>
             ))}

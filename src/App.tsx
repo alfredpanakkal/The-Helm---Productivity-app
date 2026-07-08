@@ -408,10 +408,6 @@ export default function App() {
           {/* HEADER BACKDROP */}
           <header className={`px-6 py-4 flex items-center justify-between z-10 ${styles.headerBg}`}>
             <div className="flex items-center gap-3">
-              <span className="text-xs font-bold font-mono tracking-wide text-neutral-400 capitalize hidden sm:inline">Active view /</span>
-              <h2 className="text-sm font-bold text-white capitalize tracking-wide font-mono">
-                {currentTab === 'timer' ? '🎛️ focus deck' : currentTab === 'admin' ? '👑 team admin panel' : `📂 ${currentTab} panel`}
-              </h2>
             </div>
 
             {/* Offline and state sync indicators */}

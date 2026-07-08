@@ -21,6 +21,7 @@ import {
 import { AppTheme, AppSettings, AppState } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import { audioEngine } from '../utils/AudioEngine';
+import ModalDialog from './ModalDialog';
 
 interface SettingsViewProps {
   theme: AppTheme;
@@ -58,6 +59,17 @@ export default function SettingsView({
   // Helper file inputs for importing
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  // Custom dialog state
+  const [dialog, setDialog] = React.useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'info' | 'confirm' | 'warn' | 'success';
+    confirmLabel?: string;
+    cancelLabel?: string;
+    onConfirm: () => void;
+  } | null>(null);
+
   // Quick settings updater
   const updateSetting = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
     setSettings(prev => ({
@@ -88,7 +100,13 @@ export default function SettingsView({
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } catch (e) {
-      alert("Failed to compile state export: " + e);
+      setDialog({
+        isOpen: true,
+        title: "Backup Failed",
+        message: "Failed to compile state export: " + (e instanceof Error ? e.message : String(e)),
+        type: "warn",
+        onConfirm: () => setDialog(null)
+      });
     }
   };
 
@@ -108,13 +126,34 @@ export default function SettingsView({
           throw new Error("Missing critical state tables: projects, tasks, stats, or settings are undefined.");
         }
 
-        if (window.confirm("Validated: JSON format is fully schema-compliant. Overwrite current local logs?")) {
-          onImportState(parsed);
-          alert("Backup successfully restored!");
-          window.location.reload(); // Hard reload to reset all active state timers
-        }
+        setDialog({
+          isOpen: true,
+          title: "Restore Backup?",
+          message: "Validated: JSON format is fully schema-compliant. Overwriting will replace all your current local and cloud-synced stats/backlogs. Are you sure you want to proceed?",
+          type: "confirm",
+          confirmLabel: "Restore & Overwrite",
+          cancelLabel: "Cancel",
+          onConfirm: () => {
+            onImportState(parsed);
+            setDialog({
+              isOpen: true,
+              title: "Restore Success!",
+              message: "Backup successfully restored! The page will now refresh to apply changes.",
+              type: "success",
+              onConfirm: () => {
+                window.location.reload();
+              }
+            });
+          }
+        });
       } catch (err) {
-        alert("Invalid Schema check failed. Make sure you upload a genuine Pomodoro Pro backup file. Detail: " + (err instanceof Error ? err.message : err));
+        setDialog({
+          isOpen: true,
+          title: "Import Error",
+          message: "Invalid Schema check failed. Make sure you upload a genuine Pomodoro Pro backup file. Detail: " + (err instanceof Error ? err.message : String(err)),
+          type: "warn",
+          onConfirm: () => setDialog(null)
+        });
       }
     };
     reader.readAsText(file);
@@ -187,7 +226,7 @@ export default function SettingsView({
 
             {/* Auto start options */}
             <div className="pt-3 border-t border-neutral-500/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-black/10 text-xs text-neutral-300 select-none cursor-pointer">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-neutral-100 dark:bg-black/10 text-xs text-neutral-700 dark:text-neutral-300 select-none cursor-pointer">
                 <input
                   id="checkbox-auto-breaks"
                   type="checkbox"
@@ -198,7 +237,7 @@ export default function SettingsView({
                 <span>Auto-start Break intervals</span>
               </label>
 
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-black/10 text-xs text-neutral-300 select-none cursor-pointer">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-neutral-100 dark:bg-black/10 text-xs text-neutral-700 dark:text-neutral-300 select-none cursor-pointer">
                 <input
                   id="checkbox-auto-focus"
                   type="checkbox"
@@ -299,7 +338,7 @@ export default function SettingsView({
                 >
                   <div className={`w-full h-12 rounded-lg ${opt.previewColor}`} />
                   <div>
-                    <h4 className="text-xs font-bold text-neutral-200">{opt.label}</h4>
+                    <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{opt.label}</h4>
                     <span className="text-[10px] text-neutral-500 font-normal leading-tight block">{opt.desc}</span>
                   </div>
                 </button>
@@ -349,6 +388,20 @@ export default function SettingsView({
         </div>
 
       </div>
+
+      {dialog && (
+        <ModalDialog
+          isOpen={dialog.isOpen}
+          title={dialog.title}
+          message={dialog.message}
+          type={dialog.type}
+          confirmLabel={dialog.confirmLabel}
+          cancelLabel={dialog.cancelLabel}
+          onConfirm={dialog.onConfirm}
+          onCancel={() => setDialog(null)}
+          theme={theme}
+        />
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@
 class ProceduralAudioEngine {
   private ctx: AudioContext | null = null;
   private isInitialized = false;
+  private analyser: AnalyserNode | null = null;
 
   // Sound sources
   private rainNode: AudioBufferSourceNode | null = null;
@@ -49,13 +50,24 @@ class ProceduralAudioEngine {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.setValueAtTime(this.volumeSettings.master, this.ctx.currentTime);
-      this.masterGain.connect(this.ctx.destination);
+      
+      // Setup real-time frequency analyser
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 64; // Gives 32 frequency bin bars for elegant visualization
+      
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
 
       this.compileBuffers();
       this.isInitialized = true;
     } catch (e) {
       console.error('Failed to initialize AudioContext', e);
     }
+  }
+
+  getAnalyser() {
+    this.init();
+    return this.analyser;
   }
 
   private compileBuffers() {

@@ -41,6 +41,162 @@ interface MusicPlayerProps {
 export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }: MusicPlayerProps) {
   const styles = THEME_MAP[theme];
   const [isPlaying, setIsPlaying] = React.useState(false);
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+
+  // Real-time Canvas visualization loop
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId: number;
+    const analyser = audioEngine.getAnalyser();
+    const bufferLength = analyser ? analyser.frequencyBinCount : 32;
+    const dataArray = new Uint8Array(bufferLength);
+
+    // Track smoothed values for each bar to avoid jitter and animate decay smoothly
+    const barCount = 32;
+    const smoothedHeights = new Float32Array(barCount).fill(2);
+
+    // Pick visualizer colors according to the active user theme
+    let primaryColor = '#6366f1';
+    let reflectionColor = 'rgba(99, 102, 241, 0.15)';
+
+    switch (theme) {
+      case 'light':
+        primaryColor = '#4f46e5';
+        reflectionColor = 'rgba(79, 70, 229, 0.12)';
+        break;
+      case 'dark':
+        primaryColor = '#6366f1';
+        reflectionColor = 'rgba(99, 102, 241, 0.15)';
+        break;
+      case 'amoled':
+        primaryColor = '#a855f7';
+        reflectionColor = 'rgba(168, 85, 247, 0.15)';
+        break;
+      case 'ocean':
+        primaryColor = '#38bdf8';
+        reflectionColor = 'rgba(56, 189, 248, 0.15)';
+        break;
+      case 'forest':
+        primaryColor = '#10b981';
+        reflectionColor = 'rgba(16, 185, 129, 0.15)';
+        break;
+      case 'glass':
+        primaryColor = '#f472b6';
+        reflectionColor = 'rgba(244, 114, 182, 0.15)';
+        break;
+    }
+
+    const resizeCanvas = () => {
+      const rect = canvas.parentElement?.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = (rect?.width || 300) * dpr;
+      canvas.height = 70 * dpr;
+      canvas.style.width = '100%';
+      canvas.style.height = '70px';
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+    if (canvas.parentElement) {
+      resizeObserver.observe(canvas.parentElement);
+    }
+
+    let time = 0;
+
+    const render = () => {
+      animationFrameId = requestAnimationFrame(render);
+      time += 0.03;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const dpr = window.devicePixelRatio || 1;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Check if sound is active
+      let hasSound = false;
+      if (isPlaying && analyser) {
+        analyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += dataArray[i];
+        }
+        if (sum > 5) {
+          hasSound = true;
+        }
+      }
+
+      const barWidth = (w / barCount) - (2.5 * dpr);
+      const gap = 2.5 * dpr;
+      const midY = h * 0.58; // Midpoint line for reflection splitting
+
+      for (let i = 0; i < barCount; i++) {
+        let targetHeight = 2 * dpr;
+
+        if (hasSound) {
+          // Map frequency bins symmetrically or left-to-right
+          // We use lower frequencies on the left, scaling up to mids/highs on the right
+          const dataIndex = Math.floor((i / barCount) * (bufferLength * 0.65));
+          const val = dataArray[dataIndex] || 0;
+          const maxPossibleHeight = h * 0.52;
+          targetHeight = Math.max(2 * dpr, (val / 255) * maxPossibleHeight);
+        } else {
+          // Soothing ambient breathing wave when idle
+          const idleWave = Math.sin(time * 1.5 + i * 0.35) * 3.5 * dpr;
+          targetHeight = Math.max(1.5 * dpr, 4 * dpr + idleWave);
+        }
+
+        // Smoothen height transformations to avoid jarring snaps
+        if (targetHeight > smoothedHeights[i]) {
+          smoothedHeights[i] += (targetHeight - smoothedHeights[i]) * 0.4; // Snappy growth
+        } else {
+          smoothedHeights[i] += (targetHeight - smoothedHeights[i]) * 0.12; // Silky decay
+        }
+
+        const x = i * (barWidth + gap) + gap / 2;
+        const mainBarHeight = smoothedHeights[i];
+        const radius = Math.min(barWidth / 2, 2.5 * dpr);
+
+        // 1. Draw Main Upward Bar
+        ctx.fillStyle = primaryColor;
+        ctx.beginPath();
+        if ((ctx as any).roundRect) {
+          (ctx as any).roundRect(x, midY - mainBarHeight, barWidth, mainBarHeight, [radius, radius, 0, 0]);
+        } else {
+          ctx.rect(x, midY - mainBarHeight, barWidth, mainBarHeight);
+        }
+        ctx.fill();
+
+        // 2. Draw Faded Symmetrical Mirror Reflection Bar
+        ctx.fillStyle = reflectionColor;
+        ctx.beginPath();
+        const reflectionHeight = mainBarHeight * 0.5; // Reflection is 50% scale
+        if ((ctx as any).roundRect) {
+          (ctx as any).roundRect(x, midY + (2.5 * dpr), barWidth, reflectionHeight, [0, 0, radius, radius]);
+        } else {
+          ctx.rect(x, midY + (2.5 * dpr), barWidth, reflectionHeight);
+        }
+        ctx.fill();
+      }
+    };
+
+    render();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener('resize', resizeCanvas);
+      resizeObserver.disconnect();
+    };
+  }, [isPlaying, theme]);
 
   const handleVolumeChange = (type: 'master' | 'rain' | 'forest' | 'waves' | 'noise', val: number) => {
     setVolumeSettings(prev => ({ ...prev, [type]: val }));
@@ -141,6 +297,17 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         )}
       </div>
 
+      {/* Real-time Web Audio Synthesizer Visualizer */}
+      <div className="mb-6">
+        <div className="relative rounded-xl overflow-hidden bg-neutral-100/30 dark:bg-black/25 p-2 border border-neutral-500/5">
+          <canvas
+            ref={canvasRef}
+            className="w-full block"
+            style={{ height: '70px' }}
+          />
+        </div>
+      </div>
+
       {/* Preset Buttons */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
         <button
@@ -198,7 +365,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               {volumeSettings.master > 0 ? <Volume2 className="w-4 h-4 text-indigo-400" /> : <VolumeX className="w-4 h-4 text-neutral-500" />}
               <span>Master Gain</span>
             </div>
-            <span className="text-xs font-mono font-bold text-indigo-400">{volumeSettings.master}%</span>
+            <span className="text-xs font-mono font-bold text-indigo-400 tabular-nums">{volumeSettings.master}%</span>
           </div>
           <input
             id="slider-volume-master"
@@ -220,7 +387,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
                 <CloudRain className={`w-4 h-4 ${volumeSettings.rain > 0 ? 'text-[#3b82f6]' : 'text-neutral-500'}`} />
                 <span>Rain Shower</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400">{volumeSettings.rain}%</span>
+              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.rain}%</span>
             </div>
             <input
               id="slider-volume-rain"
@@ -240,7 +407,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
                 <Trees className={`w-4 h-4 ${volumeSettings.forest > 0 ? 'text-emerald-500' : 'text-neutral-500'}`} />
                 <span>Woodlands & Birds</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400">{volumeSettings.forest}%</span>
+              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.forest}%</span>
             </div>
             <input
               id="slider-volume-forest"
@@ -260,7 +427,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
                 <Waves className={`w-4 h-4 ${volumeSettings.waves > 0 ? 'text-sky-400' : 'text-neutral-500'}`} />
                 <span>Ocean Tides LFO</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400">{volumeSettings.waves}%</span>
+              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.waves}%</span>
             </div>
             <input
               id="slider-volume-waves"
@@ -280,7 +447,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
                 <Radio className={`w-4 h-4 ${volumeSettings.noise > 0 ? 'text-pink-400' : 'text-neutral-500'}`} />
                 <span>Deep Brown Focus</span>
               </div>
-              <span className="text-xs font-mono text-neutral-400">{volumeSettings.noise}%</span>
+              <span className="text-xs font-mono text-neutral-400 tabular-nums">{volumeSettings.noise}%</span>
             </div>
             <input
               id="slider-volume-noise"
@@ -294,19 +461,6 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
         </div>
       </div>
-
-      {/* Reactive Visualizer Waves (pure cosmetic simulation while audio is active) */}
-      {isPlaying && (
-        <div className="mt-5 flex items-center justify-center gap-1 h-6 select-none opacity-80 overflow-hidden">
-          <div className="w-1.5 h-4 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-          <div className="w-1.5 h-6 bg-[#3b82f6] rounded-full animate-bounce" style={{ animationDelay: '0.3s' }}></div>
-          <div className="w-1.5 h-5 bg-sky-400 rounded-full animate-bounce" style={{ animationDelay: '0.5s' }}></div>
-          <div className="w-1.5 h-7 bg-emerald-500/80 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-          <div className="w-1.5 h-4 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
-          <div className="w-1.5 h-6 bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '0.15s' }}></div>
-          <div className="w-1.5 h-3 bg-teal-400 rounded-full animate-bounce" style={{ animationDelay: '0.35s' }}></div>
-        </div>
-      )}
     </div>
   );
 }

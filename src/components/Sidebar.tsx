@@ -106,7 +106,7 @@ export default function Sidebar({
 
         {/* Level & XP widget */}
         {!isCollapsed ? (
-          <div className={`m-4 p-4 rounded-xl border ${styles.border} bg-black/10`}>
+          <div className={`m-4 p-4 rounded-xl border ${styles.border} bg-neutral-100 dark:bg-black/10`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-sm">
@@ -114,10 +114,10 @@ export default function Sidebar({
                 </div>
                 <div>
                   <div className="text-xs font-semibold">Level {level} Focus</div>
-                  <div className="text-[10px] opacity-75 font-mono">{xp} / {xpNeeded} XP</div>
+                  <div className="text-[10px] opacity-75 font-mono tabular-nums">{xp} / {xpNeeded} XP</div>
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-amber-500 text-xs font-bold font-mono">
+              <div className="flex items-center gap-1 text-amber-500 text-xs font-bold font-mono tabular-nums">
                 <Zap className="w-3.5 h-3.5 fill-current" />
                 {streak}d
               </div>
@@ -172,7 +172,7 @@ export default function Sidebar({
                   <CloudLightning className="w-3.5 h-3.5" />
                   <span>Sync Connected</span>
                 </div>
-                <div className="text-xs font-semibold text-neutral-300 truncate font-mono">{currentUser.email}</div>
+                <div className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 truncate font-mono">{currentUser.email}</div>
               </div>
             ) : (
               <div className="flex items-center justify-center gap-2 text-xs font-mono text-indigo-400 hover:text-indigo-300 font-bold">

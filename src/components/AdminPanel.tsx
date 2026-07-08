@@ -131,7 +131,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
       {/* HEADER ROW */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold font-display text-white flex items-center gap-2">
+          <h2 className="text-xl font-bold font-display text-neutral-800 dark:text-white flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-indigo-400" />
             <span>Premium System Admin Controls</span>
           </h2>
@@ -160,7 +160,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
         <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between`}>
           <div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block mb-1">Registered Sync Accounts</span>
-            <span className="text-2xl font-bold font-display text-white">{totalUsers}</span>
+            <span className="text-2xl font-bold font-display text-neutral-800 dark:text-white">{totalUsers}</span>
           </div>
           <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400">
             <Users className="w-5 h-5" />
@@ -204,7 +204,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
         <div className={`lg:col-span-4 p-6 rounded-3xl border ${styles.cardBg} ${styles.border} space-y-4`}>
           <div className="flex items-center gap-2">
             <Megaphone className="w-5 h-5 text-indigo-400" />
-            <h3 className="text-sm font-bold text-white font-display">Global Dashboard Broadcast</h3>
+            <h3 className="text-sm font-bold text-neutral-800 dark:text-white font-display">Global Dashboard Broadcast</h3>
           </div>
           <p className="text-xs text-neutral-400 leading-relaxed">
             Publish a custom banner that updates in real-time across all user dashboards on desktop and mobile platforms. Use this to post team slogans, study schedules, or motivation quotes!
@@ -218,7 +218,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
                 onChange={(e) => setAnnouncement(e.target.value)}
                 placeholder="Ex: Focus Sprint starting at 3 PM! Bring your coffee. ☕" 
                 rows={3}
-                className="w-full p-3 rounded-xl border border-neutral-800 bg-black/25 text-xs text-white focus:outline-none focus:border-indigo-500/50"
+                className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/25 text-xs text-neutral-800 dark:text-white focus:outline-none focus:border-indigo-500/50"
               />
             </div>
 
@@ -244,7 +244,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-indigo-400" />
-              <h3 className="text-sm font-bold text-white font-display">Synchronized Cloud Users</h3>
+              <h3 className="text-sm font-bold text-neutral-800 dark:text-white font-display">Synchronized Cloud Users</h3>
             </div>
             
             {/* Search filter */}
@@ -255,7 +255,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by email or name..." 
-                className="pl-8 pr-3 py-1.5 w-full sm:w-48 rounded-xl border border-neutral-800 bg-black/15 text-[11px] focus:outline-none focus:border-indigo-500/50 text-white"
+                className="pl-8 pr-3 py-1.5 w-full sm:w-48 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/15 text-[11px] focus:outline-none focus:border-indigo-500/50 text-neutral-800 dark:text-white"
               />
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-800 text-[10px] uppercase font-mono tracking-wider text-neutral-400">
+                <tr className="border-b border-neutral-200 dark:border-neutral-800 text-[10px] uppercase font-mono tracking-wider text-neutral-400">
                   <th className="py-2.5 font-bold">User Identity</th>
                   <th className="py-2.5 font-bold text-center">Focus Level</th>
                   <th className="py-2.5 font-bold text-center">Completed Pomos</th>
@@ -271,7 +271,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
                   <th className="py-2.5 font-bold text-right">Last Sync Active</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-800/40 text-xs">
+              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/40 text-xs">
                 {filteredUsers.length > 0 ? (
                   filteredUsers.map((user) => (
                     <tr key={user.id} className="hover:bg-neutral-500/5 transition-colors">
@@ -284,7 +284,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-neutral-200 truncate">{user.displayName || 'Focus Explorer'}</div>
+                          <div className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">{user.displayName || 'Focus Explorer'}</div>
                           <div className="text-[10px] text-neutral-400 truncate font-mono">{user.email}</div>
                         </div>
                       </td>

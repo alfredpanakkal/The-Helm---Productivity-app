@@ -126,6 +126,27 @@ export default function Dashboard({
     audioEngine.playAlert('click');
   };
 
+  const handleCreatePresetTask = (name: string, estimatedPomodoros: number = 2) => {
+    const newTaskId = 't_' + Date.now();
+    const defaultProject = projects[0]?.id || 'p1';
+    const newTask: Task = {
+      id: newTaskId,
+      name,
+      description: 'Quick start preset task',
+      priority: 'medium',
+      status: 'doing',
+      dueDate: new Date().toISOString().split('T')[0],
+      projectId: defaultProject,
+      estimatedPomodoros,
+      actualPomodoros: 0,
+      subtasks: [],
+      createdAt: new Date().toISOString()
+    };
+    setTasks(prev => [newTask, ...prev]);
+    setSelectedTaskId(newTaskId);
+    audioEngine.playAlert('click');
+  };
+
   // Curated motivational quote
   const [quote, setQuote] = React.useState(QUOTES[0]);
 
@@ -287,7 +308,7 @@ export default function Dashboard({
         <div className="col-span-12 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-200 text-xs flex items-center gap-3 shadow-md">
           <span className="flex h-2 w-2 rounded-full bg-indigo-400 animate-pulse shrink-0"></span>
           <span className="font-mono text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-indigo-500/20 text-indigo-300 rounded shrink-0">BROADCAST</span>
-          <span className="font-medium text-neutral-100">{announcement}</span>
+          <span className="font-medium text-neutral-800 dark:text-neutral-100">{announcement}</span>
         </div>
       )}
       
@@ -341,7 +362,7 @@ export default function Dashboard({
                     <span className="text-[10px] uppercase tracking-wider font-mono text-indigo-400 block font-semibold leading-none mb-0.5">
                       {activeProject?.name || 'Quick Task'}
                     </span>
-                    <span className="text-xs font-semibold text-white block truncate leading-tight">
+                    <span className="text-xs font-semibold text-neutral-800 dark:text-white block truncate leading-tight">
                       {activeTask.name}
                     </span>
                   </div>
@@ -377,7 +398,7 @@ export default function Dashboard({
                     }}
                     onFocus={() => setShowSuggestions(true)}
                     placeholder="Type to create task OR search active tasks..."
-                    className="w-full bg-transparent text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none"
+                    className="w-full bg-transparent text-xs text-neutral-800 dark:text-neutral-200 placeholder-neutral-500 focus:outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         handleCreateQuickTask();
@@ -402,14 +423,14 @@ export default function Dashboard({
                 
                 {/* Dropdown suggestions */}
                 {showSuggestions && (
-                  <div className={`absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto rounded-xl shadow-2xl bg-neutral-900 border ${styles.border} text-left text-xs divide-y divide-neutral-800`}>
+                  <div className={`absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto rounded-xl shadow-2xl bg-white dark:bg-neutral-900 border ${styles.border} text-left text-xs divide-y divide-neutral-200 dark:divide-neutral-800`}>
                     {taskInputText.trim() && (
                       <button
                         onClick={handleCreateQuickTask}
                         className="w-full px-4 py-2.5 hover:bg-indigo-500/15 text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
                       >
                         <Plus className="w-4 h-4" />
-                        <span>Create & select task: <strong className="text-white">"{taskInputText.trim()}"</strong></span>
+                        <span>Create & select task: <strong className="text-neutral-800 dark:text-white">"{taskInputText.trim()}"</strong></span>
                       </button>
                     )}
                     
@@ -426,7 +447,7 @@ export default function Dashboard({
                                 setTaskInputText('');
                                 setShowSuggestions(false);
                               }}
-                              className="w-full px-4 py-2.5 hover:bg-neutral-800 text-neutral-300 hover:text-white transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
+                              className="w-full px-4 py-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
                             >
                               <div className="flex items-center gap-2 truncate">
                                 <span 
@@ -436,7 +457,7 @@ export default function Dashboard({
                                 <span className="truncate font-medium">{task.name}</span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0 text-neutral-500 text-[10px] font-mono">
-                                {proj && <span className="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400 truncate max-w-24">{proj.name}</span>}
+                                {proj && <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 truncate max-w-24">{proj.name}</span>}
                                 <span>{task.actualPomodoros}/{task.estimatedPomodoros} 🍅</span>
                               </div>
                             </button>
@@ -459,10 +480,10 @@ export default function Dashboard({
           <div className="my-6">
             <span 
               id="digital-clock-display"
-              className={`text-7xl sm:text-8xl font-mono font-bold tracking-tight block transition-all ${
+              className={`text-7xl sm:text-8xl font-mono font-bold tracking-tight tabular-nums block transition-all ${
                 isRunning 
-                  ? 'scale-102 text-white animate-pulse' 
-                  : 'text-neutral-200'
+                  ? 'scale-102 text-indigo-600 dark:text-white animate-pulse' 
+                  : 'text-neutral-800 dark:text-neutral-200'
               }`}
             >
               {formatTime(timeLeft)}
@@ -567,14 +588,14 @@ export default function Dashboard({
                             {proj?.name || 'Quick Task'}
                           </span>
                         </div>
-                        <p className={`font-semibold text-neutral-200 truncate ${isBound ? 'text-indigo-200 font-bold' : ''}`}>
+                        <p className={`font-semibold text-neutral-800 dark:text-neutral-200 truncate ${isBound ? 'text-indigo-600 dark:text-indigo-200 font-bold' : ''}`}>
                           {task.name}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="text-right font-mono text-[10px] text-neutral-400">
-                          <div className="text-neutral-300 font-bold">{task.actualPomodoros}/{task.estimatedPomodoros} 🍅</div>
+                          <div className="text-neutral-700 dark:text-neutral-300 font-bold">{task.actualPomodoros}/{task.estimatedPomodoros} 🍅</div>
                           <div>{hoursTracked} hrs</div>
                         </div>
 
@@ -599,8 +620,38 @@ export default function Dashboard({
                   );
                 })
             ) : (
-              <div className="text-center py-6 text-neutral-500 italic text-xs font-mono">
-                Your backlog is empty. Type above to add a task!
+              <div className="text-center py-4 px-2 space-y-4">
+                <p className="text-neutral-500 italic text-xs font-mono">
+                  Your active focus backlog is empty.
+                </p>
+                <div className="border border-dashed border-neutral-500/20 rounded-xl p-3 bg-black/5 dark:bg-white/[0.02] space-y-2">
+                  <span className="text-[10px] uppercase font-mono tracking-wider font-bold text-neutral-400 block">
+                    ⚡ Quick Onboarding Presets
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+                    <button
+                      id="btn-preset-inbox"
+                      onClick={() => handleCreatePresetTask('📧 Process Inbox & Slacks', 1)}
+                      className="px-3 py-2 text-[11px] text-left rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-indigo-500 hover:text-white border border-neutral-200 dark:border-neutral-700 transition-all font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                    >
+                      Process Inbox & Slacks <span className="font-mono text-[9px] text-neutral-400 dark:text-neutral-500 block">25m • 1 🍅</span>
+                    </button>
+                    <button
+                      id="btn-preset-weekly"
+                      onClick={() => handleCreatePresetTask('📝 Map Out Weekly Initiatives', 2)}
+                      className="px-3 py-2 text-[11px] text-left rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-indigo-500 hover:text-white border border-neutral-200 dark:border-neutral-700 transition-all font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                    >
+                      Map Out Weekly Goals <span className="font-mono text-[9px] text-neutral-400 dark:text-neutral-500 block">50m • 2 🍅</span>
+                    </button>
+                    <button
+                      id="btn-preset-review"
+                      onClick={() => handleCreatePresetTask('💻 Deep Tech Architecture Review', 4)}
+                      className="px-3 py-2 text-[11px] text-left rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-indigo-500 hover:text-white border border-neutral-200 dark:border-neutral-700 transition-all font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer sm:col-span-2"
+                    >
+                      Deep Tech Architecture Review <span className="font-mono text-[9px] text-neutral-400 dark:text-neutral-500 block">100m • 4 🍅</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -612,7 +663,7 @@ export default function Dashboard({
           <div className="flex items-start gap-3">
             <Quote className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm italic font-medium leading-relaxed text-neutral-300">
+              <p className="text-sm italic font-medium leading-relaxed text-neutral-700 dark:text-neutral-300">
                 "{quote.text}"
               </p>
               <span className="text-xs text-neutral-500 font-mono mt-1.5 block">— {quote.author}</span>
@@ -634,7 +685,7 @@ export default function Dashboard({
             </div>
             <div>
               <span className="text-xs text-neutral-500 block font-mono">Streak Count</span>
-              <span className="text-2xl font-bold tracking-tight block">{stats.streakDays} Days</span>
+              <span className="text-2xl font-bold tracking-tight block tabular-nums">{stats.streakDays} Days</span>
             </div>
           </div>
 
@@ -644,7 +695,7 @@ export default function Dashboard({
             </div>
             <div>
               <span className="text-xs text-neutral-500 block font-mono">Focus Time</span>
-              <span className="text-2xl font-bold tracking-tight block">{stats.totalMinutes} Mins</span>
+              <span className="text-2xl font-bold tracking-tight block tabular-nums">{stats.totalMinutes} Mins</span>
             </div>
           </div>
 

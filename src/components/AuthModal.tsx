@@ -97,6 +97,8 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
         setError('Invalid password. Please try again.');
       } else if (err.code === 'auth/email-already-in-use') {
         setError('An account already exists with this email.');
+      } else if (err.code === 'auth/operation-not-allowed') {
+        setError('This sign-in method is not enabled in the Firebase Console. Please go to your Firebase Authentication tab and enable "Email/Password" or "Google" provider under Sign-in method.');
       } else {
         setError(err.message || 'Authentication failed.');
       }
@@ -152,9 +154,23 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
 
         <div className="p-6 md:p-8 space-y-5">
           {error && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex flex-col gap-2">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+              {error.includes('already exists') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSignUp(false);
+                    setError('');
+                  }}
+                  className="text-left text-xs font-semibold text-indigo-400 hover:text-indigo-300 underline ml-6.5 cursor-pointer"
+                >
+                  Switch to Sign In →
+                </button>
+              )}
             </div>
           )}
 

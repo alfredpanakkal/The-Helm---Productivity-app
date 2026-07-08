@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Habit, HabitFrequency, AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
+import ModalDialog from './ModalDialog';
 
 interface HabitTrackerProps {
   theme: AppTheme;
@@ -58,6 +59,17 @@ export default function HabitTracker({
   const [habitTarget, setHabitTarget] = React.useState(1);
   const [habitUnit, setHabitUnit] = React.useState('times');
 
+  // Custom dialog state
+  const [dialog, setDialog] = React.useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'info' | 'confirm' | 'warn' | 'success';
+    confirmLabel?: string;
+    cancelLabel?: string;
+    onConfirm: () => void;
+  } | null>(null);
+
   // Generate list of last 7 calendar days to display on each card
   const lastSevenDays = React.useMemo(() => {
     const list = [];
@@ -93,9 +105,18 @@ export default function HabitTracker({
 
   // Delete Habit
   const handleDeleteHabit = (id: string) => {
-    if (window.confirm("Delete this habit permanently?")) {
-      setHabits(prev => prev.filter(h => h.id !== id));
-    }
+    setDialog({
+      isOpen: true,
+      title: "Delete Habit?",
+      message: "Are you sure you want to permanently delete this habit tracking system? Your streak and logs will be lost.",
+      type: 'warn',
+      confirmLabel: "Delete Habit",
+      cancelLabel: "Cancel",
+      onConfirm: () => {
+        setHabits(prev => prev.filter(h => h.id !== id));
+        setDialog(null);
+      }
+    });
   };
 
   // Toggle habit completion for a specific date
@@ -192,7 +213,7 @@ export default function HabitTracker({
                 placeholder="e.g. Meditate daily"
                 value={habitName}
                 onChange={(e) => setHabitName(e.target.value)}
-                className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white"
+                className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
               />
             </div>
 
@@ -202,7 +223,7 @@ export default function HabitTracker({
                 id="input-habit-freq"
                 value={habitFreq}
                 onChange={(e) => setHabitFreq(e.target.value as HabitFrequency)}
-                className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none text-neutral-300"
+                className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none text-neutral-800 dark:text-neutral-300"
               >
                 <option value="daily">📆 Every Single Day</option>
                 <option value="weekly">📅 Weekly check-ins</option>
@@ -220,7 +241,7 @@ export default function HabitTracker({
                   required
                   value={habitTarget}
                   onChange={(e) => setHabitTarget(parseInt(e.target.value))}
-                  className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none text-white"
+                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none text-neutral-800 dark:text-white"
                 />
               </div>
               <div className="w-1/2">
@@ -231,7 +252,7 @@ export default function HabitTracker({
                   placeholder="e.g. pages, min"
                   value={habitUnit}
                   onChange={(e) => setHabitUnit(e.target.value)}
-                  className="w-full p-2.5 bg-black/20 border border-neutral-500/20 rounded-xl text-xs focus:outline-none text-white"
+                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none text-neutral-800 dark:text-white"
                 />
               </div>
             </div>
@@ -278,22 +299,22 @@ export default function HabitTracker({
                 {/* Header: title, frequency details, streak */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <span className="text-[10px] font-mono font-bold tracking-wider text-indigo-400 uppercase bg-indigo-500/5 px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-mono font-bold tracking-wider text-indigo-600 dark:text-indigo-400 uppercase bg-indigo-500/5 px-2 py-0.5 rounded-md">
                       {habit.frequency}
                     </span>
-                    <h3 className="font-bold text-md text-neutral-100">{habit.name}</h3>
-                    <p className="text-xs text-neutral-400">Goal: {habit.target} {habit.unit} per day • {totalCompletions} total records</p>
+                    <h3 className="font-bold text-md text-neutral-800 dark:text-neutral-100">{habit.name}</h3>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">Goal: {habit.target} {habit.unit} per day • {totalCompletions} total records</p>
                   </div>
 
                   {/* Active Streak Counter */}
-                  <div className="flex items-center gap-1 text-xs font-mono font-bold text-amber-500 bg-amber-500/5 px-2.5 py-1.5 rounded-xl border border-amber-500/15">
+                  <div className="flex items-center gap-1 text-xs font-mono font-bold text-amber-600 dark:text-amber-500 bg-amber-500/5 px-2.5 py-1.5 rounded-xl border border-amber-500/15">
                     <Flame className="w-4 h-4 fill-current animate-pulse" />
                     <span>{habit.streak}d</span>
                   </div>
                 </div>
 
                 {/* Last 7 Days Completion Tracker Matrix */}
-                <div className="bg-black/10 p-3.5 rounded-xl border border-neutral-500/5">
+                <div className="bg-neutral-100/60 dark:bg-black/10 p-3.5 rounded-xl border border-neutral-200/80 dark:border-neutral-500/5">
                   <span className="text-[10px] font-mono font-bold text-neutral-500 block mb-2.5 uppercase tracking-wider">Weekly Nodes Tracker</span>
                   <div className="flex justify-between items-center">
                     {lastSevenDays.map(day => {
@@ -352,6 +373,20 @@ export default function HabitTracker({
             );
           })}
         </div>
+      )}
+
+      {dialog && (
+        <ModalDialog
+          isOpen={dialog.isOpen}
+          title={dialog.title}
+          message={dialog.message}
+          type={dialog.type}
+          confirmLabel={dialog.confirmLabel}
+          cancelLabel={dialog.cancelLabel}
+          onConfirm={dialog.onConfirm}
+          onCancel={() => setDialog(null)}
+          theme={theme}
+        />
       )}
     </div>
   );

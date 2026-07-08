@@ -125,7 +125,7 @@ export default function KanbanBoard({
               className={`flex flex-col rounded-2xl p-4 transition-all duration-200 min-h-[500px] ${
                 isOverLimit 
                   ? 'bg-amber-500/5 border border-amber-500/25 shadow-lg shadow-amber-500/5' 
-                  : 'bg-black/15 border border-neutral-500/10'
+                  : 'bg-neutral-100/60 dark:bg-black/15 border border-neutral-200/80 dark:border-neutral-500/10'
               }`}
             >
               {/* Column Header */}
@@ -202,13 +202,13 @@ export default function KanbanBoard({
                         </div>
 
                         {/* Title & info */}
-                        <h4 className="text-xs font-bold leading-tight mb-2 text-neutral-200">
+                        <h4 className="text-xs font-bold leading-tight mb-2 text-neutral-800 dark:text-neutral-200">
                           {task.name}
                         </h4>
 
                         {/* Checklist indicator */}
                         {task.subtasks.length > 0 && (
-                          <div className="flex items-center gap-1 text-[10px] text-neutral-500 font-mono mb-2 bg-black/10 px-1.5 py-0.5 rounded w-fit">
+                          <div className="flex items-center gap-1 text-[10px] text-neutral-500 font-mono mb-2 bg-neutral-100 dark:bg-black/10 px-1.5 py-0.5 rounded w-fit">
                             <CheckSquare className="w-3 h-3 text-indigo-400" />
                             <span>{completedSubtasks}/{task.subtasks.length} subtasks</span>
                           </div>
@@ -216,7 +216,7 @@ export default function KanbanBoard({
 
                         {/* Card Footer: Tomato counts + Left/Right transition triggers */}
                         <div className="flex items-center justify-between border-t border-neutral-500/5 pt-2 mt-2">
-                          <div className="flex items-center gap-1 text-[10px] text-indigo-300 font-mono bg-indigo-500/5 px-1 rounded">
+                          <div className="flex items-center gap-1 text-[10px] text-indigo-600 dark:text-indigo-300 font-mono bg-indigo-500/5 px-1.5 py-0.5 rounded">
                             <span>🍅</span>
                             <span>{task.actualPomodoros}/{task.estimatedPomodoros}</span>
                           </div>
@@ -227,7 +227,7 @@ export default function KanbanBoard({
                               <button
                                 id={`btn-move-left-${task.id}`}
                                 onClick={() => moveLeft(task)}
-                                className="p-1 rounded-lg border border-neutral-500/10 hover:bg-neutral-500/15 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                                className="p-1 rounded-lg border border-neutral-200 dark:border-neutral-500/10 hover:bg-neutral-100 dark:hover:bg-neutral-500/15 text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white transition-colors cursor-pointer"
                                 title="Move left"
                               >
                                 <ArrowLeft className="w-3 h-3" />
@@ -237,7 +237,7 @@ export default function KanbanBoard({
                               <button
                                 id={`btn-move-right-${task.id}`}
                                 onClick={() => moveRight(task)}
-                                className="p-1 rounded-lg border border-neutral-500/10 hover:bg-neutral-500/15 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                                className="p-1 rounded-lg border border-neutral-200 dark:border-neutral-500/10 hover:bg-neutral-100 dark:hover:bg-neutral-500/15 text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white transition-colors cursor-pointer"
                                 title="Move right"
                               >
                                 <ArrowRight className="w-3 h-3" />
