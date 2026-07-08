@@ -85,8 +85,8 @@ export default function Sidebar({
                 <Timer className="w-6 h-6 animate-pulse" />
               </div>
               <div>
-                <h1 className="font-bold tracking-tight text-lg">The Helm</h1>
-                <span className="text-[10px] font-mono tracking-widest text-indigo-400 font-semibold uppercase">V1.2 Premium</span>
+                <h1 style={{ fontSize: '21px' }} className="font-bold tracking-tight text-lg">The Helm</h1>
+                <span style={{ fontSize: '8px' }} className="text-[10px] font-mono tracking-widest text-indigo-400 font-semibold uppercase">V1.2 Premium</span>
               </div>
             </div>
           )}
@@ -148,6 +148,7 @@ export default function Sidebar({
                 id={`sidebar-tab-${item.id}`}
                 key={item.id}
                 onClick={() => setCurrentTab(item.id)}
+                style={item.id === 'timer' ? { fontSize: '13px' } : undefined}
                 className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-200 ${
                   isActive 
                     ? `${styles.accent} ${styles.glowEffect}` 

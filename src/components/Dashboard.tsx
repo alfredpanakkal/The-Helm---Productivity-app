@@ -27,6 +27,7 @@ import { Task, Project, TimerMode, AppTheme, FocusSession, UserStats, Achievemen
 import { THEME_MAP } from '../utils/themeUtils';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface DashboardProps {
   theme: AppTheme;
@@ -328,7 +329,7 @@ export default function Dashboard({
           </div>
 
           {/* Mode Switch Tabs */}
-          <div className="flex gap-1 p-1 bg-black/10 rounded-xl mb-8">
+          <div className="flex gap-1 p-1 bg-black/10 rounded-xl mb-8 relative">
             {(['pomodoro', 'shortBreak', 'longBreak'] as TimerMode[]).map((m) => {
               const label = m === 'pomodoro' ? 'Focus Interval' : m === 'shortBreak' ? 'Short Break' : 'Long Break';
               const isSelected = mode === m;
@@ -340,12 +341,21 @@ export default function Dashboard({
                     pauseTimer();
                     setMode(m);
                   }}
-                  className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`relative px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer z-10 ${
                     isSelected 
-                      ? 'bg-indigo-500 text-white shadow-xs' 
+                      ? 'text-white' 
                       : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-500/5'
                   }`}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="activeTimerMode"
+                      className={`absolute inset-0 rounded-lg -z-10 ${
+                        m === 'pomodoro' ? 'bg-indigo-500' : 'bg-emerald-500'
+                      }`}
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
                   {label}
                 </button>
               );
@@ -477,20 +487,32 @@ export default function Dashboard({
           </div>
 
           {/* Digital Timer Display */}
-          <div className="my-6">
-            <span 
-              id="digital-clock-display"
-              className={`text-7xl sm:text-8xl font-mono font-bold tracking-tight tabular-nums block transition-all ${
-                isRunning 
-                  ? 'scale-102 text-indigo-600 dark:text-white animate-pulse' 
-                  : 'text-neutral-800 dark:text-neutral-200'
-              }`}
-            >
-              {formatTime(timeLeft)}
-            </span>
-            <span className="text-xs tracking-wider uppercase font-mono text-neutral-500 font-semibold mt-2 block">
-              {mode === 'pomodoro' ? 'Stay Bound' : 'Rest Well'}
-            </span>
+          <div className="my-6 min-h-[140px] flex flex-col justify-center overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={mode}
+                initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
+                transition={{ duration: 0.25, ease: "easeInOut" }}
+                className="flex flex-col items-center justify-center animate-none"
+              >
+                <span 
+                  id="digital-clock-display"
+                  style={{ fontFamily: 'Courier New', fontSize: '83px', textAlign: 'center', lineHeight: '79px' }}
+                  className={`font-mono font-bold tracking-tight tabular-nums block transition-all ${
+                    isRunning 
+                      ? 'scale-102 text-indigo-600 dark:text-white animate-pulse' 
+                      : 'text-neutral-800 dark:text-neutral-200'
+                  }`}
+                >
+                  {formatTime(timeLeft)}
+                </span>
+                <span className="text-xs tracking-wider uppercase font-mono text-neutral-500 font-semibold mt-2 block">
+                  {mode === 'pomodoro' ? 'Stay Bound' : 'Rest Well'}
+                </span>
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           {/* Timer Controls */}

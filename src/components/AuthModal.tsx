@@ -1,12 +1,6 @@
 import React from 'react';
 import { 
   X, 
-  Mail, 
-  Lock, 
-  User, 
-  Sparkles, 
-  LogIn, 
-  UserPlus, 
   LogOut, 
   Chrome, 
   CloudLightning,
@@ -18,9 +12,7 @@ import {
   auth, 
   googleProvider, 
   signInWithPopup, 
-  signOut, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword 
+  signOut 
 } from '../utils/firebase';
 import { User as FirebaseUser } from 'firebase/auth';
 
@@ -32,9 +24,6 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthModalProps) {
-  const [isSignUp, setIsSignUp] = React.useState(false);
-  const [email, setEmail] = React.useState('');
-  const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState('');
   const [success, setSuccess] = React.useState('');
   const [loading, setLoading] = React.useState(false);
@@ -54,54 +43,6 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Google authentication failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setSuccess('');
-    
-    if (!email || !password) {
-      setError('Please provide both email and password.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, email, password);
-        setSuccess('Account created successfully! Cloud backup active.');
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        setSuccess('Welcome back! Cloud state restoring...');
-      }
-      setTimeout(() => {
-        onClose();
-        setSuccess('');
-        setEmail('');
-        setPassword('');
-      }, 1500);
-    } catch (err: any) {
-      console.error(err);
-      if (err.code === 'auth/user-not-found') {
-        setError('No account found with this email. Please register!');
-      } else if (err.code === 'auth/wrong-password') {
-        setError('Invalid password. Please try again.');
-      } else if (err.code === 'auth/email-already-in-use') {
-        setError('An account already exists with this email.');
-      } else if (err.code === 'auth/operation-not-allowed') {
-        setError('This sign-in method is not enabled in the Firebase Console. Please go to your Firebase Authentication tab and enable "Email/Password" or "Google" provider under Sign-in method.');
-      } else {
-        setError(err.message || 'Authentication failed.');
-      }
     } finally {
       setLoading(false);
     }
@@ -159,18 +100,6 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
-              {error.includes('already exists') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSignUp(false);
-                    setError('');
-                  }}
-                  className="text-left text-xs font-semibold text-indigo-400 hover:text-indigo-300 underline ml-6.5 cursor-pointer"
-                >
-                  Switch to Sign In →
-                </button>
-              )}
             </div>
           )}
 
@@ -215,74 +144,21 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
               </button>
             </div>
           ) : (
-            // SIGN IN/UP PANEL
+            // SIGN IN/UP PANEL (Google Only)
             <div className="space-y-4">
-              <form onSubmit={handleEmailAuth} className="space-y-3.5">
-                <div>
-                  <label className="block text-[10px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Email Address</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
-                    <input 
-                      type="email" 
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@company.com" 
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 text-white"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Secret Password</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
-                    <input 
-                      type="password" 
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••" 
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 text-white"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <button 
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs tracking-wider uppercase transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
-                >
-                  {isSignUp ? <UserPlus className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-                  <span>{isSignUp ? 'Create Cloud Account' : 'Authenticate Credentials'}</span>
-                </button>
-              </form>
-
-              {/* Federated Social Login */}
-              <div className="relative my-4 flex items-center justify-center">
-                <span className="absolute left-0 right-0 border-t border-neutral-800"></span>
-                <span className="relative z-10 px-3 bg-neutral-900 text-[10px] uppercase tracking-wider font-mono text-neutral-500">Or use identity provider</span>
-              </div>
-
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-white text-neutral-900 hover:bg-neutral-100 font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full py-3.5 rounded-xl bg-white text-neutral-900 hover:bg-neutral-100 font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
-                <Chrome className="w-4 h-4 text-red-500 fill-current" />
+                <Chrome className="w-4.5 h-4.5 text-red-500 fill-current" />
                 <span>Continue with Google Account</span>
               </button>
 
-              <div className="text-center pt-2">
-                <button 
-                  type="button"
-                  onClick={() => setIsSignUp(!isSignUp)}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 underline font-medium cursor-pointer"
-                >
-                  {isSignUp ? 'Already have an account? Sign In' : 'New to The Helm? Sign Up Free'}
-                </button>
-              </div>
+              <p className="text-[10px] text-neutral-500 text-center font-mono leading-normal max-w-[280px] mx-auto pt-2">
+                Securely logs in using Google OAuth identity provider to enable active database synchronization.
+              </p>
             </div>
           )}
         </div>
