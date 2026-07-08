@@ -33,7 +33,6 @@ interface SettingsViewProps {
 
 const THEME_OPTIONS: { id: AppTheme; label: string; desc: string; previewColor: string }[] = [
   { id: 'dark', label: 'Cosmic Slate', desc: 'Charcoal space dark canvas', previewColor: 'bg-[#18181c]' },
-  { id: 'light', label: 'Swiss Ivory', desc: 'Soft off-white stone elegance', previewColor: 'bg-white border border-neutral-300' },
   { id: 'amoled', label: 'AMOLED Black', desc: 'Pitch dark for high battery savings', previewColor: 'bg-black' },
   { id: 'ocean', label: 'Ocean Tide', desc: 'Teal & maritime deep aquatic', previewColor: 'bg-[#0e172a]' },
   { id: 'forest', label: 'Moss Forest', desc: 'Moss timberland silent green', previewColor: 'bg-[#0e1411]' },

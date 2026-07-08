@@ -12,15 +12,15 @@ const getPastDate = (daysAgo: number): string => {
   return d.toISOString().split('T')[0];
 };
 
-const INITIAL_PROJECTS: Project[] = [];
+export const INITIAL_PROJECTS: Project[] = [];
 
-const INITIAL_TASKS: Task[] = [];
+export const INITIAL_TASKS: Task[] = [];
 
-const INITIAL_HABITS: Habit[] = [];
+export const INITIAL_HABITS: Habit[] = [];
 
-const INITIAL_SESSIONS: FocusSession[] = [];
+export const INITIAL_SESSIONS: FocusSession[] = [];
 
-const INITIAL_ACHIEVEMENTS: Achievement[] = [
+export const INITIAL_ACHIEVEMENTS: Achievement[] = [
   {
     id: 'ach_first_steps',
     title: 'First Steps',
@@ -89,7 +89,7 @@ const INITIAL_ACHIEVEMENTS: Achievement[] = [
   }
 ];
 
-const DEFAULT_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS: AppSettings = {
   pomodoroMinutes: 25,
   shortBreakMinutes: 5,
   longBreakMinutes: 15,
@@ -106,13 +106,25 @@ const DEFAULT_SETTINGS: AppSettings = {
   soundVolume: 50,
 };
 
-const DEFAULT_STATS: UserStats = {
+export const DEFAULT_STATS: UserStats = {
   xp: 0,
   level: 1,
   streakDays: 0,
   lastActiveDate: getPastDate(0),
   totalMinutes: 0,
   completedPomodoros: 0,
+};
+
+export const getCleanState = (): AppState => {
+  return {
+    projects: INITIAL_PROJECTS,
+    tasks: INITIAL_TASKS,
+    habits: INITIAL_HABITS,
+    sessions: INITIAL_SESSIONS,
+    achievements: INITIAL_ACHIEVEMENTS.map(ach => ({ ...ach, unlocked: false, progressCurrent: 0 })),
+    settings: DEFAULT_SETTINGS,
+    stats: DEFAULT_STATS,
+  };
 };
 
 const LOCAL_STORAGE_KEY = 'pomodoro_pro_state_v1';

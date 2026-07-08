@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode } from './types';
-import { loadState, saveState } from './utils/appState';
+import { loadState, saveState, getCleanState } from './utils/appState';
 import { THEME_MAP } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
 
@@ -39,6 +39,7 @@ import AchievementsView from './components/AchievementsView';
 import SettingsView from './components/SettingsView';
 import AdminPanel from './components/AdminPanel';
 import AuthModal from './components/AuthModal';
+import InteractiveBackground from './components/InteractiveBackground';
 
 export default function App() {
   // Load initial unified state
@@ -96,30 +97,29 @@ export default function App() {
               setStats(parsedState.stats || stats);
             }
           } else {
-            // New user, seed cloud document with current local/default state
-            const currentState: AppState = {
-              projects,
-              tasks,
-              habits,
-              sessions,
-              achievements,
-              settings,
-              stats
-            };
+            // New user, seed cloud document with a fresh, clean, minimum state
+            const cleanState = getCleanState();
+            setProjects(cleanState.projects);
+            setTasks(cleanState.tasks);
+            setHabits(cleanState.habits);
+            setSessions(cleanState.sessions);
+            setAchievements(cleanState.achievements);
+            setStats(cleanState.stats);
+            
             await setDoc(userDocRef, {
               email: user.email,
               displayName: user.displayName || 'Focus User',
               photoURL: user.photoURL || '',
               lastActive: new Date().toISOString(),
               stats: {
-                xp: stats.xp,
-                level: stats.level,
-                streakDays: stats.streakDays,
-                totalMinutes: stats.totalMinutes,
-                completedPomodoros: stats.completedPomodoros
+                xp: cleanState.stats.xp,
+                level: cleanState.stats.level,
+                streakDays: cleanState.stats.streakDays,
+                totalMinutes: cleanState.stats.totalMinutes,
+                completedPomodoros: cleanState.stats.completedPomodoros
               },
-              tasksCount: tasks.length,
-              state: currentState,
+              tasksCount: 0,
+              state: cleanState,
               updatedAt: new Date().toISOString()
             });
           }
@@ -375,8 +375,9 @@ export default function App() {
     };
   };
 
-  // Grab active theme styles
-  const styles = THEME_MAP[settings.activeTheme];
+  // Grab active theme styles safely, converting 'light' to 'dark'
+  const activeTheme = settings.activeTheme === 'light' ? 'dark' : (settings.activeTheme || 'dark');
+  const styles = THEME_MAP[activeTheme];
 
   // Define if the user is classified as Admin
   const isAdmin = currentUser && (
@@ -386,14 +387,15 @@ export default function App() {
   );
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 font-sans ${styles.bodyBg}`}>
-      <div className="flex h-screen overflow-hidden">
+    <div className={`min-h-screen transition-colors duration-300 font-sans ${styles.bodyBg} relative overflow-hidden`}>
+      <InteractiveBackground theme={activeTheme} />
+      <div className="flex h-screen overflow-hidden relative z-10">
         
         {/* SIDEBAR NAVIGATION GRID */}
         <Sidebar 
           currentTab={currentTab} 
           setCurrentTab={setCurrentTab} 
-          theme={settings.activeTheme}
+          theme={activeTheme}
           xp={stats.xp}
           level={stats.level}
           streak={stats.streakDays}
@@ -452,7 +454,7 @@ export default function App() {
           <main className="flex-1 overflow-y-auto p-6 md:p-8">
             {currentTab === 'timer' && (
               <Dashboard 
-                theme={settings.activeTheme}
+                theme={activeTheme}
                 tasks={tasks}
                 projects={projects}
                 setTasks={setTasks}
@@ -467,7 +469,7 @@ export default function App() {
 
             {currentTab === 'projects' && (
               <ProjectsTasks 
-                theme={settings.activeTheme}
+                theme={activeTheme}
                 projects={projects}
                 tasks={tasks}
                 setProjects={setProjects}
@@ -477,7 +479,7 @@ export default function App() {
 
             {currentTab === 'kanban' && (
               <KanbanBoard 
-                theme={settings.activeTheme}
+                theme={activeTheme}
                 tasks={tasks}
                 projects={projects}
                 setTasks={setTasks}
@@ -487,7 +489,7 @@ export default function App() {
 
             {currentTab === 'habits' && (
               <HabitTracker 
-                theme={settings.activeTheme}
+                theme={activeTheme}
                 habits={habits}
                 setHabits={setHabits}
                 onAwardXP={(amt, reason) => awardXP(amt, reason)}
@@ -496,7 +498,7 @@ export default function App() {
 
             {currentTab === 'analytics' && (
               <AnalyticsView 
-                theme={settings.activeTheme}
+                theme={activeTheme}
                 sessions={sessions}
                 tasks={tasks}
                 projects={projects}
@@ -505,7 +507,7 @@ export default function App() {
 
             {currentTab === 'achievements' && (
               <AchievementsView 
-                theme={settings.activeTheme}
+                theme={activeTheme}
                 achievements={achievements}
                 stats={stats}
               />
@@ -513,7 +515,7 @@ export default function App() {
 
             {currentTab === 'settings' && (
               <SettingsView 
-                theme={settings.activeTheme}
+                theme={activeTheme}
                 settings={settings}
                 setSettings={setSettings}
                 onImportState={handleImportState}
@@ -522,7 +524,7 @@ export default function App() {
             )}
 
             {currentTab === 'admin' && isAdmin && (
-              <AdminPanel theme={settings.activeTheme} />
+              <AdminPanel theme={activeTheme} />
             )}
           </main>
 
@@ -562,7 +564,7 @@ export default function App() {
         isOpen={isAuthModalOpen} 
         onClose={() => setIsAuthModalOpen(false)} 
         currentUser={currentUser} 
-        theme={settings.activeTheme} 
+        theme={activeTheme} 
       />
 
     </div>
