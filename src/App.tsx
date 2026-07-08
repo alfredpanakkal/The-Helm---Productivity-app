@@ -75,6 +75,109 @@ export default function App() {
   const [levelUpNotice, setLevelUpNotice] = React.useState<number | null>(null);
   const [achievementNotice, setAchievementNotice] = React.useState<string | null>(null);
 
+  // Connection and Offline States
+  const [isOnline, setIsOnline] = React.useState(navigator.onLine);
+
+  // Timer states lifted up
+  const [timerMode, setTimerMode] = React.useState<TimerMode>('pomodoro');
+  const [timerIsRunning, setTimerIsRunning] = React.useState(false);
+  const [timerTimeLeft, setTimerTimeLeft] = React.useState(initialState.current.settings.pomodoroMinutes * 60);
+  const [timerInitialDuration, setTimerInitialDuration] = React.useState(initialState.current.settings.pomodoroMinutes * 60);
+  const [timerExpectedEnd, setTimerExpectedEnd] = React.useState<number | null>(null);
+  const [timerSelectedTaskId, setTimerSelectedTaskId] = React.useState<string>('');
+
+  // Update default durations when settings update (but only if NOT running)
+  React.useEffect(() => {
+    if (!timerIsRunning) {
+      let duration = settings.pomodoroMinutes * 60;
+      if (timerMode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
+      if (timerMode === 'longBreak') duration = settings.longBreakMinutes * 60;
+      setTimerTimeLeft(duration);
+      setTimerInitialDuration(duration);
+    }
+  }, [settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerMode, timerIsRunning]);
+
+  // Connection status tracking listeners
+  React.useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Save helper for background persistence
+  const saveTimerToLocalStorage = React.useCallback((running: boolean, mode: TimerMode, left: number, initial: number, expected: number | null, taskId: string) => {
+    localStorage.setItem('timer_is_running', running ? 'true' : 'false');
+    localStorage.setItem('timer_mode', mode);
+    localStorage.setItem('timer_time_left', left.toString());
+    localStorage.setItem('timer_initial_duration', initial.toString());
+    localStorage.setItem('timer_expected_end', expected ? expected.toString() : '0');
+    localStorage.setItem('timer_selected_task_id', taskId);
+    localStorage.setItem('timer_last_saved', Date.now().toString());
+  }, []);
+
+  // Timer Actions
+  const startTimer = React.useCallback(() => {
+    audioEngine.init();
+    audioEngine.playAlert('click');
+    if (timerIsRunning) return;
+    const endTimestamp = Date.now() + (timerTimeLeft * 1000);
+    setTimerExpectedEnd(endTimestamp);
+    setTimerIsRunning(true);
+    saveTimerToLocalStorage(true, timerMode, timerTimeLeft, timerInitialDuration, endTimestamp, timerSelectedTaskId);
+  }, [timerIsRunning, timerTimeLeft, timerMode, timerInitialDuration, timerSelectedTaskId, saveTimerToLocalStorage]);
+
+  const pauseTimer = React.useCallback(() => {
+    audioEngine.playAlert('click');
+    if (!timerIsRunning) return;
+    setTimerIsRunning(false);
+    setTimerExpectedEnd(null);
+    saveTimerToLocalStorage(false, timerMode, timerTimeLeft, timerInitialDuration, null, timerSelectedTaskId);
+  }, [timerIsRunning, timerMode, timerTimeLeft, timerInitialDuration, timerSelectedTaskId, saveTimerToLocalStorage]);
+
+  const resetTimer = React.useCallback(() => {
+    audioEngine.playAlert('click');
+    setTimerIsRunning(false);
+    setTimerExpectedEnd(null);
+    let duration = settings.pomodoroMinutes * 60;
+    if (timerMode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
+    if (timerMode === 'longBreak') duration = settings.longBreakMinutes * 60;
+    setTimerTimeLeft(duration);
+    setTimerInitialDuration(duration);
+    saveTimerToLocalStorage(false, timerMode, duration, duration, null, timerSelectedTaskId);
+  }, [timerMode, settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerSelectedTaskId, saveTimerToLocalStorage]);
+
+  const skipTimer = React.useCallback(() => {
+    audioEngine.playAlert('click');
+    setTimerIsRunning(false);
+    setTimerExpectedEnd(null);
+    const nextMode = (timerMode === 'pomodoro' ? 'shortBreak' : 'pomodoro') as TimerMode;
+    setTimerMode(nextMode);
+    let duration = settings.pomodoroMinutes * 60;
+    if (nextMode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
+    if (nextMode === 'longBreak') duration = settings.longBreakMinutes * 60;
+    setTimerTimeLeft(duration);
+    setTimerInitialDuration(duration);
+    saveTimerToLocalStorage(false, nextMode, duration, duration, null, timerSelectedTaskId);
+  }, [timerMode, settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerSelectedTaskId, saveTimerToLocalStorage]);
+
+  const changeTimerMode = React.useCallback((newMode: TimerMode) => {
+    if (timerIsRunning) return;
+    setTimerMode(newMode);
+    let duration = settings.pomodoroMinutes * 60;
+    if (newMode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
+    if (newMode === 'longBreak') duration = settings.longBreakMinutes * 60;
+    setTimerTimeLeft(duration);
+    setTimerInitialDuration(duration);
+    saveTimerToLocalStorage(false, newMode, duration, duration, null, timerSelectedTaskId);
+  }, [timerIsRunning, settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerSelectedTaskId, saveTimerToLocalStorage]);
+
   // Listen for Auth changes and restore cloud state
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -348,6 +451,137 @@ export default function App() {
     runAchievementsAudit(updatedSessions, updatedTasks, habits);
   }, [sessions, tasks, habits, stats.streakDays, awardXP, runAchievementsAudit]);
 
+  const handleTimerCompleteInApp = React.useCallback(() => {
+    setTimerIsRunning(false);
+    setTimerExpectedEnd(null);
+
+    // Play alert sound based on settings
+    if (settings.soundEnabled) {
+      audioEngine.playAlert(settings.activeSoundPreset || 'digital');
+    }
+
+    const activeTask = tasks.find(t => t.id === timerSelectedTaskId);
+    const projectId = activeTask?.projectId || null;
+
+    // Trigger complete session hook (XP award, log stats, unlock achievements)
+    handleSessionComplete(timerMode, timerInitialDuration, timerSelectedTaskId || null, projectId);
+
+    // Auto transition logic
+    if (timerMode === 'pomodoro') {
+      const nextMode = 'shortBreak';
+      setTimerMode(nextMode);
+      const duration = settings.shortBreakMinutes * 60;
+      setTimerTimeLeft(duration);
+      setTimerInitialDuration(duration);
+      
+      if (settings.autoStartBreaks) {
+        setTimeout(() => {
+          const endTimestamp = Date.now() + (duration * 1000);
+          setTimerExpectedEnd(endTimestamp);
+          setTimerIsRunning(true);
+          saveTimerToLocalStorage(true, nextMode, duration, duration, endTimestamp, timerSelectedTaskId);
+        }, 1000);
+      } else {
+        saveTimerToLocalStorage(false, nextMode, duration, duration, null, timerSelectedTaskId);
+      }
+    } else {
+      const nextMode = 'pomodoro';
+      setTimerMode(nextMode);
+      const duration = settings.pomodoroMinutes * 60;
+      setTimerTimeLeft(duration);
+      setTimerInitialDuration(duration);
+
+      if (settings.autoStartPomodoros) {
+        setTimeout(() => {
+          const endTimestamp = Date.now() + (duration * 1000);
+          setTimerExpectedEnd(endTimestamp);
+          setTimerIsRunning(true);
+          saveTimerToLocalStorage(true, nextMode, duration, duration, endTimestamp, timerSelectedTaskId);
+        }, 1000);
+      } else {
+        saveTimerToLocalStorage(false, nextMode, duration, duration, null, timerSelectedTaskId);
+      }
+    }
+  }, [timerMode, timerInitialDuration, timerSelectedTaskId, tasks, settings, handleSessionComplete, saveTimerToLocalStorage]);
+
+  // Restore timer state on boot if within 15 minutes
+  React.useEffect(() => {
+    const savedIsRunning = localStorage.getItem('timer_is_running') === 'true';
+    const savedMode = (localStorage.getItem('timer_mode') || 'pomodoro') as TimerMode;
+    const savedTimeLeft = parseInt(localStorage.getItem('timer_time_left') || '0', 10);
+    const savedInitialDuration = parseInt(localStorage.getItem('timer_initial_duration') || '0', 10);
+    const savedExpectedEnd = parseInt(localStorage.getItem('timer_expected_end') || '0', 10);
+    const savedSelectedTaskId = localStorage.getItem('timer_selected_task_id') || '';
+    const savedLastSaved = parseInt(localStorage.getItem('timer_last_saved') || '0', 10);
+
+    if (savedIsRunning && savedExpectedEnd && savedLastSaved) {
+      const now = Date.now();
+      const elapsedSinceClose = now - savedLastSaved;
+      
+      // If closed and reopened within 15 minutes (15 * 60 * 1000 = 900000ms)
+      if (elapsedSinceClose <= 15 * 60 * 1000) {
+        const remaining = Math.max(0, Math.round((savedExpectedEnd - now) / 1000));
+        setTimerMode(savedMode);
+        setTimerInitialDuration(savedInitialDuration);
+        setTimerSelectedTaskId(savedSelectedTaskId);
+        
+        if (remaining > 0) {
+          setTimerTimeLeft(remaining);
+          setTimerExpectedEnd(savedExpectedEnd);
+          setTimerIsRunning(true);
+        } else {
+          // Timer finished while closed! Show it at 0 and trigger completion
+          setTimerTimeLeft(0);
+          setTimerExpectedEnd(null);
+          setTimerIsRunning(false);
+          setTimeout(() => {
+            handleTimerCompleteInApp();
+          }, 1000);
+        }
+      } else {
+        localStorage.removeItem('timer_is_running');
+        localStorage.removeItem('timer_expected_end');
+      }
+    }
+  }, [handleTimerCompleteInApp]);
+
+  // Periodic save of timeLeft when running, and ticking drift correction
+  React.useEffect(() => {
+    let interval: any = null;
+    if (timerIsRunning && timerExpectedEnd) {
+      interval = setInterval(() => {
+        const now = Date.now();
+        const remaining = Math.max(0, Math.round((timerExpectedEnd - now) / 1000));
+        setTimerTimeLeft(remaining);
+        
+        localStorage.setItem('timer_time_left', remaining.toString());
+        localStorage.setItem('timer_last_saved', now.toString());
+
+        if (remaining <= 0) {
+          clearInterval(interval);
+          handleTimerCompleteInApp();
+        }
+      }, 500);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [timerIsRunning, timerExpectedEnd, handleTimerCompleteInApp]);
+
+  // Update tab title with countdown
+  React.useEffect(() => {
+    const min = Math.floor(timerTimeLeft / 60);
+    const sec = timerTimeLeft % 60;
+    const formatted = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+    const statusText = timerMode === 'pomodoro' ? 'Focus' : 'Break';
+    
+    if (timerIsRunning) {
+      document.title = `[${formatted}] ${statusText} | Pomodoro Pro`;
+    } else {
+      document.title = 'Pomodoro Pro — Productivity Suite';
+    }
+  }, [timerTimeLeft, timerIsRunning, timerMode]);
+
   // Import external backup JSON state
   const handleImportState = (newState: AppState) => {
     setProjects(newState.projects);
@@ -415,6 +649,19 @@ export default function App() {
             {/* Offline and state sync indicators */}
             <div className="flex items-center gap-4">
               
+              {/* Connection status indicator */}
+              {!isOnline ? (
+                <div id="offline-badge" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-mono font-bold transition-all animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Offline</span>
+                </div>
+              ) : (
+                <div id="online-badge" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold transition-all">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span className="hidden sm:inline">Connected</span>
+                </div>
+              )}
+
               {/* Profile card / Trigger button */}
               {currentUser ? (
                 <button 
@@ -464,6 +711,18 @@ export default function App() {
                 volumeSettings={volumeSettings}
                 setVolumeSettings={setVolumeSettings}
                 announcement={announcement}
+                
+                timerMode={timerMode}
+                timerIsRunning={timerIsRunning}
+                timerTimeLeft={timerTimeLeft}
+                timerInitialDuration={timerInitialDuration}
+                timerSelectedTaskId={timerSelectedTaskId}
+                setTimerSelectedTaskId={setTimerSelectedTaskId}
+                startTimer={startTimer}
+                pauseTimer={pauseTimer}
+                resetTimer={resetTimer}
+                skipTimer={skipTimer}
+                setTimerMode={changeTimerMode}
               />
             )}
 

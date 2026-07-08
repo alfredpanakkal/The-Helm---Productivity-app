@@ -46,6 +46,19 @@ interface DashboardProps {
   };
   setVolumeSettings: any;
   announcement?: string;
+
+  // Lifted States & Controls
+  timerMode: TimerMode;
+  timerIsRunning: boolean;
+  timerTimeLeft: number;
+  timerInitialDuration: number;
+  timerSelectedTaskId: string;
+  setTimerSelectedTaskId: (id: string) => void;
+  startTimer: () => void;
+  pauseTimer: () => void;
+  resetTimer: () => void;
+  skipTimer: () => void;
+  setTimerMode: (mode: TimerMode) => void;
 }
 
 const QUOTES = [
@@ -67,22 +80,23 @@ export default function Dashboard({
   onSessionComplete,
   volumeSettings,
   setVolumeSettings,
-  announcement
+  announcement,
+
+  timerMode: mode,
+  timerIsRunning: isRunning,
+  timerTimeLeft: timeLeft,
+  timerInitialDuration: initialDuration,
+  timerSelectedTaskId: selectedTaskId,
+  setTimerSelectedTaskId: setSelectedTaskId,
+  startTimer,
+  pauseTimer,
+  resetTimer,
+  skipTimer,
+  setTimerMode: setMode
 }: DashboardProps) {
   const styles = THEME_MAP[theme];
 
-  // Timer States
-  const [mode, setMode] = React.useState<TimerMode>('pomodoro');
-  const [isRunning, setIsRunning] = React.useState(false);
-  const [timeLeft, setTimeLeft] = React.useState(settings.pomodoroMinutes * 60);
-  const [initialDuration, setInitialDuration] = React.useState(settings.pomodoroMinutes * 60);
-
-  // Time tracking drift prevention
-  const timerRef = React.useRef<number | null>(null);
-  const expectedEndTimestampRef = React.useRef<number | null>(null);
-
   // Selected Task
-  const [selectedTaskId, setSelectedTaskId] = React.useState<string>('');
   const activeTask = tasks.find(t => t.id === selectedTaskId);
   const activeProject = activeTask ? projects.find(p => p.id === activeTask.projectId) : null;
 
@@ -152,144 +166,15 @@ export default function Dashboard({
   const [quote, setQuote] = React.useState(QUOTES[0]);
 
   // Rotate quotes every completion
-  const rotateQuote = () => {
+  const rotateQuote = React.useCallback(() => {
     const idx = Math.floor(Math.random() * QUOTES.length);
     setQuote(QUOTES[idx]);
-  };
+  }, []);
 
-  // Sync state timer remaining when settings or mode change
+  // Automatically rotate quotes when mode changes
   React.useEffect(() => {
-    if (!isRunning) {
-      let duration = settings.pomodoroMinutes * 60;
-      if (mode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
-      if (mode === 'longBreak') duration = settings.longBreakMinutes * 60;
-
-      setTimeLeft(duration);
-      setInitialDuration(duration);
-    }
-  }, [mode, settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, isRunning]);
-
-  // Update tab title with countdown
-  React.useEffect(() => {
-    const min = Math.floor(timeLeft / 60);
-    const sec = timeLeft % 60;
-    const formatted = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
-    const statusText = mode === 'pomodoro' ? 'Focus' : 'Break';
-    
-    if (isRunning) {
-      document.title = `[${formatted}] ${statusText} | Pomodoro Pro`;
-    } else {
-      document.title = 'Pomodoro Pro — Productivity Suite';
-    }
-  }, [timeLeft, isRunning, mode]);
-
-  // Tick calculation with exact drift correction
-  const tick = React.useCallback(() => {
-    if (!expectedEndTimestampRef.current) return;
-    const now = Date.now();
-    const remaining = Math.max(0, Math.round((expectedEndTimestampRef.current - now) / 1000));
-    
-    setTimeLeft(remaining);
-
-    if (remaining <= 0) {
-      handleTimerComplete();
-    }
-  }, [mode, selectedTaskId]);
-
-  const startTimer = () => {
-    audioEngine.init();
-    audioEngine.playAlert('click');
-    
-    if (isRunning) return;
-
-    const endTimestamp = Date.now() + (timeLeft * 1000);
-    expectedEndTimestampRef.current = endTimestamp;
-    setIsRunning(true);
-
-    timerRef.current = window.setInterval(tick, 200);
-  };
-
-  const pauseTimer = () => {
-    audioEngine.playAlert('click');
-    if (!isRunning) return;
-
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    
-    setIsRunning(false);
-    expectedEndTimestampRef.current = null;
-  };
-
-  const resetTimer = () => {
-    audioEngine.playAlert('click');
-    pauseTimer();
-    
-    let duration = settings.pomodoroMinutes * 60;
-    if (mode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
-    if (mode === 'longBreak') duration = settings.longBreakMinutes * 60;
-
-    setTimeLeft(duration);
-    setInitialDuration(duration);
-  };
-
-  const skipTimer = () => {
-    audioEngine.playAlert('click');
-    pauseTimer();
-    // Prompt next state
-    if (mode === 'pomodoro') {
-      setMode('shortBreak');
-    } else {
-      setMode('pomodoro');
-    }
-  };
-
-  const handleTimerComplete = () => {
-    pauseTimer();
-    
-    // Play alert sound based on settings
-    if (settings.soundEnabled) {
-      audioEngine.playAlert(settings.activeSoundPreset);
-    }
-
-    // Trigger complete session hook (XP award, log stats, unlock achievements)
-    onSessionComplete(mode, initialDuration, selectedTaskId || null, activeTask?.projectId || null);
-    
-    // Auto transition logic
     rotateQuote();
-
-    if (mode === 'pomodoro') {
-      // Toggle to short break or long break
-      setMode('shortBreak');
-      if (settings.autoStartBreaks) {
-        setTimeout(() => {
-          setMode('shortBreak');
-          const duration = settings.shortBreakMinutes * 60;
-          setTimeLeft(duration);
-          setInitialDuration(duration);
-          const endTimestamp = Date.now() + (duration * 1000);
-          expectedEndTimestampRef.current = endTimestamp;
-          setIsRunning(true);
-          timerRef.current = window.setInterval(tick, 200);
-        }, 1000);
-      }
-    } else {
-      setMode('pomodoro');
-      if (settings.autoStartPomodoros) {
-        setTimeout(() => {
-          setMode('pomodoro');
-          const duration = settings.pomodoroMinutes * 60;
-          setTimeLeft(duration);
-          setInitialDuration(duration);
-          const endTimestamp = Date.now() + (duration * 1000);
-          expectedEndTimestampRef.current = endTimestamp;
-          setIsRunning(true);
-          timerRef.current = window.setInterval(tick, 200);
-        }, 1000);
-      }
-    }
-  };
+  }, [mode, rotateQuote]);
 
   // Format time display
   const formatTime = (totalSeconds: number) => {

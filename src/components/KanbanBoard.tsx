@@ -49,6 +49,31 @@ export default function KanbanBoard({
 }: KanbanBoardProps) {
   const styles = THEME_MAP[theme];
 
+  // WIP Limit Configuration
+  const [doingLimit, setDoingLimit] = React.useState<number>(() => {
+    const saved = localStorage.getItem('kanban_doing_limit');
+    return saved ? parseInt(saved, 10) : 3;
+  });
+
+  const handleUpdateLimit = (newLimit: number) => {
+    setDoingLimit(newLimit);
+    localStorage.setItem('kanban_doing_limit', newLimit.toString());
+  };
+
+  const columns = React.useMemo(() => [
+    { id: 'backlog' as TaskStatus, label: 'Backlog', description: 'Pending queue' },
+    { id: 'todo' as TaskStatus, label: 'To Do', description: 'Ready to start' },
+    { id: 'doing' as TaskStatus, label: 'Doing', limit: doingLimit, description: 'Work in progress' },
+    { id: 'review' as TaskStatus, label: 'Review', description: 'Under inspection' },
+    { id: 'done' as TaskStatus, label: 'Done', description: 'Fully resolved' }
+  ], [doingLimit]);
+
+  const [wipAlert, setWipAlert] = React.useState<{
+    isOpen: boolean;
+    columnLabel: string;
+    limit: number;
+  } | null>(null);
+
   // Drag and Drop HTML5 tracking states
   const [draggedTaskId, setDraggedTaskId] = React.useState<string | null>(null);
 
@@ -97,6 +122,21 @@ export default function KanbanBoard({
 
   // Status transition function
   const moveTaskStatus = (taskId: string, newStatus: TaskStatus) => {
+    // Check if transitioning to a column with a WIP limit
+    const targetCol = columns.find(c => c.id === newStatus);
+    if (targetCol && targetCol.limit) {
+      const colTasks = tasks.filter(t => t.status === newStatus);
+      const isAlreadyInCol = tasks.some(t => t.id === taskId && t.status === newStatus);
+      if (!isAlreadyInCol && colTasks.length >= targetCol.limit) {
+        setWipAlert({
+          isOpen: true,
+          columnLabel: targetCol.label,
+          limit: targetCol.limit
+        });
+        return; // Block status transitions when limit is reached
+      }
+    }
+
     setTasks(prev => prev.map(t => {
       if (t.id === taskId) {
         const oldStatus = t.status;
@@ -114,16 +154,16 @@ export default function KanbanBoard({
   };
 
   const moveLeft = (task: Task) => {
-    const idx = COLUMNS.findIndex(c => c.id === task.status);
+    const idx = columns.findIndex(c => c.id === task.status);
     if (idx > 0) {
-      moveTaskStatus(task.id, COLUMNS[idx - 1].id);
+      moveTaskStatus(task.id, columns[idx - 1].id);
     }
   };
 
   const moveRight = (task: Task) => {
-    const idx = COLUMNS.findIndex(c => c.id === task.status);
-    if (idx < COLUMNS.length - 1) {
-      moveTaskStatus(task.id, COLUMNS[idx + 1].id);
+    const idx = columns.findIndex(c => c.id === task.status);
+    if (idx < columns.length - 1) {
+      moveTaskStatus(task.id, columns[idx + 1].id);
     }
   };
 
@@ -157,6 +197,20 @@ export default function KanbanBoard({
   const handleCreateTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!taskName.trim()) return;
+
+    // Check WIP limit if the task is created in a column with a limit
+    const targetCol = columns.find(c => c.id === taskStatus);
+    if (targetCol && targetCol.limit) {
+      const colTasks = tasks.filter(t => t.status === taskStatus);
+      if (colTasks.length >= targetCol.limit) {
+        setWipAlert({
+          isOpen: true,
+          columnLabel: targetCol.label,
+          limit: targetCol.limit
+        });
+        return; // Prevent task creation if limit is reached
+      }
+    }
 
     let finalProjId = taskProjId;
 
@@ -237,10 +291,48 @@ export default function KanbanBoard({
         </div>
         
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-2 font-mono text-[11px] text-amber-500/90 font-semibold bg-amber-500/5 px-3 py-1.5 rounded-lg border border-amber-500/15">
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span>Doing column WIP limit is strictly enforced (Max 3)</span>
-          </div>
+          {(() => {
+            const doingTasksCount = tasks.filter(t => t.status === 'doing').length;
+            const isAtOrExceeded = doingTasksCount >= doingLimit;
+            return (
+              <div className={`flex items-center gap-2 font-mono text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+                doingTasksCount > doingLimit 
+                  ? 'text-red-400 bg-red-500/5 border-red-500/15'
+                  : isAtOrExceeded
+                    ? 'text-amber-500 bg-amber-500/5 border-amber-500/15'
+                    : 'text-indigo-400 bg-indigo-500/5 border-indigo-500/15'
+              }`}>
+                {isAtOrExceeded ? (
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-500 animate-pulse" />
+                ) : (
+                  <CheckSquare className="w-3.5 h-3.5 shrink-0 text-indigo-400" />
+                )}
+                <span>
+                  {doingTasksCount >= doingLimit
+                    ? `Doing limit reached (${doingTasksCount}/${doingLimit})`
+                    : `Doing Progress: ${doingTasksCount}/${doingLimit}`}
+                </span>
+                <span className="text-neutral-500 font-normal">|</span>
+                <button
+                  id="btn-adjust-doing-limit"
+                  type="button"
+                  onClick={() => {
+                    const res = prompt("Set Doing column WIP Limit (1-10):", doingLimit.toString());
+                    if (res) {
+                      const val = parseInt(res, 10);
+                      if (!isNaN(val) && val >= 1 && val <= 10) {
+                        handleUpdateLimit(val);
+                      }
+                    }
+                  }}
+                  className="text-[10px] text-neutral-400 hover:text-white transition-colors cursor-pointer underline decoration-dotted underline-offset-2 font-bold font-sans"
+                  title="Click to adjust Work In Progress limit"
+                >
+                  Adjust Limit
+                </button>
+              </div>
+            );
+          })()}
 
           <button
             id="btn-kanban-global-add"
@@ -254,7 +346,7 @@ export default function KanbanBoard({
 
       {/* Grid of Columns */}
       <div id="kanban-columns-grid" className="grid grid-cols-1 md:grid-cols-5 gap-4 overflow-x-auto min-h-[60vh] pb-4">
-        {COLUMNS.map(col => {
+        {columns.map(col => {
           const colTasks = tasks.filter(t => t.status === col.id);
           const isOverLimit = col.limit ? colTasks.length > col.limit : false;
 
@@ -528,7 +620,7 @@ export default function KanbanBoard({
                     onChange={(e) => setTaskStatus(e.target.value as TaskStatus)}
                     className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
                   >
-                    {COLUMNS.map(col => (
+                    {columns.map(col => (
                       <option key={col.id} value={col.id}>{col.label}</option>
                     ))}
                   </select>
@@ -644,6 +736,59 @@ export default function KanbanBoard({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* WIP LIMIT EXCEEDED MODAL */}
+      {wipAlert && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-md rounded-2xl p-6 bg-neutral-900 border border-neutral-800 text-white shadow-2xl relative">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0 border border-amber-500/20">
+                <AlertTriangle className="w-6 h-6" />
+              </div>
+              <div className="flex-1 space-y-2">
+                <h3 className="text-md font-bold text-neutral-100">
+                  WIP Limit Strictly Enforced
+                </h3>
+                <p className="text-xs text-neutral-400 leading-relaxed">
+                  You are attempting to add or move a task to the <strong className="text-amber-400">"{wipAlert.columnLabel}"</strong> column. 
+                  However, its Work In Progress (WIP) limit is strictly capped at <strong className="text-amber-400">{wipAlert.limit}</strong>.
+                </p>
+                <p className="text-xs text-neutral-400 leading-relaxed">
+                  Focusing on too many tasks at once reduces quality and speed. We recommend completing or moving some outstanding goals first to maintain flow state.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-neutral-800">
+              <button
+                id="btn-wip-increase"
+                type="button"
+                onClick={() => {
+                  const res = prompt("Set a higher WIP Limit (1-10):", wipAlert.limit.toString());
+                  if (res) {
+                    const val = parseInt(res, 10);
+                    if (!isNaN(val) && val >= 1 && val <= 10) {
+                      handleUpdateLimit(val);
+                      setWipAlert(null);
+                    }
+                  }
+                }}
+                className="px-3.5 py-1.5 rounded-xl border border-neutral-800 hover:bg-neutral-800 text-xs text-neutral-300 font-semibold cursor-pointer transition-colors"
+              >
+                Increase Limit
+              </button>
+              <button
+                id="btn-wip-dismiss"
+                type="button"
+                onClick={() => setWipAlert(null)}
+                className="px-4 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold cursor-pointer transition-colors"
+              >
+                Got it, keep focusing
+              </button>
+            </div>
           </div>
         </div>
       )}
