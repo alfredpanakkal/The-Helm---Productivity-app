@@ -203,6 +203,7 @@ export default function App() {
   // Listen for Auth changes and restore cloud state
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setCurrentUser(user);
       if (user) {
         setSyncStatus('saving');
         try {
@@ -278,6 +279,8 @@ export default function App() {
         } finally {
           setSyncStatus('saved');
         }
+      } else {
+        setCurrentUser(null);
       }
     });
 

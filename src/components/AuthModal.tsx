@@ -41,8 +41,16 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
         setSuccess('');
       }, 1500);
     } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Google authentication failed.');
+      console.error('Login error:', err);
+      if (err.code === 'auth/unauthorized-domain') {
+        setError('Domain not authorized. Please add this URL to Firebase Console > Authentication > Settings > Authorized domains.');
+      } else if (err.code === 'auth/popup-closed-by-user') {
+        setError('Sign-in popup was closed before completing.');
+      } else if (err.code === 'auth/web-storage-unsupported' || err.message?.includes('cross-origin') || err.message?.includes('iframe')) {
+        setError('Authentication blocked by browser. Please open the app in a new tab (button in top right corner) and try again.');
+      } else {
+        setError(err.message || 'Google authentication failed.');
+      }
     } finally {
       setLoading(false);
     }
