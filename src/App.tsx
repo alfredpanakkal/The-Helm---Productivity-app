@@ -76,7 +76,8 @@ export default function App() {
   const [achievementNotice, setAchievementNotice] = React.useState<string | null>(null);
 
   // Connection and Offline States
-  const [isOnline, setIsOnline] = React.useState(navigator.onLine);
+  const [connectionState, setConnectionState] = React.useState<'online' | 'offline' | 'slow'>('online');
+  const [lastOnlineTime, setLastOnlineTime] = React.useState<number>(Date.now());
 
   // Timer states lifted up
   const [timerMode, setTimerMode] = React.useState<TimerMode>('pomodoro');
@@ -99,15 +100,36 @@ export default function App() {
 
   // Connection status tracking listeners
   React.useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
+    const updateConnectionStatus = () => {
+      if (!navigator.onLine) {
+        setConnectionState('offline');
+      } else {
+        const conn = (navigator as any).connection;
+        if (conn && (conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g')) {
+          setConnectionState('slow');
+        } else {
+          setConnectionState('online');
+          setLastOnlineTime(Date.now());
+        }
+      }
+    };
 
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    updateConnectionStatus();
+
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+
+    const conn = (navigator as any).connection;
+    if (conn) {
+      conn.addEventListener('change', updateConnectionStatus);
+    }
 
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', updateConnectionStatus);
+      window.removeEventListener('offline', updateConnectionStatus);
+      if (conn) {
+        conn.removeEventListener('change', updateConnectionStatus);
+      }
     };
   }, []);
 
@@ -646,17 +668,40 @@ export default function App() {
             <div className="flex items-center gap-4">
               
               {/* Connection status indicator */}
-              {!isOnline ? (
-                <div id="offline-badge" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-mono font-bold transition-all animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  <span>Offline</span>
+              <div className="group relative flex items-center justify-center w-6 h-6 rounded-full hover:bg-neutral-500/10 transition-colors cursor-help">
+                <div 
+                  className={`w-2 h-2 rounded-full ${
+                    connectionState === 'online' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]' : 
+                    connectionState === 'offline' ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)] animate-pulse' : 
+                    'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)] animate-pulse'
+                  }`}
+                />
+                
+                {/* Tooltip */}
+                <div className="absolute top-full right-0 mt-2 whitespace-nowrap bg-neutral-900/95 backdrop-blur-md border border-neutral-700/50 text-neutral-200 text-xs py-1.5 px-3 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 shadow-xl font-mono flex flex-col gap-0.5">
+                  <span className="font-bold text-white">
+                    {connectionState === 'online' ? 'Online' : 
+                     connectionState === 'offline' ? 'Offline' : 
+                     'Connecting'}
+                  </span>
+                  {connectionState === 'offline' && (
+                    <span className="text-[10px] text-neutral-400">
+                      Last connected: {
+                        (() => {
+                          const diff = Date.now() - lastOnlineTime;
+                          const mins = Math.floor(diff / 60000);
+                          if (mins < 1) return 'just now';
+                          if (mins < 60) return `${mins}m ago`;
+                          return `${Math.floor(mins / 60)}h ago`;
+                        })()
+                      }
+                    </span>
+                  )}
+                  {connectionState === 'slow' && (
+                    <span className="text-[10px] text-neutral-400">Slow Internet</span>
+                  )}
                 </div>
-              ) : (
-                <div id="online-badge" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold transition-all">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  <span className="hidden sm:inline">Connected</span>
-                </div>
-              )}
+              </div>
 
               {/* Profile card / Trigger button */}
               {currentUser ? (
@@ -675,21 +720,6 @@ export default function App() {
                   <span>Login</span>
                 </button>
               )}
-
-              {/* Sync check dots */}
-              <div className="flex items-center gap-1.5 text-xs font-mono text-neutral-500 font-bold bg-neutral-500/5 px-2.5 py-1.5 rounded-xl border border-neutral-500/10">
-                {syncStatus === 'saved' ? (
-                  <>
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="text-emerald-400 hidden sm:inline">Offline Synced</span>
-                  </>
-                ) : (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-400" />
-                    <span className="text-indigo-400 hidden sm:inline">Syncing...</span>
-                  </>
-                )}
-              </div>
             </div>
           </header>
 

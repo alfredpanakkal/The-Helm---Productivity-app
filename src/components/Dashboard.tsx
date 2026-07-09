@@ -21,7 +21,9 @@ import {
   ChevronDown,
   Plus,
   PlusCircle,
-  Target
+  Target,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Task, Project, TimerMode, AppTheme, FocusSession, UserStats, Achievement } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -62,12 +64,36 @@ interface DashboardProps {
 }
 
 const QUOTES = [
-  { text: "Your mind is for having ideas, not holding them.", author: "David Allen" },
-  { text: "Deep work is the superpower of the 21st century.", author: "Cal Newport" },
-  { text: "Focus is a muscle, and you build it through distraction-free intervals.", author: "A. S. Pomodoro" },
-  { text: "It is not that we have a short time to live, but that we waste a lot of it.", author: "Seneca" },
-  { text: "Amateurs sit and wait for inspiration, the rest of us just get up and go to work.", author: "Stephen King" },
-  { text: "One cannot manage too many things. Focus on the singular critical task.", author: "Peter Drucker" }
+  { text: "Believe you can and you’re halfway there.", author: "Theodore Roosevelt" },
+  { text: "The time is always right to do what is right.", author: "Martin Luther King Jr." },
+  { text: "Winning isn’t everything, but wanting to win is.", author: "Vince Lombardi" },
+  { text: "You miss 100% of the shots you don’t take.", author: "Wayne Gretzky" },
+  { text: "Don’t watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+  { text: "If you fell down yesterday, stand up today.", author: "H.G. Wells" },
+  { text: "Character is power.", author: "Booker T. Washington" },
+  { text: "Only a life lived for others is a life worthwhile.", author: "Albert Einstein" },
+  { text: "The only impossible journey is the one you never begin.", author: "Tony Robbins" },
+  { text: "Never be limited by other people’s limited imaginations.", author: "Mae C. Jemison" },
+  { text: "The harder I work, the more luck I seem to have.", author: "Thomas Jefferson" },
+  { text: "The only approval you need is your own.", author: "Amanda Gorman" },
+  { text: "Let us pick up our books and our pens. They are our most powerful weapons.", author: "Malala Yousafzai" },
+  { text: "The challenge is in the moment; the time is always now.", author: "James Baldwin" },
+  { text: "If you’re offered a seat on a rocket ship, don’t ask what seat. Just get on.", author: "Sheryl Sandberg" },
+  { text: "You have within you, right now, everything you need to deal with whatever the world can throw at you.", author: "Brian Tracy" },
+  { text: "Never regret anything that made you smile.", author: "Mark Twain" },
+  { text: "Act as if what you do makes a difference. It does.", author: "William James" },
+  { text: "Success is not final, failure is not fatal: It is the courage to continue that counts.", author: "Winston Churchill" },
+  { text: "Happiness depends upon ourselves.", author: "Aristotle" },
+  { text: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
+  { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
+  { text: "It always seems impossible until it’s done.", author: "Nelson Mandela" },
+  { text: "What you get by achieving your goals is not as important as what you become by achieving your goals.", author: "Zig Ziglar" },
+  { text: "Don’t count the days, make the days count.", author: "Muhammad Ali" },
+  { text: "Turn your wounds into wisdom.", author: "Oprah Winfrey" },
+  { text: "Everything you’ve ever wanted is on the other side of fear.", author: "George Addair" },
+  { text: "Dream big and dare to fail.", author: "Norman Vincent Peale" },
+  { text: "Keep your face always toward the sunshine—and shadows will fall behind you.", author: "Walt Whitman" },
+  { text: "Success usually comes to those who are too busy to be looking for it.", author: "Henry David Thoreau" }
 ];
 
 export default function Dashboard({
@@ -163,17 +189,31 @@ export default function Dashboard({
   };
 
   // Curated motivational quote
-  const [quote, setQuote] = React.useState(QUOTES[0]);
+  const [quoteIndex, setQuoteIndex] = React.useState(0);
+  const quote = QUOTES[quoteIndex];
 
-  // Rotate quotes every completion
+  // Rotate quotes randomly
   const rotateQuote = React.useCallback(() => {
     const idx = Math.floor(Math.random() * QUOTES.length);
-    setQuote(QUOTES[idx]);
+    setQuoteIndex(idx);
   }, []);
 
-  // Automatically rotate quotes when mode changes
+  const nextQuote = React.useCallback(() => {
+    setQuoteIndex((prev) => (prev + 1) % QUOTES.length);
+  }, []);
+
+  const prevQuote = React.useCallback(() => {
+    setQuoteIndex((prev) => (prev - 1 + QUOTES.length) % QUOTES.length);
+  }, []);
+
+  // Automatically rotate quotes when mode changes or every 2 minutes
   React.useEffect(() => {
     rotateQuote();
+    const interval = setInterval(() => {
+      rotateQuote();
+    }, 120000); // 2 minutes
+    
+    return () => clearInterval(interval);
   }, [mode, rotateQuote]);
 
   // Format time display
@@ -565,16 +605,32 @@ export default function Dashboard({
         </div>
 
         {/* QUOTES PANEL */}
-        <div id="motivation-quote-card" className={`p-6 rounded-2xl ${styles.cardBg} relative overflow-hidden flex flex-col justify-center`}>
+        <div id="motivation-quote-card" className={`p-6 rounded-2xl ${styles.cardBg} relative overflow-hidden flex flex-col justify-center group`}>
           <Quote className="w-12 h-12 absolute -top-2 -right-2 text-neutral-500/5 rotate-180" />
           <div className="flex items-start gap-3">
             <Quote className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
-            <div>
+            <div className="flex-1 pr-16">
               <p className="text-sm italic font-medium leading-relaxed text-neutral-700 dark:text-neutral-300">
                 "{quote.text}"
               </p>
               <span className="text-xs text-neutral-500 font-mono mt-1.5 block">— {quote.author}</span>
             </div>
+          </div>
+          
+          {/* Controls */}
+          <div className="absolute right-4 bottom-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button
+              onClick={prevQuote}
+              className="p-1.5 rounded-full hover:bg-neutral-500/10 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={nextQuote}
+              className="p-1.5 rounded-full hover:bg-neutral-500/10 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
