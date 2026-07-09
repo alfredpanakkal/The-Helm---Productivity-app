@@ -26,7 +26,7 @@ import { THEME_MAP } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
 
 // Firebase imports
-import { auth, db, doc, setDoc, getDoc, onSnapshot, onAuthStateChanged } from './utils/firebase';
+import { auth, db, doc, setDoc, getDoc, updateDoc, onSnapshot, onAuthStateChanged } from './utils/firebase';
 
 // Components
 import Sidebar from './components/Sidebar';
@@ -203,7 +203,6 @@ export default function App() {
   // Listen for Auth changes and restore cloud state
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setCurrentUser(user);
       if (user) {
         setSyncStatus('saving');
         try {
@@ -211,6 +210,17 @@ export default function App() {
           const docSnap = await getDoc(userDocRef);
           if (docSnap.exists()) {
             const cloudData = docSnap.data();
+
+            // Check account status
+            if (cloudData.account_status === 'suspended' || cloudData.account_status === 'banned') {
+              alert(`Your account has been ${cloudData.account_status}. Please contact support.`);
+              await auth.signOut();
+              setCurrentUser(null);
+              return;
+            }
+
+            setCurrentUser(user);
+
             if (cloudData.state) {
               const parsedState = cloudData.state;
               setProjects(parsedState.projects || []);
@@ -221,7 +231,19 @@ export default function App() {
               setSettings(parsedState.settings || settings);
               setStats(parsedState.stats || stats);
             }
+
+            // Update user tracking on page load (interceptor)
+            try {
+              await updateDoc(userDocRef, {
+                last_active_at: new Date().toISOString(),
+                total_logins: (cloudData.total_logins || 0) + 1
+              });
+            } catch (err) {
+              console.error('Failed to update tracking info', err);
+            }
+
           } else {
+            setCurrentUser(user);
             // New user, seed cloud document with a fresh, clean, minimum state
             const cleanState = getCleanState();
             setProjects(cleanState.projects);
@@ -235,7 +257,10 @@ export default function App() {
               email: user.email,
               displayName: user.displayName || 'Focus User',
               photoURL: user.photoURL || '',
-              lastActive: new Date().toISOString(),
+              created_at: new Date().toISOString(),
+              last_active_at: new Date().toISOString(),
+              total_logins: 1,
+              account_status: 'active',
               stats: {
                 xp: cleanState.stats.xp,
                 level: cleanState.stats.level,

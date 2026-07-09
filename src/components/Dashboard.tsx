@@ -495,115 +495,6 @@ export default function Dashboard({
           </div>
         </div>
 
-        {/* ACTIVE FOCUS BACKLOG CARD */}
-        <div id="timer-task-selector-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-indigo-400" />
-              <span>Active Focus Backlog</span>
-            </h3>
-            <span className="text-[10px] font-mono bg-indigo-500/10 px-2 py-0.5 rounded-md text-indigo-300 font-semibold">
-              {tasks.filter(t => t.status !== 'done').length} Active
-            </span>
-          </div>
-
-          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-            {tasks.filter(t => t.status !== 'done').length > 0 ? (
-              tasks
-                .filter(t => t.status !== 'done')
-                .map(task => {
-                  const proj = projects.find(p => p.id === task.projectId);
-                  const isBound = selectedTaskId === task.id;
-                  const hoursTracked = Math.round((task.actualPomodoros * settings.pomodoroMinutes / 60) * 10) / 10;
-                  
-                  return (
-                    <div 
-                      key={task.id}
-                      className={`p-3 rounded-xl border text-xs transition-all flex items-center justify-between gap-3 ${
-                        isBound 
-                          ? 'border-indigo-500/40 bg-indigo-500/5 shadow-xs' 
-                          : `border-slate-200/80 dark:border-neutral-500/10 hover:border-slate-300 dark:hover:border-neutral-500/20 bg-slate-50/80 dark:bg-black/15 hover:bg-slate-100/80 dark:hover:bg-black/25`
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <span 
-                            className="w-1.5 h-1.5 rounded-full shrink-0" 
-                            style={{ backgroundColor: proj?.color || '#a3a3a3' }}
-                          />
-                          <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 truncate">
-                            {proj?.name || 'Quick Task'}
-                          </span>
-                        </div>
-                        <p className={`font-semibold text-slate-800 dark:text-neutral-200 truncate ${isBound ? 'text-indigo-600 dark:text-indigo-200 font-bold' : ''}`}>
-                          {task.name}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right font-mono text-[10px] text-slate-500 dark:text-neutral-400">
-                          <div className="text-slate-700 dark:text-neutral-300 font-bold">{task.actualPomodoros}/{task.estimatedPomodoros} 🍅</div>
-                          <div>{hoursTracked} hrs</div>
-                        </div>
-
-                        {isBound ? (
-                          <div className="px-2 py-1 rounded bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-mono font-bold text-[9px] uppercase tracking-wider">
-                            Active
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => {
-                              setSelectedTaskId(task.id);
-                              audioEngine.playAlert('click');
-                            }}
-                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-500 hover:text-white text-slate-500 dark:bg-neutral-800 dark:hover:bg-indigo-500 dark:hover:text-white dark:text-neutral-400 transition-all cursor-pointer"
-                            title="Bind to timer"
-                          >
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-            ) : (
-              <div className="text-center py-4 px-2 space-y-4">
-                <p className="text-neutral-500 italic text-xs font-mono">
-                  Your active focus backlog is empty.
-                </p>
-                <div className="border border-dashed border-neutral-500/20 rounded-xl p-3 bg-black/5 dark:bg-white/[0.02] space-y-2">
-                  <span className="text-[10px] uppercase font-mono tracking-wider font-bold text-neutral-400 block">
-                    ⚡ Quick Onboarding Presets
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
-                    <button
-                      id="btn-preset-inbox"
-                      onClick={() => handleCreatePresetTask('📧 Process Inbox & Slacks', 1)}
-                      className="group px-3 py-2 text-[11px] text-left rounded-lg bg-slate-50 dark:bg-neutral-800 hover:bg-indigo-600 hover:text-white border border-slate-200 dark:border-neutral-700 transition-all font-medium text-slate-700 dark:text-neutral-300 cursor-pointer"
-                    >
-                      Process Inbox & Slacks <span className="font-mono text-[9px] text-slate-400 dark:text-neutral-500 group-hover:text-indigo-100 block">25m • 1 🍅</span>
-                    </button>
-                    <button
-                      id="btn-preset-weekly"
-                      onClick={() => handleCreatePresetTask('📝 Map Out Weekly Initiatives', 2)}
-                      className="group px-3 py-2 text-[11px] text-left rounded-lg bg-slate-50 dark:bg-neutral-800 hover:bg-indigo-600 hover:text-white border border-slate-200 dark:border-neutral-700 transition-all font-medium text-slate-700 dark:text-neutral-300 cursor-pointer"
-                    >
-                      Map Out Weekly Goals <span className="font-mono text-[9px] text-slate-400 dark:text-neutral-500 group-hover:text-indigo-100 block">50m • 2 🍅</span>
-                    </button>
-                    <button
-                      id="btn-preset-review"
-                      onClick={() => handleCreatePresetTask('💻 Deep Tech Architecture Review', 4)}
-                      className="group px-3 py-2 text-[11px] text-left rounded-lg bg-slate-50 dark:bg-neutral-800 hover:bg-indigo-600 hover:text-white border border-slate-200 dark:border-neutral-700 transition-all font-medium text-slate-700 dark:text-neutral-300 cursor-pointer sm:col-span-2"
-                    >
-                      Deep Tech Architecture Review <span className="font-mono text-[9px] text-slate-400 dark:text-neutral-500 group-hover:text-indigo-100 block">100m • 4 🍅</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
         {/* QUOTES PANEL */}
         <div id="motivation-quote-card" className={`p-6 rounded-2xl ${styles.cardBg} relative overflow-hidden flex flex-col justify-center group`}>
           <Quote className="w-12 h-12 absolute -top-2 -right-2 text-neutral-500/5 rotate-180" />
@@ -642,7 +533,7 @@ export default function Dashboard({
         {/* STATS PREVIEW */}
         <div id="dashboard-mini-stats" className={`grid grid-cols-2 gap-4`}>
           
-          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4`}>
+          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4`} style={{ height: '70px', width: '200px' }}>
             <div className="p-3 rounded-xl bg-orange-500/10 text-orange-500">
               <Flame className="w-6 h-6 animate-pulse" />
             </div>
@@ -652,7 +543,7 @@ export default function Dashboard({
             </div>
           </div>
 
-          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4`}>
+          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4`} style={{ width: '200px', height: '75px' }}>
             <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-500">
               <Timer className="w-6 h-6" />
             </div>
