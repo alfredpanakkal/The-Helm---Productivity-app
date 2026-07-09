@@ -26,7 +26,7 @@ import { THEME_MAP } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
 
 // Firebase imports
-import { auth, db, doc, setDoc, getDoc, updateDoc, onSnapshot, onAuthStateChanged } from './utils/firebase';
+import { auth, db, doc, setDoc, getDoc, updateDoc, onSnapshot, onAuthStateChanged, signOut } from './utils/firebase';
 
 // Components
 import Sidebar from './components/Sidebar';
@@ -214,7 +214,7 @@ export default function App() {
             // Check account status
             if (cloudData.account_status === 'suspended' || cloudData.account_status === 'banned') {
               alert(`Your account has been ${cloudData.account_status}. Please contact support.`);
-              await auth.signOut();
+              await signOut(auth);
               setCurrentUser(null);
               return;
             }
