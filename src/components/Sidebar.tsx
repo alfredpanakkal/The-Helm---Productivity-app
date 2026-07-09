@@ -86,7 +86,7 @@ export default function Sidebar({
               </div>
               <div>
                 <h1 style={{ fontSize: '21px' }} className="font-bold tracking-tight text-lg">The Helm</h1>
-                <span style={{ fontSize: '8px' }} className="text-[10px] font-mono tracking-widest text-indigo-600 dark:text-indigo-400 font-semibold uppercase">V 2.5 PRO</span>
+                <span style={{ fontSize: '8px' }} className="text-[10px] font-mono tracking-widest text-indigo-600 dark:text-indigo-400 font-semibold uppercase">v 2.0 Pro</span>
               </div>
             </div>
           )}
