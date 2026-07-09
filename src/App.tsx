@@ -614,11 +614,7 @@ export default function App() {
   const styles = THEME_MAP[activeTheme];
 
   // Define if the user is classified as Admin
-  const isAdmin = currentUser && (
-    currentUser.email === 'yoursalfred@gmail.com' ||
-    currentUser.email?.startsWith('admin') ||
-    currentUser.email?.endsWith('.admin')
-  );
+  const isAdmin = currentUser && currentUser.email === 'yoursalfred@gmail.com';
 
   return (
     <div className={`min-h-screen transition-colors duration-300 font-sans ${styles.bodyBg} relative overflow-hidden`}>
