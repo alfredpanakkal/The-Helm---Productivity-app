@@ -213,7 +213,7 @@ export default function App() {
 
             // Check account status
             if (cloudData.account_status === 'suspended' || cloudData.account_status === 'banned') {
-              alert(`Your account has been ${cloudData.account_status}. Please contact support.`);
+              console.warn(`Your account has been ${cloudData.account_status}. Please contact support.`);
               await auth.signOut();
               setCurrentUser(null);
               return;
