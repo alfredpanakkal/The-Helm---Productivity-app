@@ -65,10 +65,10 @@ export default function ModalDialog({
             {getIcon()}
           </div>
           <div className="space-y-1.5 flex-1">
-            <h3 className="text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+            <h3 className={`text-sm font-bold tracking-tight ${styles.textPrimary}`}>
               {title}
             </h3>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed font-normal">
+            <p className={`text-xs ${styles.textSecondary} leading-relaxed font-normal`}>
               {message}
             </p>
           </div>

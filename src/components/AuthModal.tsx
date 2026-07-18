@@ -15,12 +15,14 @@ import {
   signOut 
 } from '../utils/firebase';
 import { User as FirebaseUser } from 'firebase/auth';
+import { AppTheme } from '../types';
+import { THEME_MAP } from '../utils/themeUtils';
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentUser: FirebaseUser | null;
-  theme: string;
+  theme: AppTheme;
 }
 
 export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthModalProps) {
@@ -29,6 +31,8 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
   const [loading, setLoading] = React.useState(false);
 
   if (!isOpen) return null;
+
+  const styles = THEME_MAP[theme] || THEME_MAP.dark;
 
   const handleGoogleSignIn = async () => {
     setError('');
@@ -78,7 +82,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
       <div 
         id="auth-modal-card"
-        className="w-full max-w-md overflow-hidden rounded-3xl bg-neutral-900 border border-neutral-800 text-neutral-200 shadow-2xl relative"
+        className={`w-full max-w-md overflow-hidden rounded-3xl ${styles.cardBg} ${styles.glowEffect} relative`}
       >
         {/* Header decoration banner */}
         <div className="bg-gradient-to-r from-indigo-600 to-indigo-800 p-6 text-center relative">
@@ -121,7 +125,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
           {currentUser ? (
             // SIGNED IN PANEL
             <div className="space-y-5 text-center">
-              <div className="p-4 bg-neutral-950/45 rounded-2xl border border-neutral-800 flex flex-col items-center">
+              <div className={`p-4 bg-black/5 dark:bg-black/30 rounded-2xl border ${styles.border} flex flex-col items-center`}>
                 <div className="w-14 h-14 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-lg border border-indigo-500/30 mb-2">
                   {currentUser.photoURL ? (
                     <img src={currentUser.photoURL} alt="avatar" className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
@@ -129,8 +133,8 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
                     currentUser.email?.charAt(0).toUpperCase() || 'U'
                   )}
                 </div>
-                <div className="text-sm font-semibold text-white">{currentUser.displayName || 'Focus User'}</div>
-                <div className="text-xs text-neutral-400 font-mono mt-0.5">{currentUser.email}</div>
+                <div className={`text-sm font-semibold ${styles.textPrimary}`}>{currentUser.displayName || 'Focus User'}</div>
+                <div className={`text-xs ${styles.textSecondary} font-mono mt-0.5`}>{currentUser.email}</div>
                 
                 <div className="mt-4 flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase">
                   <CloudLightning className="w-3.5 h-3.5" />
@@ -138,14 +142,14 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
                 </div>
               </div>
 
-              <div className="text-xs text-neutral-500 leading-relaxed max-w-sm mx-auto">
+              <div className={`text-xs ${styles.textSecondary} leading-relaxed max-w-sm mx-auto`}>
                 All data including current session streaks, focus levels, achievements, and active kanban backlogs are synchronized in real-time across your signed-in platforms.
               </div>
 
               <button
                 onClick={handleSignOut}
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white font-semibold text-xs tracking-wide transition-all border border-neutral-700/50 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-800 dark:text-white font-semibold text-xs tracking-wide transition-all border border-neutral-200 dark:border-neutral-700/50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Disconnect Account</span>
@@ -158,13 +162,13 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-white text-neutral-900 hover:bg-neutral-100 font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
-                <Chrome className="w-4.5 h-4.5 text-red-500 fill-current" />
+                <Chrome className="w-4.5 h-4.5 text-white fill-current" />
                 <span>Continue with Google Account</span>
               </button>
 
-              <p className="text-[10px] text-neutral-500 text-center font-mono leading-normal max-w-[280px] mx-auto pt-2">
+              <p className={`text-[10px] ${styles.textSecondary} text-center font-mono leading-normal max-w-[280px] mx-auto pt-2`}>
                 Securely logs in using Google OAuth identity provider to enable active database synchronization.
               </p>
             </div>

@@ -411,33 +411,82 @@ export default function Dashboard({
             )}
           </div>
 
-          {/* Digital Timer Display */}
-          <div className="my-6 min-h-[140px] flex flex-col justify-center overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={mode}
-                initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-                transition={{ duration: 0.25, ease: "easeInOut" }}
-                className="flex flex-col items-center justify-center animate-none"
-              >
-                <span 
-                  id="digital-clock-display"
-                  style={{ fontFamily: 'Courier New', fontSize: '83px', textAlign: 'center', lineHeight: '79px' }}
-                  className={`font-mono font-bold tracking-tight tabular-nums block transition-all ${
-                    isRunning 
-                      ? 'scale-102 text-indigo-600 dark:text-white animate-pulse' 
-                      : 'text-neutral-800 dark:text-neutral-200'
+          {/* Circular Timer Ring with Subtle Breathing Animation */}
+          <div className="my-8 flex items-center justify-center min-h-[260px] relative w-full">
+            <motion.div 
+              className="relative flex items-center justify-center w-64 h-64 rounded-full"
+              animate={isRunning ? { scale: [1, 1.03, 1] } : { scale: 1 }}
+              transition={{
+                duration: 4, // 4-second breathing cycle
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              {/* Radial Progress Glow */}
+              {isRunning && (
+                <div className={`absolute inset-0 rounded-full blur-2xl opacity-15 transition-all duration-500 ${
+                  mode === 'pomodoro' ? 'bg-indigo-500' : 'bg-emerald-500'
+                }`} />
+              )}
+              
+              {/* SVG Radial Progress Ring */}
+              <svg className="absolute w-full h-full -rotate-90 transform" viewBox="0 0 200 200">
+                {/* Background Ring Track */}
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="88"
+                  className="stroke-neutral-200 dark:stroke-neutral-800/60 fill-none"
+                  strokeWidth="5"
+                />
+                {/* Active Dynamic Progress Ring */}
+                <motion.circle
+                  cx="100"
+                  cy="100"
+                  r="88"
+                  className={`fill-none transition-all duration-300 ${
+                    mode === 'pomodoro' 
+                      ? 'stroke-indigo-500 dark:stroke-indigo-400' 
+                      : 'stroke-emerald-500 dark:stroke-emerald-400'
                   }`}
-                >
-                  {formatTime(timeLeft)}
-                </span>
-                <span className="text-xs tracking-wider uppercase font-mono text-neutral-500 font-semibold mt-2 block">
-                  {mode === 'pomodoro' ? 'Stay Bound' : 'Rest Well'}
-                </span>
-              </motion.div>
-            </AnimatePresence>
+                  strokeWidth="5"
+                  strokeDasharray={2 * Math.PI * 88}
+                  strokeDashoffset={2 * Math.PI * 88 * (1 - Math.min(100, Math.max(0, progressPercent)) / 100)}
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* Digital Timer Display Centered inside the Circle */}
+              <div className="absolute z-10 flex flex-col items-center justify-center">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={mode}
+                    initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
+                    transition={{ duration: 0.2, ease: "easeInOut" }}
+                    className="flex flex-col items-center justify-center"
+                  >
+                    <span 
+                      id="digital-clock-display"
+                      style={{ fontSize: '56px', fontWeight: 800, lineHeight: '1' }}
+                      className={`tracking-tight tabular-nums block transition-all font-sans ${
+                        isRunning 
+                          ? 'text-indigo-600 dark:text-indigo-400 font-extrabold scale-102 animate-pulse' 
+                          : styles.textPrimary
+                      }`}
+                    >
+                      {formatTime(timeLeft)}
+                    </span>
+                    <span 
+                      className={`mt-2 block text-[10px] tracking-widest uppercase font-mono ${styles.textSecondary} font-bold`}
+                    >
+                      {mode === 'pomodoro' ? 'Stay Bound' : 'Rest Well'}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </motion.div>
           </div>
 
           {/* Timer Controls */}
@@ -531,9 +580,9 @@ export default function Dashboard({
       <div className="lg:col-span-5 space-y-6">
         
         {/* STATS PREVIEW */}
-        <div id="dashboard-mini-stats" className={`grid grid-cols-2 gap-4`}>
+        <div id="dashboard-mini-stats" className="grid grid-cols-2 gap-4">
           
-          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4`} style={{ height: '70px', width: '200px' }}>
+          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4 w-full`}>
             <div className="p-3 rounded-xl bg-orange-500/10 text-orange-500">
               <Flame className="w-6 h-6 animate-pulse" />
             </div>
@@ -543,7 +592,7 @@ export default function Dashboard({
             </div>
           </div>
 
-          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4`} style={{ width: '200px', height: '75px' }}>
+          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4 w-full`}>
             <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-500">
               <Timer className="w-6 h-6" />
             </div>

@@ -18,7 +18,7 @@ import {
   Import,
   RefreshCw
 } from 'lucide-react';
-import { AppTheme, AppSettings, AppState } from '../types';
+import { AppTheme, ThemePreference, AppSettings, AppState } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import { audioEngine } from '../utils/AudioEngine';
 import ModalDialog from './ModalDialog';
@@ -31,7 +31,8 @@ interface SettingsViewProps {
   onExportState: () => AppState;
 }
 
-const THEME_OPTIONS: { id: AppTheme; label: string; desc: string; previewColor: string }[] = [
+const THEME_OPTIONS: { id: ThemePreference; label: string; desc: string; previewColor: string }[] = [
+  { id: 'system', label: 'System Automatic', desc: 'Syncs with device mode seamlessly', previewColor: 'bg-gradient-to-r from-neutral-200 to-neutral-800 border border-neutral-300' },
   { id: 'light', label: 'Pristine Periwinkle', desc: 'Premium periwinkle and crisp white contrast', previewColor: 'bg-[#e3e3ff] border border-indigo-200' },
   { id: 'dark', label: 'Cosmic Slate', desc: 'Charcoal space dark canvas', previewColor: 'bg-[#18181c]' },
   { id: 'amoled', label: 'AMOLED Black', desc: 'Pitch dark for high battery savings', previewColor: 'bg-black' },

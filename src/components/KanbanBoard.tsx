@@ -286,8 +286,8 @@ export default function KanbanBoard({
     <div className="space-y-4 pb-24 md:pb-6 relative">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-500/10 pb-4">
         <div>
-          <h2 className="font-bold tracking-tight text-lg">Interactive Kanban Flow</h2>
-          <p className="text-xs text-neutral-400">Drag & drop cards or tap controls on mobile to transition statuses.</p>
+          <h2 className={`font-bold tracking-tight text-lg ${styles.textPrimary}`}>Interactive Kanban Flow</h2>
+          <p className={`text-xs ${styles.textSecondary}`}>Drag & drop cards or tap controls on mobile to transition statuses.</p>
         </div>
         
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -325,7 +325,7 @@ export default function KanbanBoard({
                       }
                     }
                   }}
-                  className="text-[10px] text-neutral-400 hover:text-white transition-colors cursor-pointer underline decoration-dotted underline-offset-2 font-bold font-sans"
+                  className={`text-[10px] ${styles.textSecondary} hover:${styles.textPrimary} transition-colors cursor-pointer underline decoration-dotted underline-offset-2 font-bold font-sans`}
                   title="Click to adjust Work In Progress limit"
                 >
                   Adjust Limit
@@ -359,24 +359,24 @@ export default function KanbanBoard({
               className={`flex flex-col rounded-2xl p-4 transition-all duration-200 min-h-[500px] ${
                 isOverLimit 
                   ? 'bg-amber-500/5 border border-amber-500/25 shadow-lg shadow-amber-500/5' 
-                  : 'bg-neutral-100/60 dark:bg-black/15 border border-neutral-200/80 dark:border-neutral-500/10'
+                  : `bg-neutral-100/10 dark:bg-black/15 border ${styles.border}`
               }`}
             >
               {/* Column Header */}
               <div className="flex items-center justify-between mb-3.5 border-b border-neutral-500/5 pb-2 shrink-0">
                 <div className="min-w-0 pr-1">
-                  <h3 className="font-bold text-xs tracking-wide uppercase flex items-center gap-1.5">
+                  <h3 className={`font-bold text-xs tracking-wide uppercase flex items-center gap-1.5 ${styles.textPrimary}`}>
                     {col.id === 'done' && <CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
                     <span className="truncate">{col.label}</span>
                   </h3>
-                  <span className="text-[10px] text-neutral-500 font-mono block truncate">{col.description}</span>
+                  <span className={`text-[10px] ${styles.textSecondary} font-mono block truncate`}>{col.description}</span>
                 </div>
                 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     id={`btn-col-add-task-${col.id}`}
                     onClick={() => openAddTask(col.id)}
-                    className="p-1 rounded-lg hover:bg-neutral-500/10 text-neutral-500 hover:text-indigo-400 transition-colors cursor-pointer"
+                    className={`p-1 rounded-lg hover:bg-neutral-500/10 ${styles.textSecondary} hover:text-indigo-400 transition-colors cursor-pointer`}
                     title={`Add task directly to ${col.label}`}
                   >
                     <Plus className="w-4 h-4" />
@@ -446,14 +446,14 @@ export default function KanbanBoard({
                         </div>
 
                         {/* Title & info */}
-                        <h4 className="text-xs font-bold leading-tight mb-2 text-neutral-800 dark:text-neutral-200">
+                        <h4 className={`text-xs font-bold leading-tight mb-2 ${styles.textPrimary}`}>
                           {task.name}
                         </h4>
 
                         {/* Checklist indicator */}
                         {task.subtasks.length > 0 && (
-                          <div className="flex items-center gap-1 text-[10px] text-neutral-500 font-mono mb-2 bg-neutral-100 dark:bg-black/10 px-1.5 py-0.5 rounded w-fit">
-                            <CheckSquare className="w-3 h-3 text-indigo-400" />
+                          <div className={`flex items-center gap-1 text-[10px] ${styles.textSecondary} font-mono mb-2 bg-black/5 dark:bg-black/25 px-1.5 py-0.5 rounded w-fit`}>
+                            <CheckSquare className="w-3.5 h-3.5 text-indigo-400" />
                             <span>{completedSubtasks}/{task.subtasks.length} subtasks</span>
                           </div>
                         )}
@@ -471,7 +471,7 @@ export default function KanbanBoard({
                               <button
                                 id={`btn-move-left-${task.id}`}
                                 onClick={() => moveLeft(task)}
-                                className="p-1 rounded-lg border border-neutral-200 dark:border-neutral-500/10 hover:bg-neutral-100 dark:hover:bg-neutral-500/15 text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white transition-colors cursor-pointer"
+                                className={`p-1 rounded-lg border ${styles.border} hover:bg-black/5 dark:hover:bg-black/25 ${styles.textSecondary} hover:${styles.textPrimary} transition-colors cursor-pointer`}
                                 title="Move left"
                               >
                                 <ArrowLeft className="w-3 h-3" />
@@ -481,7 +481,7 @@ export default function KanbanBoard({
                               <button
                                 id={`btn-move-right-${task.id}`}
                                 onClick={() => moveRight(task)}
-                                className="p-1 rounded-lg border border-neutral-200 dark:border-neutral-500/10 hover:bg-neutral-100 dark:hover:bg-neutral-500/15 text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-white transition-colors cursor-pointer"
+                                className={`p-1 rounded-lg border ${styles.border} hover:bg-black/5 dark:hover:bg-black/25 ${styles.textSecondary} hover:${styles.textPrimary} transition-colors cursor-pointer`}
                                 title="Move right"
                               >
                                 <ArrowRight className="w-3 h-3" />
@@ -743,26 +743,26 @@ export default function KanbanBoard({
       {/* WIP LIMIT EXCEEDED MODAL */}
       {wipAlert && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-2xl p-6 bg-neutral-900 border border-neutral-800 text-white shadow-2xl relative">
+          <div className={`w-full max-w-md rounded-2xl p-6 ${styles.cardBg} border ${styles.border} ${styles.glowEffect} relative`}>
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0 border border-amber-500/20">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div className="flex-1 space-y-2">
-                <h3 className="text-md font-bold text-neutral-100">
+                <h3 className={`text-md font-bold ${styles.textPrimary}`}>
                   WIP Limit Strictly Enforced
                 </h3>
-                <p className="text-xs text-neutral-400 leading-relaxed">
-                  You are attempting to add or move a task to the <strong className="text-amber-400">"{wipAlert.columnLabel}"</strong> column. 
-                  However, its Work In Progress (WIP) limit is strictly capped at <strong className="text-amber-400">{wipAlert.limit}</strong>.
+                <p className={`text-xs ${styles.textSecondary} leading-relaxed`}>
+                  You are attempting to add or move a task to the <strong className="text-amber-500">"{wipAlert.columnLabel}"</strong> column. 
+                  However, its Work In Progress (WIP) limit is strictly capped at <strong className="text-amber-500">{wipAlert.limit}</strong>.
                 </p>
-                <p className="text-xs text-neutral-400 leading-relaxed">
+                <p className={`text-xs ${styles.textSecondary} leading-relaxed`}>
                   Focusing on too many tasks at once reduces quality and speed. We recommend completing or moving some outstanding goals first to maintain flow state.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-neutral-800">
+            <div className={`flex items-center justify-end gap-3 mt-6 pt-4 border-t ${styles.border}`}>
               <button
                 id="btn-wip-increase"
                 type="button"
@@ -776,7 +776,7 @@ export default function KanbanBoard({
                     }
                   }
                 }}
-                className="px-3.5 py-1.5 rounded-xl border border-neutral-800 hover:bg-neutral-800 text-xs text-neutral-300 font-semibold cursor-pointer transition-colors"
+                className={`px-3.5 py-1.5 rounded-xl border ${styles.border} hover:bg-black/10 dark:hover:bg-white/10 text-xs ${styles.textSecondary} font-semibold cursor-pointer transition-colors`}
               >
                 Increase Limit
               </button>

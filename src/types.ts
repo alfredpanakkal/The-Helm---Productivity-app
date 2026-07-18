@@ -9,6 +9,7 @@ export type TimerMode = 'pomodoro' | 'shortBreak' | 'longBreak';
 export type HabitFrequency = 'daily' | 'weekly' | 'monthly';
 export type ProjectStatus = 'active' | 'archived' | 'completed';
 export type AppTheme = 'light' | 'dark' | 'amoled' | 'ocean' | 'forest' | 'glass';
+export type ThemePreference = AppTheme | 'system';
 
 export interface Subtask {
   id: string;
@@ -81,7 +82,7 @@ export interface AppSettings {
   longBreakMinutes: number;
   autoStartBreaks: boolean;
   autoStartPomodoros: boolean;
-  activeTheme: AppTheme;
+  activeTheme: ThemePreference;
   volumeMaster: number; // 0 to 100
   volumeRain: number; // 0 to 100
   volumeForest: number; // 0 to 100

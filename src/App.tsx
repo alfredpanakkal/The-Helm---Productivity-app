@@ -20,7 +20,7 @@ import {
   Trophy
 } from 'lucide-react';
 
-import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode } from './types';
+import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode, AppTheme } from './types';
 import { loadState, saveState, getCleanState } from './utils/appState';
 import { THEME_MAP } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
@@ -53,6 +53,62 @@ export default function App() {
   const [achievements, setAchievements] = React.useState<Achievement[]>(initialState.current.achievements);
   const [settings, setSettings] = React.useState<AppSettings>(initialState.current.settings);
   const [stats, setStats] = React.useState<UserStats>(initialState.current.stats);
+
+  const [systemTheme, setSystemTheme] = React.useState<'light' | 'dark'>(
+    typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  );
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setSystemTheme(e.matches ? 'dark' : 'light');
+    };
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange);
+    } else {
+      mediaQuery.addListener(handleChange);
+    }
+    return () => {
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener('change', handleChange);
+      } else {
+        mediaQuery.removeListener(handleChange);
+      }
+    };
+  }, []);
+
+  // Synchronize documentElement styling and classes with the active theme
+  React.useEffect(() => {
+    const root = document.documentElement;
+    if (!root) return;
+
+    // Determine actual active theme key
+    const activeThemeKey = settings.activeTheme === 'system' ? systemTheme : (settings.activeTheme || 'dark');
+
+    // Clean up previous theme classes
+    root.classList.remove(
+      'light',
+      'light-theme',
+      'dark',
+      'cosmic-theme',
+      'amoled-theme',
+      'ocean-theme',
+      'forest-theme',
+      'glass-theme'
+    );
+
+    if (activeThemeKey === 'dark') {
+      root.style.colorScheme = 'dark';
+      root.classList.add('dark', 'cosmic-theme');
+    } else if (activeThemeKey === 'light') {
+      root.style.colorScheme = 'light';
+      root.classList.add('light', 'light-theme');
+    } else {
+      root.style.colorScheme = 'dark';
+      root.classList.add('dark', `${activeThemeKey}-theme`);
+    }
+  }, [settings.activeTheme, systemTheme]);
 
   const [currentTab, setCurrentTab] = React.useState<string>('timer');
   const [syncStatus, setSyncStatus] = React.useState<'saved' | 'saving'>('saved');
@@ -87,9 +143,13 @@ export default function App() {
   const [timerExpectedEnd, setTimerExpectedEnd] = React.useState<number | null>(null);
   const [timerSelectedTaskId, setTimerSelectedTaskId] = React.useState<string>('');
 
-  // Update default durations when settings update (but only if NOT running)
+  // Update default durations when settings update (but only if NOT running and has no paused progress)
   React.useEffect(() => {
     if (!timerIsRunning) {
+      // If the timer is paused with active progress, do not reset it
+      const hasProgress = timerTimeLeft > 0 && timerTimeLeft < timerInitialDuration;
+      if (hasProgress) return;
+
       let duration = settings.pomodoroMinutes * 60;
       if (timerMode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
       if (timerMode === 'longBreak') duration = settings.longBreakMinutes * 60;
@@ -142,6 +202,22 @@ export default function App() {
     localStorage.setItem('timer_expected_end', expected ? expected.toString() : '0');
     localStorage.setItem('timer_selected_task_id', taskId);
     localStorage.setItem('timer_last_saved', Date.now().toString());
+
+    // Sync to cloud if user is logged in
+    const user = auth.currentUser;
+    if (user) {
+      updateDoc(doc(db, 'users', user.uid), {
+        timerState: {
+          isRunning: running,
+          mode,
+          timeLeft: left,
+          initialDuration: initial,
+          expectedEnd: expected,
+          selectedTaskId: taskId,
+          lastUpdated: Date.now()
+        }
+      }).catch(err => console.error('Failed to sync timer state', err));
+    }
   }, []);
 
   // Timer Actions
@@ -190,7 +266,8 @@ export default function App() {
   }, [timerMode, settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerSelectedTaskId, saveTimerToLocalStorage]);
 
   const changeTimerMode = React.useCallback((newMode: TimerMode) => {
-    if (timerIsRunning) return;
+    setTimerIsRunning(false);
+    setTimerExpectedEnd(null);
     setTimerMode(newMode);
     let duration = settings.pomodoroMinutes * 60;
     if (newMode === 'shortBreak') duration = settings.shortBreakMinutes * 60;
@@ -198,7 +275,7 @@ export default function App() {
     setTimerTimeLeft(duration);
     setTimerInitialDuration(duration);
     saveTimerToLocalStorage(false, newMode, duration, duration, null, timerSelectedTaskId);
-  }, [timerIsRunning, settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerSelectedTaskId, saveTimerToLocalStorage]);
+  }, [settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerSelectedTaskId, saveTimerToLocalStorage]);
 
   // Listen for Auth changes and restore cloud state
   React.useEffect(() => {
@@ -231,6 +308,45 @@ export default function App() {
               setAchievements(parsedState.achievements || []);
               setSettings(parsedState.settings || settings);
               setStats(parsedState.stats || stats);
+            }
+            
+            if (cloudData.timerState) {
+              const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated } = cloudData.timerState;
+              
+              setTimerMode(mode);
+              setTimerInitialDuration(initialDuration);
+              setTimerSelectedTaskId(selectedTaskId || '');
+              
+              if (isRunning && expectedEnd && lastUpdated) {
+                const now = Date.now();
+                // If it was supposed to end in the past, let it just finish
+                const remaining = Math.max(0, Math.round((expectedEnd - now) / 1000));
+                
+                setTimerExpectedEnd(expectedEnd);
+                setTimerTimeLeft(remaining);
+                setTimerIsRunning(true);
+                
+                // Write it to localStorage so other tabs know
+                localStorage.setItem('timer_is_running', 'true');
+                localStorage.setItem('timer_mode', mode);
+                localStorage.setItem('timer_time_left', remaining.toString());
+                localStorage.setItem('timer_initial_duration', initialDuration.toString());
+                localStorage.setItem('timer_expected_end', expectedEnd.toString());
+                localStorage.setItem('timer_selected_task_id', selectedTaskId || '');
+                localStorage.setItem('timer_last_saved', now.toString());
+              } else {
+                setTimerIsRunning(false);
+                setTimerTimeLeft(timeLeft);
+                setTimerExpectedEnd(null);
+                
+                localStorage.setItem('timer_is_running', 'false');
+                localStorage.setItem('timer_mode', mode);
+                localStorage.setItem('timer_time_left', timeLeft.toString());
+                localStorage.setItem('timer_initial_duration', initialDuration.toString());
+                localStorage.setItem('timer_expected_end', '0');
+                localStorage.setItem('timer_selected_task_id', selectedTaskId || '');
+                localStorage.setItem('timer_last_saved', Date.now().toString());
+              }
             }
 
             // Update user tracking on page load (interceptor)
@@ -286,6 +402,62 @@ export default function App() {
 
     return () => unsubscribe();
   }, []);
+
+  // Real-time synchronization of timer state from Firestore
+  React.useEffect(() => {
+    if (!currentUser) return;
+
+    const userDocRef = doc(db, 'users', currentUser.uid);
+    const unsubscribe = onSnapshot(userDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const cloudData = docSnap.data();
+        if (cloudData.timerState) {
+          const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated } = cloudData.timerState;
+          
+          // Compare with local storage to see if we need to sync
+          const localLastSaved = parseInt(localStorage.getItem('timer_last_saved') || '0', 10);
+          
+          // Only apply if cloud update is newer than local update
+          if (lastUpdated && lastUpdated > (localLastSaved + 1500)) {
+            setTimerMode(mode);
+            setTimerInitialDuration(initialDuration);
+            setTimerSelectedTaskId(selectedTaskId || '');
+            
+            if (isRunning && expectedEnd) {
+              const now = Date.now();
+              const remaining = Math.max(0, Math.round((expectedEnd - now) / 1000));
+              
+              setTimerExpectedEnd(expectedEnd);
+              setTimerTimeLeft(remaining);
+              setTimerIsRunning(true);
+              
+              localStorage.setItem('timer_is_running', 'true');
+              localStorage.setItem('timer_mode', mode);
+              localStorage.setItem('timer_time_left', remaining.toString());
+              localStorage.setItem('timer_initial_duration', initialDuration.toString());
+              localStorage.setItem('timer_expected_end', expectedEnd.toString());
+              localStorage.setItem('timer_selected_task_id', selectedTaskId || '');
+              localStorage.setItem('timer_last_saved', lastUpdated.toString());
+            } else {
+              setTimerIsRunning(false);
+              setTimerTimeLeft(timeLeft);
+              setTimerExpectedEnd(null);
+              
+              localStorage.setItem('timer_is_running', 'false');
+              localStorage.setItem('timer_mode', mode);
+              localStorage.setItem('timer_time_left', timeLeft.toString());
+              localStorage.setItem('timer_initial_duration', initialDuration.toString());
+              localStorage.setItem('timer_expected_end', '0');
+              localStorage.setItem('timer_selected_task_id', selectedTaskId || '');
+              localStorage.setItem('timer_last_saved', lastUpdated.toString());
+            }
+          }
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [currentUser]);
 
   // Listen for global announcement broadcast
   React.useEffect(() => {
@@ -660,8 +832,8 @@ export default function App() {
   };
 
   // Grab active theme styles safely
-  const activeTheme = settings.activeTheme || 'dark';
-  const styles = THEME_MAP[activeTheme];
+  const activeTheme: AppTheme = settings.activeTheme === 'system' ? systemTheme : (settings.activeTheme || 'dark');
+  const styles = THEME_MAP[activeTheme] || THEME_MAP['dark'];
 
   // Define if the user is classified as Admin
   const isAdmin = currentUser && currentUser.email === 'yoursalfred@gmail.com';

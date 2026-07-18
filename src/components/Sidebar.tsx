@@ -152,7 +152,9 @@ export default function Sidebar({
                 className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-200 ${
                   isActive 
                     ? `${styles.accent} ${styles.glowEffect}` 
-                    : `hover:bg-slate-100 dark:hover:bg-neutral-500/10 ${styles.textSecondary}`
+                    : theme === 'dark'
+                      ? 'hover:bg-neutral-500/10 text-[#858585]'
+                      : `hover:bg-slate-100 dark:hover:bg-neutral-500/10 ${styles.textSecondary}`
                 }`}
               >
                 <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'opacity-80'}`} />
@@ -207,7 +209,13 @@ export default function Sidebar({
               key={item.id}
               onClick={() => setCurrentTab(item.id)}
               className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-                isActive ? 'text-indigo-600 dark:text-indigo-500 scale-105' : 'text-slate-500 dark:text-neutral-400 opacity-80'
+                isActive 
+                  ? theme === 'dark'
+                    ? 'text-[#8a83e4] scale-105 font-semibold'
+                    : 'text-indigo-600 dark:text-indigo-500 scale-105'
+                  : theme === 'dark'
+                    ? 'text-[#858585]'
+                    : 'text-slate-500 dark:text-neutral-400 opacity-80'
               }`}
             >
               <Icon className="w-5 h-5" />
@@ -220,7 +228,13 @@ export default function Sidebar({
           id="mobile-tab-achievements"
           onClick={() => setCurrentTab('achievements')}
           className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-            currentTab === 'achievements' ? 'text-indigo-600 dark:text-indigo-500 scale-105' : 'text-slate-500 dark:text-neutral-400 opacity-80'
+            currentTab === 'achievements'
+              ? theme === 'dark'
+                ? 'text-[#8a83e4] scale-105 font-semibold'
+                : 'text-indigo-600 dark:text-indigo-500 scale-105'
+              : theme === 'dark'
+                ? 'text-[#858585]'
+                : 'text-slate-500 dark:text-neutral-400 opacity-80'
           }`}
         >
           <Award className="w-5 h-5" />
@@ -230,7 +244,13 @@ export default function Sidebar({
           id="mobile-tab-settings"
           onClick={() => setCurrentTab('settings')}
           className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-            currentTab === 'settings' ? 'text-indigo-600 dark:text-indigo-500 scale-105' : 'text-slate-500 dark:text-neutral-400 opacity-80'
+            currentTab === 'settings'
+              ? theme === 'dark'
+                ? 'text-[#8a83e4] scale-105 font-semibold'
+                : 'text-indigo-600 dark:text-indigo-500 scale-105'
+              : theme === 'dark'
+                ? 'text-[#858585]'
+                : 'text-slate-500 dark:text-neutral-400 opacity-80'
           }`}
         >
           <Settings className="w-5 h-5" />
