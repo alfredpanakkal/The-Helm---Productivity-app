@@ -173,11 +173,58 @@ export default function AnalyticsView({
       });
     }
 
-    // Peak focus interval estimate
+    // Peak focus interval estimate: Dynamic Circadian Window estimation based on focus session pattern
+    const validSessions = sessions.filter(s => s.type === 'pomodoro' && !s.abandoned);
+    let circadianMessage = 'Based on focus densities, your prime concentration window is identified between 09:00 AM and 11:30 AM.';
+    
+    if (validSessions.length > 0) {
+      // Group sessions by hour of day (0-23)
+      const hourCounts: { [key: number]: number } = {};
+      validSessions.forEach(s => {
+        try {
+          const date = new Date(s.startedAt);
+          if (!isNaN(date.getTime())) {
+            const hour = date.getHours();
+            hourCounts[hour] = (hourCounts[hour] || 0) + 1;
+          }
+        } catch (e) {
+          // ignore parsing error
+        }
+      });
+      
+      // Find peak 3-hour sliding window
+      let peakHourStart = 9; // default starting at 9 AM
+      let maxCountInWindow = 0;
+      
+      for (let h = 0; h < 24; h++) {
+        // sum count for h, (h+1)%24, (h+2)%24
+        const count = (hourCounts[h] || 0) + (hourCounts[(h + 1) % 24] || 0) + (hourCounts[(h + 2) % 24] || 0);
+        if (count > maxCountInWindow) {
+          maxCountInWindow = count;
+          peakHourStart = h;
+        }
+      }
+      
+      if (maxCountInWindow > 0) {
+        const peakHourEnd = (peakHourStart + 3) % 24;
+        
+        const formatHour = (h: number) => {
+          const ampm = h >= 12 ? 'PM' : 'AM';
+          const displayH = h % 12 === 0 ? 12 : h % 12;
+          return `${displayH < 10 ? '0' : ''}${displayH}:00 ${ampm}`;
+        };
+        
+        const startStr = formatHour(peakHourStart);
+        const endStr = formatHour(peakHourEnd);
+        
+        circadianMessage = `Based on focus densities from your successful sessions, your peak circadian energy occurs between ${startStr} and ${endStr}.`;
+      }
+    }
+
     list.push({
       type: 'sparkle',
       title: 'Optimal Circadian window',
-      text: 'Based on focus densities, your prime concentration window is identified between 09:00 AM and 11:30 AM.'
+      text: circadianMessage
     });
 
     // Estimation check
@@ -191,7 +238,7 @@ export default function AnalyticsView({
     }
 
     return list;
-  }, [tasks, last7DaysTrend]);
+  }, [tasks, last7DaysTrend, sessions]);
 
   // Focus score SVG gauge properties
   const radius = 50;
