@@ -29,6 +29,8 @@ interface SettingsViewProps {
   setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
   onImportState: (newState: AppState) => void;
   onExportState: () => AppState;
+  isAdmin?: boolean;
+  onAdminClick?: () => void;
 }
 
 const THEME_OPTIONS: { id: ThemePreference; label: string; desc: string; previewColor: string }[] = [
@@ -53,7 +55,9 @@ export default function SettingsView({
   settings,
   setSettings,
   onImportState,
-  onExportState
+  onExportState,
+  isAdmin,
+  onAdminClick
 }: SettingsViewProps) {
   const styles = THEME_MAP[theme];
 
@@ -385,6 +389,14 @@ export default function SettingsView({
               accept=".json"
               className="hidden"
             />
+
+            <button
+              onClick={onAdminClick}
+              className="p-3.5 mt-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <AlertCircle className="w-4 h-4" />
+              <span>Admin Dashboard</span>
+            </button>
           </div>
         </div>
 

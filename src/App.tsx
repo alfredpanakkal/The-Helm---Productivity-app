@@ -17,7 +17,8 @@ import {
   Check,
   RefreshCw,
   Sparkles,
-  Trophy
+  Trophy,
+  AlertCircle
 } from 'lucide-react';
 
 import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode, AppTheme } from './types';
@@ -32,8 +33,6 @@ import { auth, db, doc, setDoc, getDoc, updateDoc, onSnapshot, onAuthStateChange
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import ProjectsTasks from './components/ProjectsTasks';
-import KanbanBoard from './components/KanbanBoard';
-import HabitTracker from './components/HabitTracker';
 import AnalyticsView from './components/AnalyticsView';
 import AchievementsView from './components/AchievementsView';
 import SettingsView from './components/SettingsView';
@@ -962,26 +961,6 @@ export default function App() {
               />
             )}
 
-            {currentTab === 'kanban' && (
-              <KanbanBoard 
-                theme={activeTheme}
-                tasks={tasks}
-                projects={projects}
-                setTasks={setTasks}
-                setProjects={setProjects}
-                onAwardXP={(amt, reason) => awardXP(amt, reason)}
-              />
-            )}
-
-            {currentTab === 'habits' && (
-              <HabitTracker 
-                theme={activeTheme}
-                habits={habits}
-                setHabits={setHabits}
-                onAwardXP={(amt, reason) => awardXP(amt, reason)}
-              />
-            )}
-
             {currentTab === 'analytics' && (
               <AnalyticsView 
                 theme={activeTheme}
@@ -1006,11 +985,29 @@ export default function App() {
                 setSettings={setSettings}
                 onImportState={handleImportState}
                 onExportState={handleExportState}
+                isAdmin={isAdmin}
+                onAdminClick={() => setCurrentTab('admin')}
               />
             )}
 
             {currentTab === 'admin' && isAdmin && (
               <AdminPanel theme={activeTheme} />
+            )}
+
+            {currentTab === 'admin' && !isAdmin && (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full">
+                <AlertCircle className="w-16 h-16 text-rose-500 mb-6 mx-auto opacity-80" />
+                <h2 className="text-3xl font-display font-bold text-neutral-800 dark:text-white mb-3">Administrator Access Required</h2>
+                <p className="text-neutral-500 dark:text-neutral-400 max-w-md mx-auto mb-8 leading-relaxed">
+                  The Helm Command Center is restricted. You must be authenticated with valid administrator credentials to view this module.
+                </p>
+                <button 
+                  onClick={() => setCurrentTab('timer')}
+                  className="px-6 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl font-bold transition-all shadow-lg hover:shadow-indigo-500/25"
+                >
+                  Return to Dashboard
+                </button>
+              </div>
             )}
           </main>
 

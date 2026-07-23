@@ -53,8 +53,6 @@ export default function Sidebar({
   const menuItems = [
     { id: 'timer', label: 'Timer & Music', icon: Timer },
     { id: 'projects', label: 'Projects & Tasks', icon: FolderKanban },
-    { id: 'kanban', label: 'Kanban Board', icon: Columns4 },
-    { id: 'habits', label: 'Habit Tracker', icon: CalendarDays },
     { id: 'analytics', label: 'Analytics Insights', icon: BarChart3 },
     { id: 'achievements', label: 'Achievements', icon: Award },
     { id: 'settings', label: 'Settings', icon: Settings },
