@@ -13,9 +13,6 @@ interface InteractiveBackgroundProps {
 const THEME_ACCENT_COLORS: Record<string, string> = {
   dark: '#6366f1',
   amoled: '#a855f7',
-  ocean: '#0ea5e9',
-  forest: '#10b981',
-  glass: '#ec4899',
   light: '#0056D2', // High-visibility royal blue for contrast on light backgrounds
 };
 

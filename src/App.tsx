@@ -37,6 +37,7 @@ import AnalyticsView from './components/AnalyticsView';
 import AchievementsView from './components/AchievementsView';
 import SettingsView from './components/SettingsView';
 import AdminPanel from './components/AdminPanel';
+import AboutView from './components/AboutView';
 import AuthModal from './components/AuthModal';
 import InteractiveBackground from './components/InteractiveBackground';
 
@@ -91,10 +92,7 @@ export default function App() {
       'light-theme',
       'dark',
       'cosmic-theme',
-      'amoled-theme',
-      'ocean-theme',
-      'forest-theme',
-      'glass-theme'
+      'amoled-theme'
     );
 
     if (activeThemeKey === 'dark') {
@@ -987,6 +985,14 @@ export default function App() {
                 onExportState={handleExportState}
                 isAdmin={isAdmin}
                 onAdminClick={() => setCurrentTab('admin')}
+              />
+            )}
+
+            {currentTab === 'about' && (
+              <AboutView 
+                theme={activeTheme}
+                currentUser={currentUser}
+                onAuthClick={() => setIsAuthModalOpen(true)}
               />
             )}
 

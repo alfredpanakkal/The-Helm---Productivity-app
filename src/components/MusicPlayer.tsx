@@ -77,18 +77,6 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         primaryColor = '#a855f7';
         reflectionColor = 'rgba(168, 85, 247, 0.15)';
         break;
-      case 'ocean':
-        primaryColor = '#38bdf8';
-        reflectionColor = 'rgba(56, 189, 248, 0.15)';
-        break;
-      case 'forest':
-        primaryColor = '#10b981';
-        reflectionColor = 'rgba(16, 185, 129, 0.15)';
-        break;
-      case 'glass':
-        primaryColor = '#f472b6';
-        reflectionColor = 'rgba(244, 114, 182, 0.15)';
-        break;
     }
 
     const resizeCanvas = () => {

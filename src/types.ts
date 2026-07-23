@@ -8,7 +8,7 @@ export type TaskStatus = 'backlog' | 'todo' | 'doing' | 'review' | 'done';
 export type TimerMode = 'pomodoro' | 'shortBreak' | 'longBreak';
 export type HabitFrequency = 'daily' | 'weekly' | 'monthly';
 export type ProjectStatus = 'active' | 'archived' | 'completed';
-export type AppTheme = 'light' | 'dark' | 'amoled' | 'ocean' | 'forest' | 'glass';
+export type AppTheme = 'light' | 'dark' | 'amoled';
 export type ThemePreference = AppTheme | 'system';
 
 export interface Subtask {

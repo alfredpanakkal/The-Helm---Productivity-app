@@ -19,7 +19,8 @@ import {
   ShieldCheck,
   CloudLightning,
   LogIn,
-  LogOut
+  LogOut,
+  Info
 } from 'lucide-react';
 import { AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -56,6 +57,7 @@ export default function Sidebar({
     { id: 'analytics', label: 'Analytics Insights', icon: BarChart3 },
     { id: 'achievements', label: 'Achievements', icon: Award },
     { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'about', label: 'About', icon: Info },
   ];
 
   if (isAdmin) {

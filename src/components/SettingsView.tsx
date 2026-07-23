@@ -38,9 +38,6 @@ const THEME_OPTIONS: { id: ThemePreference; label: string; desc: string; preview
   { id: 'light', label: 'Pristine Periwinkle', desc: 'Premium periwinkle and crisp white contrast', previewColor: 'bg-[#e3e3ff] border border-indigo-200' },
   { id: 'dark', label: 'Cosmic Slate', desc: 'Charcoal space dark canvas', previewColor: 'bg-[#18181c]' },
   { id: 'amoled', label: 'AMOLED Black', desc: 'Pitch dark for high battery savings', previewColor: 'bg-black' },
-  { id: 'ocean', label: 'Ocean Tide', desc: 'Teal & maritime deep aquatic', previewColor: 'bg-[#0e172a]' },
-  { id: 'forest', label: 'Moss Forest', desc: 'Moss timberland silent green', previewColor: 'bg-[#0e1411]' },
-  { id: 'glass', label: 'Nebula Glass', desc: 'Frosted blurry cosmic gradient', previewColor: 'bg-gradient-to-br from-indigo-950 via-[#0f0a1d] to-[#040209]' },
 ];
 
 const ALERT_OPTIONS: { id: 'bell' | 'digital' | 'analog' | 'none'; label: string; icon: string }[] = [
