@@ -921,7 +921,7 @@ export default function App() {
           </header>
 
           {/* MAIN TAB PAGES RENDERING AREA */}
-          <main className="flex-1 overflow-y-auto p-6 md:p-8">
+          <main className="flex-1 overflow-y-auto p-6 pb-28 md:p-8">
             {currentTab === 'timer' && (
               <Dashboard 
                 theme={activeTheme}

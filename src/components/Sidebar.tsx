@@ -20,7 +20,8 @@ import {
   CloudLightning,
   LogIn,
   LogOut,
-  Info
+  Info,
+  Ship
 } from 'lucide-react';
 import { AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -80,19 +81,17 @@ export default function Sidebar({
         {/* Brand Header */}
         <div className={`p-5 flex items-center justify-between border-b ${styles.border}`}>
           {!isCollapsed && (
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-indigo-500 text-white shadow-xs">
-                <Timer className="w-6 h-6 animate-pulse" />
-              </div>
-              <div>
-                <h1 style={{ fontSize: '21px' }} className="font-bold tracking-tight text-lg">The Helm</h1>
-                <span style={{ fontSize: '8px' }} className="text-[10px] font-mono tracking-widest text-indigo-600 dark:text-indigo-400 font-semibold uppercase">V 2.2 PRO</span>
+            <div className="flex items-center gap-2.5">
+              <Ship className="w-6 h-6 text-indigo-600 dark:text-indigo-400 shrink-0" strokeWidth={2} />
+              <div className="flex items-center gap-2">
+                <h1 className="font-bold tracking-tight text-xl text-neutral-900 dark:text-white font-serif">Helm</h1>
+                <span className="text-[9px] px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-mono tracking-widest uppercase">Pomodoro</span>
               </div>
             </div>
           )}
           {isCollapsed && (
-            <div className="mx-auto p-1 rounded-lg bg-indigo-500 text-white shadow-xs">
-              <Timer className="w-6 h-6" />
+            <div className="mx-auto">
+              <Ship className="w-6 h-6 text-indigo-600 dark:text-indigo-400" strokeWidth={2} />
             </div>
           )}
           <button 
@@ -198,64 +197,42 @@ export default function Sidebar({
       {/* Mobile Bottom Navigation (hidden on desktop) */}
       <nav 
         id="mobile-bottom-nav"
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-50 h-16 border-t flex items-center justify-around px-2 pb-safe shadow-lg ${styles.sidebarBg}`}
+        className={`md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm z-50 h-16 rounded-3xl border flex items-center justify-around px-2 shadow-2xl backdrop-blur-xl transition-colors ${
+          theme === 'dark' 
+            ? 'bg-[#15151a]/90 border-[#252a3d]' 
+            : theme === 'amoled'
+              ? 'bg-black/90 border-neutral-900'
+              : 'bg-white/90 border-neutral-200'
+        }`}
       >
-        {menuItems.slice(0, 5).map((item) => {
+        {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
+          
+          const activeColor = theme === 'dark' || theme === 'amoled' ? 'text-white' : 'text-indigo-600';
+          const inactiveColor = theme === 'dark' || theme === 'amoled' ? 'text-neutral-500 hover:text-neutral-300' : 'text-neutral-400 hover:text-neutral-600';
+          
           return (
             <button
               id={`mobile-tab-${item.id}`}
               key={item.id}
               onClick={() => setCurrentTab(item.id)}
-              className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-                isActive 
-                  ? theme === 'dark'
-                    ? 'text-[#8a83e4] scale-105 font-semibold'
-                    : 'text-indigo-600 dark:text-indigo-500 scale-105'
-                  : theme === 'dark'
-                    ? 'text-[#858585]'
-                    : 'text-slate-500 dark:text-neutral-400 opacity-80'
+              title={item.label}
+              className={`relative flex items-center justify-center w-12 h-12 rounded-2xl transition-all duration-300 ${
+                isActive ? activeColor : inactiveColor
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[9px] mt-0.5 font-medium truncate w-12 text-center">{item.label.split(' ')[0]}</span>
+              <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.5 : 2} />
+              
+              {/* Active Indicator Dot */}
+              {isActive && (
+                <div className={`absolute bottom-1.5 w-1 h-1 rounded-full ${
+                  theme === 'dark' || theme === 'amoled' ? 'bg-white' : 'bg-indigo-600'
+                }`} />
+              )}
             </button>
           );
         })}
-        {/* Quick settings & achievements trigger for mobile */}
-        <button
-          id="mobile-tab-achievements"
-          onClick={() => setCurrentTab('achievements')}
-          className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-            currentTab === 'achievements'
-              ? theme === 'dark'
-                ? 'text-[#8a83e4] scale-105 font-semibold'
-                : 'text-indigo-600 dark:text-indigo-500 scale-105'
-              : theme === 'dark'
-                ? 'text-[#858585]'
-                : 'text-slate-500 dark:text-neutral-400 opacity-80'
-          }`}
-        >
-          <Award className="w-5 h-5" />
-          <span className="text-[9px] mt-0.5 font-medium">Badges</span>
-        </button>
-        <button
-          id="mobile-tab-settings"
-          onClick={() => setCurrentTab('settings')}
-          className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-            currentTab === 'settings'
-              ? theme === 'dark'
-                ? 'text-[#8a83e4] scale-105 font-semibold'
-                : 'text-indigo-600 dark:text-indigo-500 scale-105'
-              : theme === 'dark'
-                ? 'text-[#858585]'
-                : 'text-slate-500 dark:text-neutral-400 opacity-80'
-          }`}
-        >
-          <Settings className="w-5 h-5" />
-          <span className="text-[9px] mt-0.5 font-medium">Config</span>
-        </button>
       </nav>
     </>
   );

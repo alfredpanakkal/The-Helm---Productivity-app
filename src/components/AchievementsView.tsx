@@ -55,7 +55,7 @@ export default function AchievementsView({
   const totalAwardedXp = achievements.filter(a => a.unlocked).reduce((sum, current) => sum + current.xpReward, 0);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-20 md:pb-6">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-32 md:pb-6">
       
       {/* LEFT COLUMN: Level & Stats Ledger (size 4/12) */}
       <div className="lg:col-span-4 space-y-6">

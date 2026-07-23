@@ -338,7 +338,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
         </section>
 
         {/* E. Footer & Disclaimers */}
-        <footer className="pt-16 pb-8 text-center space-y-4 border-t border-neutral-200 dark:border-neutral-800">
+        <footer className="pt-16 pb-32 md:pb-8 text-center space-y-4 border-t border-neutral-200 dark:border-neutral-800">
           <div className="flex flex-col items-center gap-3 max-w-lg mx-auto">
             <AlertTriangle className="w-5 h-5 text-amber-500 opacity-80" />
             <p className="text-xs text-neutral-500 dark:text-neutral-500 leading-relaxed">

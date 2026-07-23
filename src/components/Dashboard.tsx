@@ -227,7 +227,7 @@ export default function Dashboard({
   const progressPercent = ((initialDuration - timeLeft) / initialDuration) * 100;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-20 md:pb-6">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-32 md:pb-6">
       
       {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
