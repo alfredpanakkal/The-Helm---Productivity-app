@@ -17,7 +17,9 @@ import {
   onSnapshot,
   collection,
   getDocs,
-  updateDoc
+  updateDoc,
+  addDoc,
+  deleteDoc
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -39,7 +41,9 @@ export {
   onSnapshot,
   collection,
   getDocs,
-  updateDoc
+  updateDoc,
+  addDoc,
+  deleteDoc
 };
 
 export type { User };

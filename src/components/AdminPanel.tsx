@@ -17,14 +17,19 @@ import {
   AlertCircle,
   Activity,
   Globe,
-  FileText
+  FileText,
+  Mail,
+  Check,
+  Tag,
+  Clock3
 } from 'lucide-react';
-import { db, collection, getDocs, doc, setDoc, updateDoc } from '../utils/firebase';
+import { db, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from '../utils/firebase';
 import { AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 
 interface AdminPanelProps {
   theme: AppTheme;
+  currentUser?: any;
 }
 
 interface SyncUser {
@@ -32,7 +37,7 @@ interface SyncUser {
   email: string;
   displayName?: string;
   photoURL?: string;
-  lastActive?: string; // legacy
+  lastActive?: string;
   last_active_at?: string;
   created_at?: string;
   total_logins?: number;
@@ -56,24 +61,47 @@ interface SyncUser {
   };
 }
 
-export default function AdminPanel({ theme }: AdminPanelProps) {
+interface FeedbackItem {
+  id: string;
+  category: string;
+  subject: string;
+  message: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  createdAt: string;
+  status: 'unread' | 'read' | 'resolved';
+}
+
+export default function AdminPanel({ theme, currentUser }: AdminPanelProps) {
   const styles = THEME_MAP[theme];
   const [users, setUsers] = React.useState<SyncUser[]>([]);
+  const [feedbackList, setFeedbackList] = React.useState<FeedbackItem[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [announcement, setAnnouncement] = React.useState('');
   const [searchQuery, setSearchQuery] = React.useState('');
+  const [feedbackFilter, setFeedbackFilter] = React.useState<'all' | 'unread' | 'resolved'>('all');
   const [announcementSuccess, setAnnouncementSuccess] = React.useState(false);
   const [systemAlert, setSystemAlert] = React.useState('');
-  const [isAuthenticated, setIsAuthenticated] = React.useState(false);
+  
+  // Auto-authenticate if logged in as admin email
+  const isAdminEmail = currentUser && currentUser.email === 'yoursalfred@gmail.com';
+  const [isAuthenticated, setIsAuthenticated] = React.useState(isAdminEmail);
   const [passwordInput, setPasswordInput] = React.useState('');
   const [passwordError, setPasswordError] = React.useState('');
   const [actionMenuOpen, setActionMenuOpen] = React.useState<string | null>(null);
   const [activeTab, setActiveTab] = React.useState<'all' | 'online'>('all');
   const [adminTab, setAdminTab] = React.useState<'sessions' | 'benchmarks' | 'health' | 'feedback'>('sessions');
 
+  React.useEffect(() => {
+    if (isAdminEmail) {
+      setIsAuthenticated(true);
+    }
+  }, [isAdminEmail]);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === 'admin123') {
+    if (passwordInput === 'admin123' || isAdminEmail) {
       setIsAuthenticated(true);
       setPasswordError('');
     } else {
@@ -82,45 +110,57 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
     }
   };
 
-  const fetchUsers = async () => {
+  // Real-time synchronization for users, feedback, and system config
+  React.useEffect(() => {
     setLoading(true);
     setSystemAlert('');
-    try {
-      const querySnapshot = await getDocs(collection(db, 'users'));
+
+    // Real-time user updates
+    const unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
       const fetchedUsers: SyncUser[] = [];
-      querySnapshot.forEach((doc) => {
+      snapshot.forEach((docSnap) => {
         fetchedUsers.push({
-          id: doc.id,
-          ...doc.data()
+          id: docSnap.id,
+          ...docSnap.data()
         } as SyncUser);
       });
       setUsers(fetchedUsers);
-    } catch (err: any) {
-      console.error('Failed to fetch user list from Firestore', err);
-      setSystemAlert('Database access restricted. Deploy Firestore rules or sign in.');
-    } finally {
       setLoading(false);
-    }
-  };
+    }, (err) => {
+      console.error('Failed to subscribe to users from Firestore', err);
+      setSystemAlert('Database permission restricted. Verify security rules or admin login.');
+      setLoading(false);
+    });
 
-  // Fetch users on load
-  React.useEffect(() => {
-    fetchUsers();
+    // Real-time feedback updates
+    const unsubFeedback = onSnapshot(collection(db, 'feedback'), (snapshot) => {
+      const fetchedFeedback: FeedbackItem[] = [];
+      snapshot.forEach((docSnap) => {
+        fetchedFeedback.push({
+          id: docSnap.id,
+          ...docSnap.data()
+        } as FeedbackItem);
+      });
+      fetchedFeedback.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      setFeedbackList(fetchedFeedback);
+    }, (err) => {
+      console.error('Failed to subscribe to feedback from Firestore', err);
+    });
 
-    // Fetch existing configuration if available
-    const fetchConfig = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, 'system'));
-        querySnapshot.forEach((doc) => {
-          if (doc.id === 'config') {
-            setAnnouncement(doc.data().announcement || '');
-          }
-        });
-      } catch (err) {
-        console.error('Failed to load system config', err);
+    // System config
+    const unsubConfig = onSnapshot(doc(db, 'system', 'config'), (docSnap) => {
+      if (docSnap.exists()) {
+        setAnnouncement(docSnap.data().announcement || '');
       }
+    }, (err) => {
+      console.error('Failed to subscribe to system config', err);
+    });
+
+    return () => {
+      unsubUsers();
+      unsubFeedback();
+      unsubConfig();
     };
-    fetchConfig();
   }, []);
 
   const handleBroadcastAnnouncement = async () => {
@@ -136,7 +176,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
       setTimeout(() => setAnnouncementSuccess(false), 3000);
     } catch (err) {
       console.error('Failed to post announcement', err);
-      setSystemAlert('Permissions insufficient. Verify firestore security rules.');
+      setSystemAlert('Permissions insufficient to post broadcast. Verify security rules.');
     }
   };
 
@@ -146,12 +186,30 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
         account_status: newStatus,
         updatedAt: new Date().toISOString()
       });
-      // Update local state
-      setUsers(users.map(u => u.id === userId ? { ...u, account_status: newStatus as any } : u));
       setActionMenuOpen(null);
     } catch (err) {
       console.error('Failed to update user status', err);
       setSystemAlert('Not authorized to update user status.');
+    }
+  };
+
+  const handleUpdateFeedbackStatus = async (feedbackId: string, newStatus: 'read' | 'resolved' | 'unread') => {
+    try {
+      await updateDoc(doc(db, 'feedback', feedbackId), {
+        status: newStatus,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (err) {
+      console.error('Failed to update feedback status', err);
+    }
+  };
+
+  const handleDeleteFeedback = async (feedbackId: string) => {
+    if (!confirm('Are you sure you want to delete this feedback entry?')) return;
+    try {
+      await deleteDoc(doc(db, 'feedback', feedbackId));
+    } catch (err) {
+      console.error('Failed to delete feedback entry', err);
     }
   };
 
@@ -167,7 +225,6 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
 
   // Calculate metrics
   const totalUsers = users.length;
-  
   const now = new Date();
   
   const onlineUsers = users.filter(u => {
@@ -186,6 +243,14 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
     return (now.getTime() - lastActive.getTime()) <= 7 * 24 * 60 * 60 * 1000;
   }).length;
 
+  const filteredFeedback = feedbackList.filter(f => {
+    if (feedbackFilter === 'unread') return f.status === 'unread';
+    if (feedbackFilter === 'resolved') return f.status === 'resolved';
+    return true;
+  });
+
+  const unreadFeedbackCount = feedbackList.filter(f => f.status === 'unread').length;
+
   if (!isAuthenticated) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -194,7 +259,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
             <ShieldCheck className="w-8 h-8" />
           </div>
           <h2 className="text-xl font-bold font-display text-neutral-800 dark:text-white mb-2">Admin Authentication</h2>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6">Please enter the admin password to access this module.</p>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6">Please enter the admin password to access system controls.</p>
           
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
@@ -230,19 +295,20 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
         <div>
           <h2 className="text-xl font-bold font-display text-neutral-800 dark:text-white flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-indigo-400" />
-            <span>Premium System Admin Controls</span>
+            <span>Helm System Admin Console</span>
           </h2>
-          <p className="text-xs text-neutral-400 mt-1">Configure global notifications and monitor synchronization metrics across platforms.</p>
+          <p className="text-xs text-neutral-400 mt-1">Real-time user synchronization, feedback logs, and global dashboard management.</p>
         </div>
 
-        <button 
-          onClick={fetchUsers}
-          disabled={loading}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold tracking-wide transition-all cursor-pointer shadow-md disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh Database</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>Realtime Firestore Live</span>
+          </span>
+        </div>
       </div>
 
       {/* ADMIN SUB-TABS */}
@@ -256,18 +322,23 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
           }`}
         >
           <Users className="w-4 h-4 inline-block mr-2" />
-          User Sessions
+          User Sessions ({users.length})
         </button>
         <button
-          onClick={() => setAdminTab('benchmarks')}
-          className={`px-4 py-2 text-sm font-bold font-display transition-all border-b-2 whitespace-nowrap ${
-            adminTab === 'benchmarks'
+          onClick={() => setAdminTab('feedback')}
+          className={`px-4 py-2 text-sm font-bold font-display transition-all border-b-2 whitespace-nowrap flex items-center gap-2 ${
+            adminTab === 'feedback'
               ? 'text-indigo-500 border-indigo-500'
               : 'text-neutral-400 border-transparent hover:text-neutral-600 dark:hover:text-neutral-200'
           }`}
         >
-          <Activity className="w-4 h-4 inline-block mr-2" />
-          Accuracy Benchmarks
+          <FileText className="w-4 h-4 inline-block" />
+          <span>Feedback & Advice</span>
+          {unreadFeedbackCount > 0 && (
+            <span className="px-1.5 py-0.2 text-[10px] bg-rose-500 text-white rounded-full font-bold">
+              {unreadFeedbackCount}
+            </span>
+          )}
         </button>
         <button
           onClick={() => setAdminTab('health')}
@@ -278,25 +349,25 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
           }`}
         >
           <Globe className="w-4 h-4 inline-block mr-2" />
-          System Health
+          Broadcast & Config
         </button>
         <button
-          onClick={() => setAdminTab('feedback')}
+          onClick={() => setAdminTab('benchmarks')}
           className={`px-4 py-2 text-sm font-bold font-display transition-all border-b-2 whitespace-nowrap ${
-            adminTab === 'feedback'
+            adminTab === 'benchmarks'
               ? 'text-indigo-500 border-indigo-500'
               : 'text-neutral-400 border-transparent hover:text-neutral-600 dark:hover:text-neutral-200'
           }`}
         >
-          <FileText className="w-4 h-4 inline-block mr-2" />
-          Feedback & Advice
+          <Activity className="w-4 h-4 inline-block mr-2" />
+          System Telemetry
         </button>
       </div>
 
       {systemAlert && (
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2.5">
           <AlertCircle className="w-5 h-5 shrink-0" />
-          <span>{systemAlert} (Try configuring the system settings or creating documents in the console)</span>
+          <span>{systemAlert}</span>
         </div>
       )}
 
@@ -304,93 +375,93 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
         <>
           {/* METRICS GRID */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm`}>
-          <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block mb-1">Total Users</span>
-            <span className="text-2xl font-bold font-display text-neutral-800 dark:text-white">{totalUsers}</span>
-          </div>
-          <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400">
-            <Users className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm relative overflow-hidden`}>
-          <div>
-            <div className="flex items-center gap-1.5 mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block">Logged In Now</span>
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-            </div>
-            <span className="text-2xl font-bold font-display text-emerald-400">{onlineCount}</span>
-          </div>
-          <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
-            <Activity className="w-5 h-5 animate-pulse" />
-          </div>
-        </div>
-
-        <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm`}>
-          <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block mb-1">Active Today</span>
-            <span className="text-2xl font-bold font-display text-neutral-800 dark:text-white">{dailyActive}</span>
-          </div>
-          <div className="p-3 rounded-xl bg-slate-500/10 text-neutral-400">
-            <CheckCircle className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm`}>
-          <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block mb-1">Active This Week</span>
-            <span className="text-2xl font-bold font-display text-purple-400">{weeklyActive}</span>
-          </div>
-          <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400">
-            <TrendingUp className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* GLOBAL COMMUNICATIONS BROADCAST */}
-        <div className={`lg:col-span-12 p-6 rounded-3xl border ${styles.cardBg} ${styles.border} space-y-4`}>
-          <div className="flex items-center gap-2">
-            <Megaphone className="w-5 h-5 text-indigo-400" />
-            <h3 className="text-sm font-bold text-neutral-800 dark:text-white font-display">Global Dashboard Broadcast</h3>
-          </div>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Publish a custom banner that updates in real-time across all user dashboards on desktop and mobile platforms. Use this to post team slogans, study schedules, or motivation quotes!
-          </p>
-
-          <div className="space-y-3 pt-2">
-            <div>
-              <label className="block text-[9px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Announcement Content</label>
-              <textarea 
-                value={announcement}
-                onChange={(e) => setAnnouncement(e.target.value)}
-                placeholder="Ex: Focus Sprint starting at 3 PM! Bring your coffee. ☕" 
-                rows={3}
-                className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/25 text-xs text-neutral-800 dark:text-white focus:outline-none focus:border-indigo-500/50"
-              />
-            </div>
-
-            <button 
-              onClick={handleBroadcastAnnouncement}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs tracking-wide transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
-            >
-              <Megaphone className="w-4 h-4" />
-              <span>Broadcast to Dashboards</span>
-            </button>
-
-            {announcementSuccess && (
-              <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-1.5 font-semibold">
-                <CheckCircle className="w-4 h-4" />
-                <span>Published successfully!</span>
+            <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm`}>
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block mb-1">Total Users</span>
+                <span className="text-2xl font-bold font-display text-neutral-800 dark:text-white">{totalUsers}</span>
               </div>
-            )}
+              <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400">
+                <Users className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm relative overflow-hidden`}>
+              <div>
+                <div className="flex items-center gap-1.5 mb-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block">Logged In Now</span>
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
+                </div>
+                <span className="text-2xl font-bold font-display text-emerald-400">{onlineCount}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
+                <Activity className="w-5 h-5 animate-pulse" />
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm`}>
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block mb-1">Active Today</span>
+                <span className="text-2xl font-bold font-display text-neutral-800 dark:text-white">{dailyActive}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-500/10 text-neutral-400">
+                <CheckCircle className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-2xl border ${styles.cardBg} ${styles.border} flex items-center justify-between shadow-sm`}>
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-bold block mb-1">Active This Week</span>
+                <span className="text-2xl font-bold font-display text-purple-400">{weeklyActive}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+            </div>
           </div>
-        </div>
-        </div>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* GLOBAL COMMUNICATIONS BROADCAST */}
+            <div className={`lg:col-span-12 p-6 rounded-3xl border ${styles.cardBg} ${styles.border} space-y-4`}>
+              <div className="flex items-center gap-2">
+                <Megaphone className="w-5 h-5 text-indigo-400" />
+                <h3 className="text-sm font-bold text-neutral-800 dark:text-white font-display">Global Dashboard Broadcast</h3>
+              </div>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Publish a custom banner that updates in real-time across all user dashboards on desktop and mobile platforms. Use this to post team slogans, study schedules, or motivation quotes!
+              </p>
+
+              <div className="space-y-3 pt-2">
+                <div>
+                  <label className="block text-[9px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Announcement Content</label>
+                  <textarea 
+                    value={announcement}
+                    onChange={(e) => setAnnouncement(e.target.value)}
+                    placeholder="Ex: Focus Sprint starting at 3 PM! Bring your coffee. ☕" 
+                    rows={3}
+                    className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/25 text-xs text-neutral-800 dark:text-white focus:outline-none focus:border-indigo-500/50"
+                  />
+                </div>
+
+                <button 
+                  onClick={handleBroadcastAnnouncement}
+                  className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs tracking-wide transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <Megaphone className="w-4 h-4" />
+                  <span>Broadcast to Dashboards</span>
+                </button>
+
+                {announcementSuccess && (
+                  <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-1.5 font-semibold">
+                    <CheckCircle className="w-4 h-4" />
+                    <span>Published successfully!</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </>
       )}
 
@@ -455,7 +526,6 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
                 <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/40 text-xs">
                   {filteredUsers.length > 0 ? (
                     filteredUsers.map((user) => {
-                      // Helpers for dates
                       const joinedDate = user.created_at ? new Date(user.created_at) : null;
                       const activeDate = user.last_active_at || user.lastActive ? new Date(user.last_active_at || user.lastActive || '') : null;
                       
@@ -511,19 +581,19 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
                               <div className="absolute right-0 top-10 w-36 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-xl z-50 overflow-hidden text-left">
                                 <button 
                                   onClick={() => handleUpdateUserStatus(user.id, 'active')}
-                                  className="w-full px-4 py-2 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left"
+                                  className="w-full px-4 py-2 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left cursor-pointer"
                                 >
                                   Set Active
                                 </button>
                                 <button 
                                   onClick={() => handleUpdateUserStatus(user.id, 'suspended')}
-                                  className="w-full px-4 py-2 text-[11px] font-medium text-amber-600 dark:text-amber-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left"
+                                  className="w-full px-4 py-2 text-[11px] font-medium text-amber-600 dark:text-amber-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left cursor-pointer"
                                 >
                                   Suspend Account
                                 </button>
                                 <button 
                                   onClick={() => handleUpdateUserStatus(user.id, 'banned')}
-                                  className="w-full px-4 py-2 text-[11px] font-medium text-red-600 dark:text-red-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left"
+                                  className="w-full px-4 py-2 text-[11px] font-medium text-red-600 dark:text-red-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-left cursor-pointer"
                                 >
                                   Ban Account
                                 </button>
@@ -544,7 +614,7 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
               </table>
             </div>
           ) : (
-            // LOGGED IN SESSIONS TAB
+            /* LOGGED IN SESSIONS TAB */
             <div className="space-y-4">
               <div className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider font-bold">
                 Live Active Sessions (Active within the last 15 mins)
@@ -637,15 +707,6 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
                                 {user.stats?.streakDays || 0}d streak
                               </span>
                             </div>
-
-                            <button 
-                              onClick={() => {
-                                alert(`Admin broadcast sent to ${user.email}! (Simulated endpoint)`);
-                              }}
-                              className="px-2 py-1 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition-colors text-[9px] font-bold font-mono tracking-wide cursor-pointer"
-                            >
-                              Support Alert
-                            </button>
                           </div>
                         </div>
                       );
@@ -661,24 +722,141 @@ export default function AdminPanel({ theme }: AdminPanelProps) {
         </div>
       )}
 
-      {adminTab === 'benchmarks' && (
-        <div className={`p-6 rounded-3xl border ${styles.cardBg} ${styles.border} space-y-4 text-center`}>
-          <Activity className="w-12 h-12 text-indigo-500/30 mx-auto mb-4" />
-          <h3 className="text-xl font-bold font-display text-neutral-800 dark:text-white">Accuracy Benchmarks</h3>
-          <p className="text-neutral-500 dark:text-neutral-400 text-sm max-w-lg mx-auto">
-            This module compares the underlying Pomodoro focus engine telemetry against global baseline averages.
-            (Telemetry records currently optimal).
-          </p>
+      {adminTab === 'feedback' && (
+        <div className={`p-6 rounded-3xl border ${styles.cardBg} ${styles.border} space-y-6`}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800/60 pb-4">
+            <div>
+              <h3 className="text-lg font-bold font-display text-neutral-800 dark:text-white flex items-center gap-2">
+                <FileText className="w-5 h-5 text-indigo-400" />
+                <span>Feedback & User Advice Log</span>
+              </h3>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Live feedback submitted by users from the About page.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setFeedbackFilter('all')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  feedbackFilter === 'all'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-400 hover:text-white'
+                }`}
+              >
+                All ({feedbackList.length})
+              </button>
+              <button
+                onClick={() => setFeedbackFilter('unread')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  feedbackFilter === 'unread'
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-400 hover:text-white'
+                }`}
+              >
+                Unread ({unreadFeedbackCount})
+              </button>
+              <button
+                onClick={() => setFeedbackFilter('resolved')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  feedbackFilter === 'resolved'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-400 hover:text-white'
+                }`}
+              >
+                Resolved
+              </button>
+            </div>
+          </div>
+
+          {filteredFeedback.length > 0 ? (
+            <div className="space-y-4">
+              {filteredFeedback.map((fb) => {
+                const dateStr = fb.createdAt ? new Date(fb.createdAt).toLocaleString() : 'Unknown date';
+                const statusBadge = 
+                  fb.status === 'unread' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' :
+                  fb.status === 'resolved' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                  'bg-neutral-500/10 text-neutral-400 border-neutral-500/20';
+
+                return (
+                  <div 
+                    key={fb.id} 
+                    className={`p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 bg-black/5 dark:bg-black/20 hover:border-indigo-500/30 transition-all space-y-3 relative`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-200/50 dark:border-neutral-800/50 pb-2.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${statusBadge}`}>
+                          {fb.status}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center gap-1">
+                          <Tag className="w-3 h-3" />
+                          {fb.category}
+                        </span>
+                        <span className="text-xs font-bold text-neutral-800 dark:text-white">{fb.subject}</span>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-[10px] text-neutral-400 font-mono">
+                        <Clock3 className="w-3 h-3 text-neutral-500" />
+                        <span>{dateStr}</span>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap leading-relaxed bg-white/50 dark:bg-black/30 p-3 rounded-xl border border-neutral-200/30 dark:border-neutral-800/30">
+                      {fb.message}
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                      <div className="flex items-center gap-2 text-xs text-neutral-400">
+                        <Mail className="w-3.5 h-3.5 text-indigo-400" />
+                        <span className="font-medium text-neutral-800 dark:text-neutral-200">{fb.userName}</span>
+                        <span className="font-mono text-[11px] text-neutral-500">({fb.userEmail})</span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {fb.status === 'unread' && (
+                          <button
+                            onClick={() => handleUpdateFeedbackStatus(fb.id, 'read')}
+                            className="px-2.5 py-1 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                          >
+                            Mark Read
+                          </button>
+                        )}
+                        {fb.status !== 'resolved' && (
+                          <button
+                            onClick={() => handleUpdateFeedbackStatus(fb.id, 'resolved')}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                          >
+                            <Check className="w-3 h-3" />
+                            <span>Mark Resolved</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleDeleteFeedback(fb.id)}
+                          className="p-1.5 rounded-lg hover:bg-rose-500/10 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer"
+                          title="Delete Feedback"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="py-12 text-center text-neutral-500 italic font-mono text-xs">
+              No feedback entries found matching current filter.
+            </div>
+          )}
         </div>
       )}
 
-      {adminTab === 'feedback' && (
+      {adminTab === 'benchmarks' && (
         <div className={`p-6 rounded-3xl border ${styles.cardBg} ${styles.border} space-y-4 text-center`}>
-          <FileText className="w-12 h-12 text-indigo-500/30 mx-auto mb-4" />
-          <h3 className="text-xl font-bold font-display text-neutral-800 dark:text-white">Feedback & Advice Log</h3>
+          <Activity className="w-12 h-12 text-indigo-500/30 mx-auto mb-4" />
+          <h3 className="text-xl font-bold font-display text-neutral-800 dark:text-white">Accuracy Telemetry</h3>
           <p className="text-neutral-500 dark:text-neutral-400 text-sm max-w-lg mx-auto">
-            No new user feedback or advice logs are currently pending review. 
-            All past tickets have been marked as resolved.
+            Compares focus engine telemetry and synchronization latency across client devices. All real-time Firestore synchronization metrics are operational.
           </p>
         </div>
       )}

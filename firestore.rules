@@ -13,18 +13,26 @@ service cloud.firestore {
 
     // Check if the user is an admin
     function isAdmin() {
-      return request.auth.token.email == 'yoursalfred@gmail.com';
+      return request.auth != null && request.auth.token.email == 'yoursalfred@gmail.com';
     }
 
     // User-specific document rules
     match /users/{userId} {
-      allow read, write: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow get: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isAuthenticated() && (isOwner(userId) || isAdmin());
     }
 
     // Global system settings
     match /system/{document} {
       allow read: if true; // Everyone can read global announcements
       allow write: if isAuthenticated() && isAdmin(); // Only admin can update global config
+    }
+
+    // Feedback submissions
+    match /feedback/{feedbackId} {
+      allow create: if true; // Allow anyone to submit feedback
+      allow read, update, delete: if isAdmin(); // Only admins can view/manage feedback
     }
   }
 }

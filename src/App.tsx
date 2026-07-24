@@ -18,7 +18,9 @@ import {
   RefreshCw,
   Sparkles,
   Trophy,
-  AlertCircle
+  AlertCircle,
+  Ship,
+  Menu
 } from 'lucide-react';
 
 import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode, AppTheme } from './types';
@@ -399,6 +401,25 @@ export default function App() {
 
     return () => unsubscribe();
   }, []);
+
+  // Heartbeat to update user's last_active_at every 2 minutes while app is active
+  React.useEffect(() => {
+    if (!currentUser) return;
+    
+    // Initial ping
+    const userDocRef = doc(db, 'users', currentUser.uid);
+    updateDoc(userDocRef, {
+      last_active_at: new Date().toISOString()
+    }).catch(() => {});
+
+    const interval = setInterval(() => {
+      updateDoc(userDocRef, {
+        last_active_at: new Date().toISOString()
+      }).catch(() => {});
+    }, 2 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, [currentUser]);
 
   // Real-time synchronization of timer state from Firestore
   React.useEffect(() => {
@@ -859,6 +880,15 @@ export default function App() {
           {/* HEADER BACKDROP */}
           <header className={`px-6 py-4 flex items-center justify-between z-10 ${styles.headerBg}`}>
             <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2.5">
+                  <Ship className="w-6 h-6 text-indigo-600 dark:text-indigo-400 shrink-0" strokeWidth={2} />
+                  <div className="flex items-center gap-2">
+                    <h1 className="font-bold tracking-tight text-xl text-neutral-900 dark:text-white font-serif">Helm</h1>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-mono tracking-widest uppercase">Pomodoro</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Offline and state sync indicators */}
@@ -921,7 +951,7 @@ export default function App() {
           </header>
 
           {/* MAIN TAB PAGES RENDERING AREA */}
-          <main className="flex-1 overflow-y-auto p-6 pb-28 md:p-8">
+          <main className="flex-1 overflow-y-auto p-6 pb-28 md:p-8 md:pb-28">
             {currentTab === 'timer' && (
               <Dashboard 
                 theme={activeTheme}
@@ -997,7 +1027,7 @@ export default function App() {
             )}
 
             {currentTab === 'admin' && isAdmin && (
-              <AdminPanel theme={activeTheme} />
+              <AdminPanel theme={activeTheme} currentUser={currentUser} />
             )}
 
             {currentTab === 'admin' && !isAdmin && (

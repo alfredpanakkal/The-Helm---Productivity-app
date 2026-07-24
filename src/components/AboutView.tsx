@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
+import { db, collection, addDoc } from '../utils/firebase';
 import { 
   AlertTriangle, 
   Send, 
@@ -18,7 +19,8 @@ import {
   GitPullRequest, 
   MessageCircle, 
   Check,
-  Ship
+  Ship,
+  Info
 } from 'lucide-react';
 
 interface AboutViewProps {
@@ -35,7 +37,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
-  const handleFeedbackSubmit = (e: React.FormEvent) => {
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!feedbackText.trim()) {
@@ -47,7 +49,18 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
-    setTimeout(() => {
+    try {
+      await addDoc(collection(db, 'feedback'), {
+        category: feedbackCategory,
+        subject: feedbackSubject.trim() || 'General Feedback',
+        message: feedbackText.trim(),
+        userId: currentUser ? currentUser.uid : 'anonymous',
+        userEmail: currentUser ? currentUser.email : 'guest@helm.app',
+        userName: currentUser ? (currentUser.displayName || currentUser.email) : 'Guest Explorer',
+        createdAt: new Date().toISOString(),
+        status: 'unread'
+      });
+
       setIsSubmitting(false);
       setFeedbackText('');
       setFeedbackSubject('');
@@ -56,7 +69,12 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
       setTimeout(() => {
         setSubmitStatus('idle');
       }, 5000);
-    }, 1000);
+    } catch (error) {
+      console.error('Error submitting feedback to Firestore:', error);
+      setIsSubmitting(false);
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus('idle'), 5000);
+    }
   };
 
   return (

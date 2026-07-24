@@ -20,7 +20,7 @@ export interface ThemeStyles {
   glowEffect: string;     // Glow/shadow style
 }
 
-export const THEME_MAP: Record<AppTheme, ThemeStyles> = {
+const baseThemeMap: Record<string, ThemeStyles> = {
   light: {
     bodyBg: 'bg-[#E3E3FF] text-[#1A1A1A]',
     cardBg: 'bg-white border border-[#E5E5E5] shadow-[0_8px_30px_rgba(0,0,0,0.04)]',
@@ -64,3 +64,12 @@ export const THEME_MAP: Record<AppTheme, ThemeStyles> = {
     glowEffect: 'shadow-[0_0_20px_rgba(168,85,247,0.25)]',
   },
 };
+
+export const THEME_MAP: Record<AppTheme, ThemeStyles> = new Proxy(baseThemeMap, {
+  get(target, prop: string) {
+    if (typeof prop === 'string' && prop in target) {
+      return target[prop];
+    }
+    return target.dark;
+  },
+}) as Record<AppTheme, ThemeStyles>;
