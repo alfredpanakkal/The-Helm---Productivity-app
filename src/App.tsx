@@ -81,35 +81,15 @@ export default function App() {
   }, []);
 
   // Synchronize documentElement styling and classes with the active theme
+  const [currentTab, setCurrentTab] = React.useState<string>("timer");
+  
+  // Ensure we don't stay on a hidden tab
   React.useEffect(() => {
-    const root = document.documentElement;
-    if (!root) return;
-
-    // Determine actual active theme key
-    const activeThemeKey = settings.activeTheme === 'system' ? systemTheme : (settings.activeTheme || 'dark');
-
-    // Clean up previous theme classes
-    root.classList.remove(
-      'light',
-      'light-theme',
-      'dark',
-      'cosmic-theme',
-      'amoled-theme'
-    );
-
-    if (activeThemeKey === 'dark') {
-      root.style.colorScheme = 'dark';
-      root.classList.add('dark', 'cosmic-theme');
-    } else if (activeThemeKey === 'light') {
-      root.style.colorScheme = 'light';
-      root.classList.add('light', 'light-theme');
-    } else {
-      root.style.colorScheme = 'dark';
-      root.classList.add('dark', `${activeThemeKey}-theme`);
+    if (settings.hiddenTabs?.includes(currentTab)) {
+      setCurrentTab('timer');
     }
-  }, [settings.activeTheme, systemTheme]);
+  }, [settings.hiddenTabs, currentTab]);
 
-  const [currentTab, setCurrentTab] = React.useState<string>('timer');
   const [syncStatus, setSyncStatus] = React.useState<'saved' | 'saving'>('saved');
 
   // Firebase auth & config states
@@ -850,7 +830,7 @@ export default function App() {
   };
 
   // Grab active theme styles safely
-  const activeTheme: AppTheme = settings.activeTheme === 'system' ? systemTheme : (settings.activeTheme || 'dark');
+  const activeTheme: AppTheme = systemTheme;
   const styles = THEME_MAP[activeTheme] || THEME_MAP['dark'];
 
   // Define if the user is classified as Admin
@@ -872,6 +852,7 @@ export default function App() {
           currentUser={currentUser}
           onAuthClick={() => setIsAuthModalOpen(true)}
           isAdmin={!!isAdmin}
+          hiddenTabs={settings.hiddenTabs}
         />
 
         {/* MAIN VIEWS WORKSPACE */}

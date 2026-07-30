@@ -91,6 +91,7 @@ export interface AppSettings {
   soundEnabled: boolean;
   activeSoundPreset: 'bell' | 'digital' | 'analog' | 'none';
   soundVolume: number;
+  hiddenTabs?: string[];
 }
 
 export interface UserStats {

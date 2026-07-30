@@ -16,7 +16,10 @@ import {
   AlertCircle,
   FileText,
   Import,
-  RefreshCw
+  RefreshCw,
+  Eye,
+  EyeOff,
+  LayoutDashboard
 } from 'lucide-react';
 import { AppTheme, ThemePreference, AppSettings, AppState } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -33,12 +36,6 @@ interface SettingsViewProps {
   onAdminClick?: () => void;
 }
 
-const THEME_OPTIONS: { id: ThemePreference; label: string; desc: string; previewColor: string }[] = [
-  { id: 'system', label: 'System Automatic', desc: 'Syncs with device mode seamlessly', previewColor: 'bg-gradient-to-r from-neutral-200 to-neutral-800 border border-neutral-300' },
-  { id: 'light', label: 'Pristine Periwinkle', desc: 'Premium periwinkle and crisp white contrast', previewColor: 'bg-[#e3e3ff] border border-indigo-200' },
-  { id: 'dark', label: 'Cosmic Slate', desc: 'Charcoal space dark canvas', previewColor: 'bg-[#18181c]' },
-  { id: 'amoled', label: 'AMOLED Black', desc: 'Pitch dark for high battery savings', previewColor: 'bg-black' },
-];
 
 const ALERT_OPTIONS: { id: 'bell' | 'digital' | 'analog' | 'none'; label: string; icon: string }[] = [
   { id: 'bell', label: '🔔 Warm Tibetan Bell', icon: '🛎️' },
@@ -311,39 +308,41 @@ export default function SettingsView({
 
       </div>
 
-      {/* RIGHT COLUMN: Themes & Cloud Backups (size 5/12) */}
-      <div className="lg:col-span-5 space-y-6">
-        
-        {/* THEME SELECTION PALETTE */}
-        <div id="settings-themes-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
-          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
-            <Palette className="w-5 h-5 text-indigo-400" />
-            <h3 className="font-bold text-sm">Theme Selection</h3>
-          </div>
 
-          {/* Grid of Themes */}
-          <div className="grid grid-cols-2 gap-3">
-            {THEME_OPTIONS.map(opt => {
-              const isSelected = settings.activeTheme === opt.id;
+              <div className="lg:col-span-5 space-y-6">
+        {/* TAB VISIBILITY PREFERENCES */}
+        <div id="settings-visibility-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
+          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
+            <LayoutDashboard className="w-5 h-5 text-indigo-400" />
+            <h3 className="font-bold text-sm">Navigation Visibility</h3>
+          </div>
+          <p className="text-[11px] leading-normal text-neutral-400 mb-4">
+            Toggle modules to simplify your workspace and hide what you don't need.
+          </p>
+          <div className="space-y-2">
+            {[
+              { id: 'projects', label: 'Projects & Tasks' },
+              { id: 'analytics', label: 'Analytics' },
+              { id: 'achievements', label: 'Awards' },
+              { id: 'about', label: 'About' }
+            ].map(tab => {
+              const isHidden = (settings.hiddenTabs || []).includes(tab.id);
               return (
-                <button
-                  id={`btn-theme-${opt.id}`}
-                  key={opt.id}
-                  onClick={() => {
-                    updateSetting('activeTheme', opt.id);
-                  }}
-                  className={`p-3 rounded-xl border flex flex-col gap-2 text-left transition-all cursor-pointer ${
-                    isSelected 
-                      ? 'border-indigo-500 shadow-md shadow-indigo-500/10 bg-indigo-500/[0.03]' 
-                      : 'border-neutral-500/10 text-neutral-400 hover:bg-neutral-500/5'
-                  }`}
-                >
-                  <div className={`w-full h-12 rounded-lg ${opt.previewColor}`} />
-                  <div>
-                    <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{opt.label}</h4>
-                    <span className="text-[10px] text-neutral-500 font-normal leading-tight block">{opt.desc}</span>
-                  </div>
-                </button>
+                <div key={tab.id} className="flex items-center justify-between p-3 rounded-xl border border-neutral-500/10 hover:bg-neutral-500/5 transition-colors">
+                  <span className="text-sm font-medium">{tab.label}</span>
+                  <button
+                    onClick={() => {
+                      const current = settings.hiddenTabs || [];
+                      const updated = isHidden 
+                        ? current.filter(t => t !== tab.id)
+                        : [...current, tab.id];
+                      updateSetting('hiddenTabs', updated);
+                    }}
+                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isHidden ? 'text-neutral-500 hover:text-white' : 'text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20'}`}
+                  >
+                    {isHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               );
             })}
           </div>

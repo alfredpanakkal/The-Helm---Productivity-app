@@ -104,6 +104,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   soundEnabled: true,
   activeSoundPreset: 'digital',
   soundVolume: 50,
+  hiddenTabs: [],
 };
 
 export const DEFAULT_STATS: UserStats = {
