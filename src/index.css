@@ -1,216 +1,348 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
-:root {
-  color-scheme: light dark;
-  
-  --app-bg: #E3E3FF;
-  --card-bg: #ffffff;
-  --header-bg: rgba(255, 255, 255, 0.9);
-  --header-bg-glass: rgba(255, 255, 255, 0.25);
-  --header-border: rgba(255, 255, 255, 0.6);
-  --header-shadow: 0 4px 32px rgba(0,0,0,0.05);
-  --nav-bg: #ffffff;
-  --card-border: #E5E5E5;
-  --card-shadow: 0 8px 30px rgba(0,0,0,0.04);
-  --card-bg-hover: #f8fafc;
-  --card-border-hover: #cbd5e1;
-  --card-shadow-hover: 0 8px 30px rgba(0,0,0,0.06);
-  --input-bg: #ffffff;
-  --input-border: #E5E5E5;
-  
-  --text-primary: #1A1A1A;
-  --text-secondary: #4A4A4A;
-  --text-tertiary: #71717a;
-  --text-disabled: #a1a1aa;
-  
-  --accent-primary: #0056D2;
-  --accent-light: #0056D2;
-  --accent-light-bg: rgba(0, 86, 210, 0.1);
-  --accent-hover: #0046B2;
-  --glow-effect: 0 12px 40px rgba(0,86,210,0.06);
+/* ==========================================================
+   HELM UI/UX DESIGN SYSTEM — SOFT NEUMORPHIC DUAL SHADOW TOKENS
+   ========================================================== */
 
-  --success: #10b981;
-  --info: #3b82f6;
-  --warning: #f59e0b;
-  --error: #ef4444;
-
-  --icon-bg-fire: #fee2e2;
-  --icon-bg-clock: #e0e7ff;
-  --icon-bg-music: #f3e8ff;
-  --badge-bg: #e0e7ff;
-  --progress-badge: #e0e7ff;
-  
-  --dock-bg: rgba(255, 255, 255, 0.3);
-  --dock-border: rgba(255, 255, 255, 0.6);
-  --dock-shadow: 0 8px 32px rgba(0,0,0,0.1);
-  --dock-icon-active: #4f46e5;
-  --dock-icon-inactive: #9ca3af;
-  --dock-icon-hover: #4b5563;
+/* Font Selection Rules */
+[data-font="plus-jakarta"], :root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+[data-font="inter"] {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+[data-font="system"] {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+[data-font="playfair"] {
+  --font-sans: 'Playfair Display', Georgia, serif;
+}
+[data-font="mono"] {
+  --font-sans: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --app-bg: #15151a;
-    --card-bg: #16151a;
-    --header-bg: rgba(37, 42, 61, 0.95);
-    --header-bg-glass: rgba(0, 0, 0, 0.25);
-    --header-border: rgba(255, 255, 255, 0.1);
-    --header-shadow: 0 4px 32px rgba(0,0,0,0.3);
-    --nav-bg: #0f0f12;
-    --card-border: #17161b;
-    --card-shadow: none;
-    --card-bg-hover: #16151a;
-    --card-border-hover: #252a3d;
-    --card-shadow-hover: 0 0 12px rgba(99,97,240,0.03);
-    --input-bg: #131315;
-    --input-border: #252a3d;
-    
-    --text-primary: #ffffff;
-    --text-secondary: #a0a0a5;
-    --text-tertiary: #7a7a7d;
-    --text-disabled: #5a5a5c;
-    
-    --accent-primary: #6361f0;
-    --accent-light: #8a83e4;
-    --accent-light-bg: #1a1a2e;
-    --accent-hover: #7a78f5;
-    --glow-effect: none;
-
-    --success: #46c667;
-    --info: #4e9ef3;
-    --warning: #f168b3;
-    --error: #e85d5d;
-
-    --icon-bg-fire: #3d1f15;
-    --icon-bg-clock: #1a1a2e;
-    --icon-bg-music: #321f18;
-    --badge-bg: #1a1a2e;
-    --progress-badge: #1a1a3e;
-
-    --dock-bg: rgba(0, 0, 0, 0.3);
-    --dock-border: rgba(255, 255, 255, 0.1);
-    --dock-shadow: 0 8px 32px rgba(0,0,0,0.4);
-    --dock-icon-active: #ffffff;
-    --dock-icon-inactive: #737373;
-    --dock-icon-hover: #d4d4d8;
-  }
+/* Theme 1: Slate (Default) */
+:root, [data-theme="slate"], [data-theme="light"] {
+  color-scheme: light;
+  --app-bg: #EAEFF5;
+  --card-bg: #EAEFF5;
+  --card-border: rgba(255, 255, 255, 0.85);
+  --card-shadow: 2px 3px 8px rgba(163, 177, 198, 0.35), -2px -3px 8px rgba(255, 255, 255, 0.85);
+  --card-shadow-hover: 3px 4px 12px rgba(163, 177, 198, 0.45), -3px -4px 12px rgba(255, 255, 255, 0.95);
+  --input-bg: #EAEFF5;
+  --input-border: rgba(163, 177, 198, 0.4);
+  --input-shadow: inset 1.5px 1.5px 3px rgba(163, 177, 198, 0.35), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --btn-shadow: 2px 2px 5px rgba(163, 177, 198, 0.35), -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --btn-pressed-shadow: inset 1.5px 1.5px 3px rgba(163, 177, 198, 0.4), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --accent-primary: #1E293B;
+  --accent-hover: #0f172a;
 }
 
-/* Range slider track and thumb customization */
+/* Theme 2: Emerald */
+[data-theme="emerald"] {
+  color-scheme: light;
+  --app-bg: #E2F2EC;
+  --card-bg: #E2F2EC;
+  --card-border: rgba(255, 255, 255, 0.85);
+  --card-shadow: 2px 3px 8px rgba(178, 198, 189, 0.35), -2px -3px 8px rgba(255, 255, 255, 0.85);
+  --card-shadow-hover: 3px 4px 12px rgba(178, 198, 189, 0.45), -3px -4px 12px rgba(255, 255, 255, 0.95);
+  --input-bg: #E2F2EC;
+  --input-border: rgba(178, 198, 189, 0.4);
+  --input-shadow: inset 1.5px 1.5px 3px rgba(178, 198, 189, 0.35), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --btn-shadow: 2px 2px 5px rgba(178, 198, 189, 0.35), -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --btn-pressed-shadow: inset 1.5px 1.5px 3px rgba(178, 198, 189, 0.4), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --text-primary: #065F46;
+  --text-secondary: #047857;
+  --accent-primary: #065F46;
+  --accent-hover: #022c22;
+}
+
+/* Theme 3: Indigo */
+[data-theme="indigo"] {
+  color-scheme: light;
+  --app-bg: #E6E9F5;
+  --card-bg: #E6E9F5;
+  --card-border: rgba(255, 255, 255, 0.85);
+  --card-shadow: 2px 3px 8px rgba(184, 191, 208, 0.35), -2px -3px 8px rgba(255, 255, 255, 0.85);
+  --card-shadow-hover: 3px 4px 12px rgba(184, 191, 208, 0.45), -3px -4px 12px rgba(255, 255, 255, 0.95);
+  --input-bg: #E6E9F5;
+  --input-border: rgba(184, 191, 208, 0.4);
+  --input-shadow: inset 1.5px 1.5px 3px rgba(184, 191, 208, 0.35), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --btn-shadow: 2px 2px 5px rgba(184, 191, 208, 0.35), -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --btn-pressed-shadow: inset 1.5px 1.5px 3px rgba(184, 191, 208, 0.4), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --text-primary: #3730A3;
+  --text-secondary: #6366F1;
+  --accent-primary: #3730A3;
+  --accent-hover: #1e1b4b;
+}
+
+/* Theme 4: Sand */
+[data-theme="sand"] {
+  color-scheme: light;
+  --app-bg: #F0ECE5;
+  --card-bg: #F0ECE5;
+  --card-border: rgba(255, 255, 255, 0.85);
+  --card-shadow: 2px 3px 8px rgba(195, 188, 176, 0.35), -2px -3px 8px rgba(255, 255, 255, 0.85);
+  --card-shadow-hover: 3px 4px 12px rgba(195, 188, 176, 0.45), -3px -4px 12px rgba(255, 255, 255, 0.95);
+  --input-bg: #F0ECE5;
+  --input-border: rgba(195, 188, 176, 0.4);
+  --input-shadow: inset 1.5px 1.5px 3px rgba(195, 188, 176, 0.35), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --btn-shadow: 2px 2px 5px rgba(195, 188, 176, 0.35), -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --btn-pressed-shadow: inset 1.5px 1.5px 3px rgba(195, 188, 176, 0.4), inset -1.5px -1.5px 3px rgba(255, 255, 255, 0.85);
+  --text-primary: #78350F;
+  --text-secondary: #D97706;
+  --accent-primary: #78350F;
+  --accent-hover: #451a03;
+}
+
+/* Theme 5: Dark Luxury */
+[data-theme="dark"], [data-theme="amoled"] {
+  color-scheme: dark;
+  --app-bg: #18181B;
+  --card-bg: #18181B;
+  --card-border: rgba(39, 39, 42, 0.8);
+  --card-shadow: 2px 3px 8px rgba(0, 0, 0, 0.4), -2px -3px 8px rgba(39, 39, 42, 0.3);
+  --card-shadow-hover: 3px 4px 12px rgba(0, 0, 0, 0.5), -3px -4px 12px rgba(39, 39, 42, 0.4);
+  --input-bg: #18181B;
+  --input-border: rgba(39, 39, 42, 0.8);
+  --input-shadow: inset 1.5px 1.5px 3px rgba(0, 0, 0, 0.4), inset -1.5px -1.5px 3px rgba(39, 39, 42, 0.3);
+  --btn-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4), -2px -2px 5px rgba(39, 39, 42, 0.3);
+  --btn-pressed-shadow: inset 1.5px 1.5px 3px rgba(0, 0, 0, 0.4), inset -1.5px -1.5px 3px rgba(39, 39, 42, 0.3);
+  --text-primary: #F4F4F5;
+  --text-secondary: #38BDF8;
+  --accent-primary: #38BDF8;
+  --accent-hover: #0284c7;
+}
+
+/* Range slider customization */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
-  height: 4px;
+  height: 8px;
 }
 input[type="range"]::-webkit-slider-runnable-track {
-  background: var(--input-border);
-  height: 4px;
+  background: var(--card-bg);
+  box-shadow: var(--input-shadow);
+  height: 8px;
   border-radius: 9999px;
+  border: 1px solid var(--input-border);
 }
 input[type="range"]::-moz-range-track {
-  background: var(--input-border);
-  height: 4px;
+  background: var(--card-bg);
+  box-shadow: var(--input-shadow);
+  height: 8px;
   border-radius: 9999px;
+  border: 1px solid var(--input-border);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  background-color: var(--accent-primary);
-  border-radius: 50%;
-  height: 16px;
-  width: 16px;
-  margin-top: -6px; /* center thumb on track (16px thumb / 4px track) */
-  box-shadow: 0 0 8px rgba(99, 97, 240, 0.4);
-  transition: transform 0.1s ease;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 9999px;
+  height: 20px;
+  width: 20px;
+  margin-top: -6px;
+  box-shadow: var(--btn-shadow);
+  transition: all 150ms ease;
 }
 input[type="range"]::-moz-range-thumb {
-  border: none;
-  background-color: var(--accent-primary);
-  border-radius: 50%;
-  height: 16px;
-  width: 16px;
-  box-shadow: 0 0 8px rgba(99, 97, 240, 0.4);
-  transition: transform 0.1s ease;
-}
-input[type="range"]:active::-webkit-slider-thumb {
-  transform: scale(1.1);
-}
-input[type="range"]:active::-moz-range-thumb {
-  transform: scale(1.1);
+  border: 1px solid var(--card-border);
+  background-color: var(--card-bg);
+  border-radius: 9999px;
+  height: 20px;
+  width: 20px;
+  box-shadow: var(--btn-shadow);
+  transition: all 150ms ease;
 }
 
-/* Custom global overrides for crisp high-DPI developer typography */
+/* ==========================================================
+   HELM UTILITY COMPONENT CLASSES (.neu-* & .tactile-*)
+   ========================================================== */
+
+/* A. Neumorphic Surface Card (.neu-card & .tactile-card) */
+.neu-card, .tactile-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 1.125rem; /* 18px minimal radius */
+  box-shadow: var(--card-shadow);
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tactile-card-hover:hover {
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-1px);
+}
+
+/* B. Recessed Sunken Container (.neu-recessed, .tactile-input, .tactile-progress-track) */
+.neu-recessed, .tactile-input, .tactile-progress-track {
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 0.875rem; /* 14px */
+  box-shadow: var(--input-shadow);
+  transition: all 150ms ease;
+}
+
+.tactile-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: var(--input-shadow), 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+/* C. Tactile Action Button (.neu-btn & .tactile-btn) */
+.neu-btn, .tactile-btn {
+  border-radius: 9999px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--btn-shadow);
+  color: var(--text-primary);
+  font-weight: 600;
+  transition: all 150ms ease;
+  min-height: 36px;
+}
+
+.neu-btn:hover, .tactile-btn:hover {
+  box-shadow: var(--card-shadow-hover);
+}
+
+.neu-btn:active, .tactile-btn:active, .tactile-btn-pressed, .tactile-btn-active {
+  box-shadow: var(--btn-pressed-shadow) !important;
+  border-color: var(--input-border) !important;
+}
+
+.tactile-btn-primary {
+  border-radius: 9999px;
+  background-color: var(--accent-primary);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: var(--btn-shadow);
+  color: #ffffff;
+  font-weight: 600;
+  transition: all 150ms ease;
+}
+
+.tactile-btn-primary:hover {
+  background-color: var(--accent-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.tactile-btn-primary:active {
+  box-shadow: inset 1.5px 1.5px 4px rgba(0, 0, 0, 0.2) !important;
+  transform: scale(0.98);
+}
+
+.tactile-nav {
+  background-color: var(--card-bg);
+  border-radius: 9999px;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+/* D. 3D Dial Clock (.neu-dial) */
+.neu-dial {
+  border-radius: 9999px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.neu-dial-cap {
+  border-radius: 9999px;
+  background-color: var(--input-bg);
+  box-shadow: var(--input-shadow);
+  border: 1px solid var(--input-border);
+}
+
+/* E. Status Pebbles (.neu-pebble) */
+.neu-pebble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  border: 1px solid var(--input-border);
+  background-color: var(--card-bg);
+}
+
+.neu-pebble-slate {
+  background-color: rgba(100, 116, 139, 0.08);
+  color: var(--text-primary);
+}
+
+.neu-pebble-amber {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+}
+
+.neu-pebble-emerald {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+.neu-pebble-rose {
+  background-color: rgba(244, 63, 94, 0.1);
+  color: #e11d48;
+}
+
 @layer base {
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
     color: var(--text-primary);
     background-color: var(--app-bg);
-    line-height: 1.6;
+    font-family: var(--font-sans);
+    line-height: 1.5;
   }
   
   *, *::before, *::after {
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, fill 0.2s ease;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
-  /* Strict typography hierarchy & scale presets */
+  /* Helm Type Scale (1.20 Ratio) */
   h1 {
-    font-size: 2.25rem; /* 36px */
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    font-weight: 700;
-  }
-  h2 {
-    font-size: 1.75rem; /* 28px */
+    font-size: clamp(1.125rem, 3vw, 1.25rem); /* 18px - 20px */
     line-height: 1.2;
     letter-spacing: -0.02em;
-    font-weight: 700;
+    font-weight: 900;
   }
-  h3 {
-    font-size: 1.25rem; /* 20px */
+  h2 {
+    font-size: clamp(0.875rem, 2.5vw, 1.0rem); /* 14px - 16px */
     line-height: 1.25;
     letter-spacing: -0.015em;
-    font-weight: 600;
+    font-weight: 800;
+  }
+  h3 {
+    font-size: clamp(0.875rem, 2vw, 1.0rem);
+    line-height: 1.3;
+    font-weight: 800;
   }
   h4 {
-    font-size: 1rem; /* 16px */
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    font-weight: 600;
-  }
-
-  /* Micro UI labeling tracking optimization */
-  .label-sm {
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.025em;
     line-height: 1.4;
-  }
-  .label-xs {
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    line-height: 1.4;
-    text-transform: uppercase;
+    font-weight: 700;
   }
 
-  /* Tabular figures for zero-jitter layouts */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Custom Scrollbars for dark sleek dashboards */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -219,48 +351,9 @@ input[type="range"]:active::-moz-range-thumb {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.15);
-  border-radius: 9999px;
+  background: rgba(163, 177, 198, 0.4);
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.3);
-}
-@media (prefers-color-scheme: dark) {
-  ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.15);
-  }
-}
-
-.glass-header {
-  background-color: var(--header-bg);
-  border-bottom: 1px solid var(--header-border);
-  box-shadow: var(--header-shadow);
-  transform: translateZ(0);
-}
-
-@supports (backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px)) {
-  .glass-header {
-    background-color: var(--header-bg-glass);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
-}
-
-.glass-dock {
-  background-color: var(--app-bg); /* Use app bg as a solid fallback instead of transparent if no support */
-  border: 1px solid var(--dock-border);
-  border-bottom: none;
-  box-shadow: var(--dock-shadow);
-  transform: translateZ(0);
-}
-
-@supports (backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px)) {
-  .glass-dock {
-    background-color: var(--dock-bg);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
+  background: rgba(163, 177, 198, 0.6);
 }

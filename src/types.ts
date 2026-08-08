@@ -8,8 +8,9 @@ export type TaskStatus = 'backlog' | 'todo' | 'doing' | 'review' | 'done';
 export type TimerMode = 'pomodoro' | 'shortBreak' | 'longBreak';
 export type HabitFrequency = 'daily' | 'weekly' | 'monthly';
 export type ProjectStatus = 'active' | 'archived' | 'completed';
-export type AppTheme = 'light' | 'dark' | 'amoled';
+export type AppTheme = 'slate' | 'emerald' | 'indigo' | 'sand' | 'dark' | 'light' | 'amoled';
 export type ThemePreference = AppTheme | 'system';
+export type FontSelection = 'plus-jakarta' | 'inter' | 'system' | 'playfair' | 'mono';
 
 export interface Subtask {
   id: string;
@@ -83,6 +84,7 @@ export interface AppSettings {
   autoStartBreaks: boolean;
   autoStartPomodoros: boolean;
   activeTheme: ThemePreference;
+  activeFont?: FontSelection;
   volumeMaster: number; // 0 to 100
   volumeRain: number; // 0 to 100
   volumeForest: number; // 0 to 100

@@ -21,10 +21,26 @@ import {
   EyeOff,
   LayoutDashboard
 } from 'lucide-react';
-import { AppTheme, ThemePreference, AppSettings, AppState } from '../types';
+import { AppTheme, ThemePreference, FontSelection, AppSettings, AppState } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import { audioEngine } from '../utils/AudioEngine';
 import ModalDialog from './ModalDialog';
+
+const HELM_THEMES: { id: AppTheme; label: string; bgHex: string; accentHex: string }[] = [
+  { id: 'slate', label: 'Slate', bgHex: '#E0E5EC', accentHex: '#1E293B' },
+  { id: 'emerald', label: 'Emerald', bgHex: '#D8ECE4', accentHex: '#065F46' },
+  { id: 'indigo', label: 'Indigo', bgHex: '#E0E3F0', accentHex: '#3730A3' },
+  { id: 'sand', label: 'Sand', bgHex: '#ECE8E1', accentHex: '#78350F' },
+  { id: 'dark', label: 'Dark Luxury', bgHex: '#18181B', accentHex: '#38BDF8' },
+];
+
+const HELM_FONTS: { id: FontSelection; label: string; fontClass: string }[] = [
+  { id: 'plus-jakarta', label: 'Plus Jakarta Sans', fontClass: 'font-sans' },
+  { id: 'inter', label: 'Inter', fontClass: 'font-sans' },
+  { id: 'system', label: 'System Sans', fontClass: 'font-sans' },
+  { id: 'playfair', label: 'Playfair Serif', fontClass: 'font-serif' },
+  { id: 'mono', label: 'JetBrains Mono', fontClass: 'font-mono' },
+];
 
 interface SettingsViewProps {
   theme: AppTheme;
@@ -164,6 +180,76 @@ export default function SettingsView({
       {/* LEFT COLUMN: Sliders & Auditory Alarms (size 7/12) */}
       <div className="lg:col-span-7 space-y-6">
         
+        {/* HELM THEME & TYPEFACE SELECTION CARD */}
+        <div id="settings-theme-card" className="tactile-card p-6">
+          <div className="flex items-center gap-2 mb-4 border-b border-slate-500/10 pb-2">
+            <Palette className="w-5 h-5 text-indigo-500" />
+            <h3 className="font-extrabold text-sm tracking-tight text-slate-800 dark:text-slate-100">
+              Helm Neumorphic Theme & Typeface
+            </h3>
+          </div>
+
+          <div className="space-y-5">
+            {/* 5 Color Palettes */}
+            <div>
+              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-2">
+                Color Palette (5 Themes)
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {HELM_THEMES.map(th => {
+                  const isSelected = (settings.activeTheme || 'slate') === th.id;
+                  return (
+                    <button
+                      key={th.id}
+                      type="button"
+                      id={`btn-theme-${th.id}`}
+                      onClick={() => updateSetting('activeTheme', th.id)}
+                      className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
+                        isSelected 
+                          ? 'tactile-btn-pressed border-indigo-500 text-indigo-600 dark:text-sky-400' 
+                          : 'tactile-btn text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      <span className="w-6 h-6 rounded-full border border-black/10 shadow-inner flex items-center justify-center" style={{ backgroundColor: th.bgHex }}>
+                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: th.accentHex }}></span>
+                      </span>
+                      <span className="text-[11px] font-semibold">{th.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5 Typefaces */}
+            <div className="pt-3 border-t border-slate-500/10">
+              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-2">
+                Typeface Selection (5 Pairings)
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {HELM_FONTS.map(f => {
+                  const isSelected = (settings.activeFont || 'plus-jakarta') === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      id={`btn-font-${f.id}`}
+                      onClick={() => updateSetting('activeFont', f.id)}
+                      className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between transition-all cursor-pointer ${
+                        isSelected 
+                          ? 'tactile-btn-pressed border-indigo-500 text-indigo-600 dark:text-sky-400 font-bold' 
+                          : 'tactile-btn text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      <span className={f.fontClass}>{f.label}</span>
+                      {isSelected && <span className="w-2 h-2 rounded-full bg-indigo-500"></span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* TIMER INTERVAL SETTINGS */}
         <div id="settings-intervals-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
           <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">

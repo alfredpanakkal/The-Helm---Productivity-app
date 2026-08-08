@@ -270,13 +270,13 @@ export default function ProjectsTasks({
       
       {/* LEFT COLUMN: Projects List (size 4/12) */}
       <div className="lg:col-span-4 space-y-4">
-        <div id="projects-ledger-panel" className={`p-5 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
-          <div className="flex items-center justify-between mb-4 border-b border-neutral-500/10 pb-3">
-            <h2 className="font-bold tracking-tight text-md">Projects Directory</h2>
+        <div id="projects-ledger-panel" className="tactile-card p-6">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-200/60 pb-3">
+            <h2 className="font-bold tracking-tight text-md text-slate-800">Projects Directory</h2>
             <button
               id="btn-show-add-project"
               onClick={() => setShowAddProject(!showAddProject)}
-              className="p-1.5 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition-colors flex items-center gap-1 text-xs cursor-pointer"
+              className="px-3 py-1.5 tactile-btn-primary text-xs flex items-center gap-1 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add
             </button>
@@ -284,9 +284,9 @@ export default function ProjectsTasks({
 
           {/* Add Project Form (Modal-like card accordion) */}
           {showAddProject && (
-            <form onSubmit={handleAddProject} className="p-4 rounded-xl bg-black/15 border border-neutral-500/10 mb-4 space-y-3">
+            <form onSubmit={handleAddProject} className="p-4 tactile-card bg-[#eef1f6] mb-4 space-y-3">
               <div>
-                <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Project Name</label>
+                <label className="text-xs font-mono font-bold text-slate-500 block mb-1">Project Name</label>
                 <input
                   id="input-project-name"
                   type="text"
@@ -294,7 +294,7 @@ export default function ProjectsTasks({
                   placeholder="e.g. Design Studio V2"
                   value={newProjName}
                   onChange={(e) => setNewProjName(e.target.value)}
-                  className="w-full p-2 bg-black/20 border border-neutral-500/20 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full p-2 tactile-input text-xs text-slate-800"
                 />
               </div>
 
@@ -433,11 +433,11 @@ export default function ProjectsTasks({
 
       {/* RIGHT COLUMN: Tasks Ledger (size 8/12) */}
       <div className="lg:col-span-8 space-y-4">
-        <div id="tasks-ledger-panel" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-neutral-500/10 pb-4">
+        <div id="tasks-ledger-panel" className="tactile-card p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-slate-200/60 pb-4">
             <div>
-              <h2 className="font-bold tracking-tight text-lg">Focus Tasks Directory</h2>
-              <p className="text-xs text-neutral-400">Linked to estimated tomato counts (🍅)</p>
+              <h2 className="font-bold tracking-tight text-lg text-slate-800">Focus Tasks Directory</h2>
+              <p className="text-xs text-slate-500">Linked to estimated tomato counts (🍅)</p>
             </div>
             
             <div className="flex items-center gap-2">
@@ -447,12 +447,12 @@ export default function ProjectsTasks({
                 placeholder="Fuzzy Search tasks..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="p-2 bg-neutral-100 dark:bg-black/10 border border-neutral-200 dark:border-neutral-500/25 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                className="px-3 py-1.5 tactile-input text-xs text-slate-800"
               />
               <button
                 id="btn-show-add-task"
                 onClick={() => setShowAddTask(!showAddTask)}
-                className="p-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                className="px-3.5 py-1.5 tactile-btn-primary text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> Add Task
               </button>

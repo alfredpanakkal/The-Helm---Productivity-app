@@ -227,34 +227,48 @@ export default function Dashboard({
   const progressPercent = ((initialDuration - timeLeft) / initialDuration) * 100;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-32 md:pb-6">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-5 pb-16 md:pb-4">
       
       {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
-        <div className="col-span-12 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-200 text-xs flex items-center gap-3 shadow-md">
+        <div className="col-span-12 p-2.5 sm:p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-200 text-xs flex items-center gap-2.5 shadow-sm">
           <span className="flex h-2 w-2 rounded-full bg-indigo-400 animate-pulse shrink-0"></span>
-          <span className="font-mono text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-indigo-500/20 text-indigo-300 rounded shrink-0">BROADCAST</span>
-          <span className="font-medium text-neutral-800 dark:text-neutral-100">{announcement}</span>
+          <span className="font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-indigo-500/20 text-indigo-300 rounded shrink-0">BROADCAST</span>
+          <span className="font-medium text-slate-800 text-xs">{announcement}</span>
         </div>
       )}
       
       {/* LEFT COLUMN: Main Timer Panel (size 7/12) */}
-      <div className="lg:col-span-7 space-y-6">
+      <div className="lg:col-span-7 space-y-3 sm:space-y-4">
         
         {/* TIMER CONTAINER */}
-        <div id="pomodoro-timer-card" className={`p-8 rounded-2xl ${styles.cardBg} ${styles.glowEffect} flex flex-col items-center text-center relative overflow-hidden`}>
+        <div id="pomodoro-timer-card" className="tactile-card p-4 sm:p-5 lg:p-6 flex flex-col items-center text-center relative overflow-hidden">
           {/* Dynamic Progress indicator bar in background header */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-neutral-500/10 overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-2 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
             <div 
-              className={`h-full transition-all duration-300 ${
-                mode === 'pomodoro' ? 'bg-indigo-500' : 'bg-emerald-500'
+              className={`h-full transition-all duration-300 rounded-r-full ${
+                mode === 'pomodoro' ? 'bg-blue-600' : 'bg-emerald-500'
               }`}
               style={{ width: `${progressPercent}%` }}
             ></div>
           </div>
 
-          {/* Mode Switch Tabs */}
-          <div className="flex gap-1 p-1 bg-slate-100 dark:bg-black/20 rounded-xl mb-8 relative">
+          {/* Helm Status Pebbles */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-3.5 mt-1">
+            <span className={`neu-pebble ${mode === 'pomodoro' ? 'neu-pebble-emerald' : 'neu-pebble-amber'}`}>
+              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+              {mode === 'pomodoro' ? 'Peak Autophagy Focus' : mode === 'shortBreak' ? 'Fat-Burning Break' : 'Digestion Reset'}
+            </span>
+            <span className="neu-pebble neu-pebble-slate">
+              🔥 {stats.streakDays} Day Streak
+            </span>
+            <span className="neu-pebble neu-pebble-rose">
+              ⚡ Level {stats.level}
+            </span>
+          </div>
+
+          {/* Mode Switch Tabs / Protocol Selectors */}
+          <div className="flex gap-1 sm:gap-1.5 p-1 sm:p-1.5 tactile-nav mb-3 sm:mb-4 relative">
             {(['pomodoro', 'shortBreak', 'longBreak'] as TimerMode[]).map((m) => {
               const label = m === 'pomodoro' ? 'Focus Interval' : m === 'shortBreak' ? 'Short Break' : 'Long Break';
               const isSelected = mode === m;
@@ -266,21 +280,12 @@ export default function Dashboard({
                     pauseTimer();
                     setMode(m);
                   }}
-                  className={`relative px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer z-10 ${
+                  className={`relative px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer z-10 ${
                     isSelected 
-                      ? 'text-white' 
-                      : 'text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-200 hover:bg-slate-500/5'
+                      ? 'tactile-btn-pressed text-blue-600 bg-[#e4e8f0]' 
+                      : 'tactile-btn text-slate-600'
                   }`}
                 >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="activeTimerMode"
-                      className={`absolute inset-0 rounded-lg -z-10 ${
-                        m === 'pomodoro' ? 'bg-indigo-500' : 'bg-emerald-500'
-                      }`}
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
                   {label}
                 </button>
               );
@@ -288,32 +293,29 @@ export default function Dashboard({
           </div>
 
           {/* Inline Select & Type Focus Target Widget */}
-          <div ref={containerRef} className="w-full max-w-sm mx-auto mb-4 relative z-10">
+          <div ref={containerRef} className="w-full max-w-sm mx-auto mb-2 sm:mb-3 relative z-10">
             {activeTask ? (
-              <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 rounded-xl border border-indigo-500/20 bg-indigo-500/5 text-indigo-600 dark:text-indigo-300 shadow-sm">
+              <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[#eef1f6] text-slate-800">
                 <div className="flex items-center gap-2 truncate text-left">
-                  <Briefcase className="w-4 h-4 shrink-0" style={{ color: activeProject?.color || '#818cf8' }} />
+                  <Briefcase className="w-4 h-4 shrink-0" style={{ color: activeProject?.color || '#3b82f6' }} />
                   <div className="truncate">
-                    <span className="text-[10px] uppercase tracking-wider font-mono text-indigo-500 dark:text-indigo-400 block font-semibold leading-none mb-0.5">
+                    <span className="text-[10px] uppercase tracking-wider font-mono text-blue-600 block font-bold leading-none mb-0.5">
                       {activeProject?.name || 'Quick Task'}
                     </span>
-                    <span className="text-xs font-semibold text-slate-800 dark:text-white block truncate leading-tight">
+                    <span className="text-xs font-semibold text-slate-800 block truncate leading-tight">
                       {activeTask.name}
                     </span>
                   </div>
                 </div>
                 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-mono bg-indigo-500/10 dark:bg-indigo-500/15 px-1.5 py-0.5 rounded text-indigo-600 dark:text-indigo-300 font-bold flex items-center gap-0.5 shrink-0">
+                  <span className="text-[10px] font-mono bg-[#e2e7f0] px-2 py-0.5 rounded-full text-blue-700 font-bold flex items-center gap-0.5 shrink-0 shadow-[inset_1px_1px_2px_#c8cfdc]">
                     <span>{activeTask.actualPomodoros}/{activeTask.estimatedPomodoros}</span>
                     <span className="text-[10px]">🍅</span>
                   </span>
-                  <span className="text-[10px] font-mono text-neutral-500 dark:text-neutral-400 hidden sm:inline shrink-0">
-                    {activeTask.actualPomodoros * settings.pomodoroMinutes}m tracked
-                  </span>
                   <button 
                     onClick={() => setSelectedTaskId('')} 
-                    className="p-1 rounded-full hover:bg-indigo-500/10 dark:hover:bg-indigo-500/20 text-neutral-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+                    className="p-1 rounded-full tactile-btn text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
                     title="Unbind/Disconnect task"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -322,8 +324,8 @@ export default function Dashboard({
               </div>
             ) : (
               <div className="relative w-full">
-                <div className={`flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-black/20 border ${styles.border} focus-within:ring-1 focus-within:ring-indigo-500/50 transition-all`}>
-                  <Target className="w-3.5 h-3.5 text-neutral-400 ml-1 shrink-0" />
+                <div className="flex items-center gap-2 px-3 py-1.5 tactile-input">
+                  <Target className="w-3.5 h-3.5 text-slate-400 ml-1 shrink-0" />
                   <input 
                     type="text"
                     value={taskInputText}
@@ -333,7 +335,7 @@ export default function Dashboard({
                     }}
                     onFocus={() => setShowSuggestions(true)}
                     placeholder="Type to create task OR search active tasks..."
-                    className="w-full bg-transparent text-xs text-slate-800 dark:text-neutral-200 placeholder-neutral-500 focus:outline-none"
+                    className="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         handleCreateQuickTask();
@@ -343,14 +345,14 @@ export default function Dashboard({
                   {taskInputText && (
                     <button 
                       onClick={() => setTaskInputText('')} 
-                      className="p-1 rounded-full hover:bg-neutral-500/15 text-neutral-400 hover:text-slate-800 dark:hover:text-white shrink-0"
+                      className="p-1 rounded-full text-slate-400 hover:text-slate-800 shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </button>
                   )}
                   <button 
                     onClick={() => setShowSuggestions(!showSuggestions)}
-                    className="p-1 rounded-full hover:bg-neutral-500/15 text-neutral-400 hover:text-slate-800 dark:hover:text-white shrink-0"
+                    className="p-1 rounded-full text-slate-400 hover:text-slate-800 shrink-0"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
@@ -358,14 +360,14 @@ export default function Dashboard({
                 
                 {/* Dropdown suggestions */}
                 {showSuggestions && (
-                  <div className={`absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto rounded-xl shadow-2xl bg-white dark:bg-neutral-900 border ${styles.border} text-left text-xs divide-y divide-neutral-200 dark:divide-neutral-800`}>
+                  <div className="absolute z-30 left-0 right-0 mt-2 max-h-52 overflow-y-auto tactile-card bg-[#eef1f6] text-left text-xs divide-y divide-slate-200/50">
                     {taskInputText.trim() && (
                       <button
                         onClick={handleCreateQuickTask}
-                        className="w-full px-4 py-2.5 hover:bg-indigo-500/15 text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
+                        className="w-full px-4 py-2.5 hover:bg-blue-50 text-blue-600 font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
                       >
                         <Plus className="w-4 h-4" />
-                        <span>Create & select task: <strong className="text-neutral-800 dark:text-white">"{taskInputText.trim()}"</strong></span>
+                        <span>Create & select task: <strong className="text-slate-900">"{taskInputText.trim()}"</strong></span>
                       </button>
                     )}
                     
@@ -382,7 +384,7 @@ export default function Dashboard({
                                 setTaskInputText('');
                                 setShowSuggestions(false);
                               }}
-                              className="w-full px-4 py-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
+                              className="w-full px-4 py-2.5 hover:bg-slate-200/50 text-slate-700 transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
                             >
                               <div className="flex items-center gap-2 truncate">
                                 <span 
@@ -391,8 +393,8 @@ export default function Dashboard({
                                 />
                                 <span className="truncate font-medium">{task.name}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 shrink-0 text-neutral-500 text-[10px] font-mono">
-                                {proj && <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 truncate max-w-24">{proj.name}</span>}
+                              <div className="flex items-center gap-1.5 shrink-0 text-slate-500 text-[10px] font-mono">
+                                {proj && <span className="px-1.5 py-0.5 rounded-full bg-[#e2e7f0] text-slate-600 truncate max-w-24">{proj.name}</span>}
                                 <span>{task.actualPomodoros}/{task.estimatedPomodoros} 🍅</span>
                               </div>
                             </button>
@@ -400,7 +402,7 @@ export default function Dashboard({
                         })
                     ) : (
                       !taskInputText.trim() && (
-                        <div className="px-4 py-3 text-neutral-500 italic text-center font-mono">
+                        <div className="px-4 py-3 text-slate-500 italic text-center font-mono">
                           No active tasks found. Type to start a new one!
                         </div>
                       )
@@ -412,46 +414,39 @@ export default function Dashboard({
           </div>
 
           {/* Circular Timer Ring with Subtle Breathing Animation */}
-          <div className="my-8 flex items-center justify-center min-h-[260px] relative w-full">
+          <div className="my-2 sm:my-3 flex items-center justify-center relative w-full">
             <motion.div 
-              className="relative flex items-center justify-center w-64 h-64 rounded-full"
-              animate={isRunning ? { scale: [1, 1.03, 1] } : { scale: 1 }}
+              className="relative flex items-center justify-center w-44 h-44 sm:w-56 sm:h-56 lg:w-60 lg:h-60 rounded-full tactile-card"
+              animate={isRunning ? { scale: [1, 1.02, 1] } : { scale: 1 }}
               transition={{
-                duration: 4, // 4-second breathing cycle
+                duration: 4,
                 repeat: Infinity,
                 ease: "easeInOut"
               }}
             >
-              {/* Radial Progress Glow */}
-              {isRunning && (
-                <div className={`absolute inset-0 rounded-full blur-2xl opacity-15 transition-all duration-500 ${
-                  mode === 'pomodoro' ? 'bg-indigo-500' : 'bg-emerald-500'
-                }`} />
-              )}
-              
               {/* SVG Radial Progress Ring */}
-              <svg className="absolute w-full h-full -rotate-90 transform" viewBox="0 0 200 200">
+              <svg className="absolute w-full h-full -rotate-90 transform p-3 sm:p-4" viewBox="0 0 200 200">
                 {/* Background Ring Track */}
                 <circle
                   cx="100"
                   cy="100"
-                  r="88"
-                  className="stroke-neutral-200 dark:stroke-neutral-800/60 fill-none"
-                  strokeWidth="5"
+                  r="84"
+                  className="stroke-[#e2e7f0] fill-none"
+                  strokeWidth="8"
                 />
                 {/* Active Dynamic Progress Ring */}
                 <motion.circle
                   cx="100"
                   cy="100"
-                  r="88"
+                  r="84"
                   className={`fill-none transition-all duration-300 ${
                     mode === 'pomodoro' 
-                      ? 'stroke-indigo-500 dark:stroke-indigo-400' 
-                      : 'stroke-emerald-500 dark:stroke-emerald-400'
+                      ? 'stroke-blue-600' 
+                      : 'stroke-emerald-500'
                   }`}
-                  strokeWidth="5"
-                  strokeDasharray={2 * Math.PI * 88}
-                  strokeDashoffset={2 * Math.PI * 88 * (1 - Math.min(100, Math.max(0, progressPercent)) / 100)}
+                  strokeWidth="8"
+                  strokeDasharray={2 * Math.PI * 84}
+                  strokeDashoffset={2 * Math.PI * 84 * (1 - Math.min(100, Math.max(0, progressPercent)) / 100)}
                   strokeLinecap="round"
                 />
               </svg>
@@ -461,25 +456,24 @@ export default function Dashboard({
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={mode}
-                    initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
+                    initial={{ opacity: 0, y: 6, filter: "blur(2px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
+                    exit={{ opacity: 0, y: -6, filter: "blur(2px)" }}
                     transition={{ duration: 0.2, ease: "easeInOut" }}
                     className="flex flex-col items-center justify-center"
                   >
                     <span 
                       id="digital-clock-display"
-                      style={{ fontSize: '56px', fontWeight: 800, lineHeight: '1' }}
-                      className={`tracking-tight tabular-nums block transition-all font-sans ${
+                      className={`text-3xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight tabular-nums block transition-all font-sans leading-none ${
                         isRunning 
-                          ? 'text-indigo-600 dark:text-indigo-400 font-extrabold scale-102 animate-pulse' 
-                          : styles.textPrimary
+                          ? 'text-blue-600 scale-102 animate-pulse' 
+                          : 'text-slate-800'
                       }`}
                     >
                       {formatTime(timeLeft)}
                     </span>
                     <span 
-                      className={`mt-2 block text-[10px] tracking-widest uppercase font-mono ${styles.textSecondary} font-bold`}
+                      className="mt-1 sm:mt-1.5 block text-[9px] sm:text-[10px] tracking-widest uppercase font-mono text-slate-500 font-bold"
                     >
                       {mode === 'pomodoro' ? 'Stay Bound' : 'Rest Well'}
                     </span>
@@ -490,54 +484,54 @@ export default function Dashboard({
           </div>
 
           {/* Timer Controls */}
-          <div className="flex items-center gap-4 mt-4 mb-2">
+          <div className="flex items-center gap-3 sm:gap-4 mt-2 sm:mt-3 mb-1">
             <button
               id="btn-timer-reset"
               onClick={resetTimer}
-              className={`p-3.5 rounded-full border ${styles.border} hover:bg-slate-100 dark:hover:bg-neutral-500/10 text-neutral-400 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-white hover:border-slate-300 dark:hover:border-neutral-600 transition-all cursor-pointer`}
+              className="p-2.5 sm:p-3 tactile-btn text-slate-600 hover:text-slate-900 cursor-pointer"
               title="Reset timer"
             >
-              <RotateCcw className="w-5 h-5" />
+              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
             {isRunning ? (
               <button
                 id="btn-timer-pause"
                 onClick={pauseTimer}
-                className="p-5 rounded-full bg-indigo-500 text-white hover:bg-indigo-600 transition-all shadow-lg shadow-indigo-500/20 active:scale-95 cursor-pointer"
+                className="p-3.5 sm:p-4 tactile-btn-primary cursor-pointer"
                 title="Pause"
               >
-                <Pause className="w-7 h-7 fill-current" />
+                <Pause className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
               </button>
             ) : (
               <button
                 id="btn-timer-start"
                 onClick={startTimer}
-                className="p-5 rounded-full bg-indigo-500 text-white hover:bg-indigo-600 transition-all shadow-lg shadow-indigo-500/20 active:scale-95 cursor-pointer"
+                className="p-3.5 sm:p-4 tactile-btn-primary cursor-pointer"
                 title="Start focus"
               >
-                <Play className="w-7 h-7 fill-current ml-0.5" />
+                <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
               </button>
             )}
 
             <button
               id="btn-timer-skip"
               onClick={skipTimer}
-              className={`p-3.5 rounded-full border ${styles.border} hover:bg-slate-100 dark:hover:bg-neutral-500/10 text-neutral-400 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-white hover:border-slate-300 dark:hover:border-neutral-600 transition-all cursor-pointer`}
+              className="p-2.5 sm:p-3 tactile-btn text-slate-600 hover:text-slate-900 cursor-pointer"
               title="Skip this interval"
             >
-              <SkipForward className="w-5 h-5" />
+              <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
 
           {/* Quick Sound alert test feedback for users */}
-          <div className="mt-4 flex items-center gap-2.5 text-[11px] font-mono text-neutral-500 border-t border-neutral-500/5 pt-4 w-full justify-center">
+          <div className="mt-2.5 sm:mt-3 flex items-center gap-2 text-[10px] sm:text-[11px] font-mono text-slate-500 border-t border-slate-200/60 pt-2.5 sm:pt-3 w-full justify-center">
             <BellRing className="w-3.5 h-3.5" />
             <span>Alarm chime preset:</span>
             <button 
               id="btn-test-alert"
               onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
-              className="px-2 py-0.5 rounded border border-neutral-500/20 hover:border-indigo-500/40 text-neutral-400 hover:text-indigo-400 transition-colors cursor-pointer capitalize"
+              className="px-2 py-0.5 tactile-btn text-slate-700 text-[10px] sm:text-[11px] cursor-pointer capitalize"
             >
               {settings.activeSoundPreset} 🔊
             </button>
@@ -545,60 +539,60 @@ export default function Dashboard({
         </div>
 
         {/* QUOTES PANEL */}
-        <div id="motivation-quote-card" className={`p-6 rounded-2xl ${styles.cardBg} relative overflow-hidden flex flex-col justify-center group`}>
-          <Quote className="w-12 h-12 absolute -top-2 -right-2 text-neutral-500/5 rotate-180" />
-          <div className="flex items-start gap-3">
-            <Quote className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
-            <div className="flex-1 pr-16">
-              <p className="text-sm italic font-medium leading-relaxed text-neutral-700 dark:text-neutral-300">
+        <div id="motivation-quote-card" className="p-3.5 sm:p-4 tactile-card relative overflow-hidden flex flex-col justify-center group">
+          <Quote className="w-10 h-10 absolute -top-2 -right-2 text-neutral-500/5 rotate-180" />
+          <div className="flex items-start gap-2.5">
+            <Quote className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <div className="flex-1 pr-12">
+              <p className="text-xs sm:text-sm italic font-medium leading-relaxed text-slate-700">
                 "{quote.text}"
               </p>
-              <span className="text-xs text-neutral-500 font-mono mt-1.5 block">— {quote.author}</span>
+              <span className="text-[10px] sm:text-xs text-slate-500 font-mono mt-1 block">— {quote.author}</span>
             </div>
           </div>
           
           {/* Controls */}
-          <div className="absolute right-4 bottom-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="absolute right-3 bottom-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={prevQuote}
-              className="p-1.5 rounded-full hover:bg-neutral-500/10 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+              className="p-1 rounded-full tactile-btn text-slate-500 hover:text-slate-800 transition-colors"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={nextQuote}
-              className="p-1.5 rounded-full hover:bg-neutral-500/10 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+              className="p-1 rounded-full tactile-btn text-slate-500 hover:text-slate-800 transition-colors"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
       </div>
 
-      {/* RIGHT COLUMN: Sound Mixer Mixer & Today's Stats (size 5/12) */}
-      <div className="lg:col-span-5 space-y-6">
+      {/* RIGHT COLUMN: Sound Mixer & Today's Stats (size 5/12) */}
+      <div className="lg:col-span-5 space-y-3 sm:space-y-4">
         
         {/* STATS PREVIEW */}
-        <div id="dashboard-mini-stats" className="grid grid-cols-2 gap-4">
+        <div id="dashboard-mini-stats" className="grid grid-cols-2 gap-2.5 sm:gap-3">
           
-          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4 w-full`}>
-            <div className="p-3 rounded-xl bg-orange-500/10 text-orange-500">
-              <Flame className="w-6 h-6 animate-pulse" />
+          <div className="p-3.5 sm:p-4 tactile-card flex items-center gap-3 w-full">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-orange-500/10 text-orange-500 shrink-0">
+              <Flame className="w-5 h-5 animate-pulse" />
             </div>
-            <div>
-              <span className="text-xs text-neutral-500 block font-mono">Streak Count</span>
-              <span className="text-2xl font-bold tracking-tight block tabular-nums">{stats.streakDays} Days</span>
+            <div className="min-w-0">
+              <span className="text-[10px] sm:text-xs text-slate-500 block font-mono truncate">Streak Count</span>
+              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-slate-800">{stats.streakDays} Days</span>
             </div>
           </div>
 
-          <div className={`p-5 rounded-2xl ${styles.cardBg} flex items-center gap-4 w-full`}>
-            <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-500">
-              <Timer className="w-6 h-6" />
+          <div className="p-3.5 sm:p-4 tactile-card flex items-center gap-3 w-full">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-blue-500/10 text-blue-600 shrink-0">
+              <Timer className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xs text-neutral-500 block font-mono">Focus Time</span>
-              <span className="text-2xl font-bold tracking-tight block tabular-nums">{stats.totalMinutes} Mins</span>
+            <div className="min-w-0">
+              <span className="text-[10px] sm:text-xs text-slate-500 block font-mono truncate">Focus Time</span>
+              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-slate-800">{stats.totalMinutes} Mins</span>
             </div>
           </div>
 

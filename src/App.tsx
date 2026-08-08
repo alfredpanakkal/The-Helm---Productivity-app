@@ -829,9 +829,21 @@ export default function App() {
     };
   };
 
-  // Grab active theme styles safely
-  const activeTheme: AppTheme = systemTheme;
-  const styles = THEME_MAP[activeTheme] || THEME_MAP['dark'];
+  // Grab active theme & font styles safely according to Helm UI guidelines
+  const activeTheme: AppTheme = (
+    settings.activeTheme === 'system' 
+      ? systemTheme 
+      : (settings.activeTheme || 'slate')
+  ) as AppTheme;
+
+  const activeFont = settings.activeFont || 'plus-jakarta';
+
+  React.useEffect(() => {
+    document.documentElement.setAttribute('data-theme', activeTheme);
+    document.documentElement.setAttribute('data-font', activeFont);
+  }, [activeTheme, activeFont]);
+
+  const styles = THEME_MAP[activeTheme] || THEME_MAP['slate'];
 
   // Define if the user is classified as Admin
   const isAdmin = currentUser && currentUser.email === 'yoursalfred@gmail.com';
@@ -859,80 +871,51 @@ export default function App() {
         <div className="flex-1 flex flex-col h-full overflow-hidden">
           
           {/* HEADER BACKDROP */}
-          <header className={`px-6 py-4 flex items-center justify-between z-10 ${styles.headerBg}`}>
+          <header className="px-4 py-2 sm:px-6 sm:py-2.5 bg-[var(--card-bg)] border-b border-[var(--card-border)] flex items-center justify-between z-10 shadow-[var(--card-shadow)]">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2.5">
-                  <Ship className="w-6 h-6 text-indigo-600 dark:text-indigo-400 shrink-0" strokeWidth={2} />
-                  <div className="flex items-center gap-2">
-                    <h1 className="font-bold tracking-tight text-xl text-neutral-900 dark:text-white font-serif">Helm</h1>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-mono tracking-widest uppercase">Pomodoro</span>
-                  </div>
-                </div>
+              <div className="flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 tactile-nav">
+                <Ship className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 shrink-0" strokeWidth={2.5} />
+                <h1 className="font-bold text-sm sm:text-base text-[var(--text-primary)] tracking-tight">Helm</h1>
+                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--input-bg)] text-[var(--text-secondary)] font-mono tracking-wider font-bold uppercase border border-[var(--input-border)]">Soft 3D</span>
               </div>
             </div>
 
             {/* Offline and state sync indicators */}
-            <div className="flex items-center gap-4">
-              
+            <div className="flex items-center gap-2 sm:gap-3">
               {/* Connection status indicator */}
-              <div className="group relative flex items-center justify-center w-6 h-6 rounded-full hover:bg-neutral-500/10 transition-colors cursor-help">
+              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 tactile-btn text-[11px] sm:text-xs font-mono">
                 <div 
-                  className={`w-2 h-2 rounded-full ${
-                    connectionState === 'online' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]' : 
-                    connectionState === 'offline' ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)] animate-pulse' : 
-                    'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)] animate-pulse'
+                  className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${
+                    connectionState === 'online' ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]' : 
+                    connectionState === 'offline' ? 'bg-rose-500' : 
+                    'bg-amber-500 animate-pulse'
                   }`}
                 />
-                
-                {/* Tooltip */}
-                <div className="absolute top-full right-0 mt-2 whitespace-nowrap bg-neutral-900/95 backdrop-blur-md border border-neutral-700/50 text-neutral-200 text-xs py-1.5 px-3 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 shadow-xl font-mono flex flex-col gap-0.5">
-                  <span className="font-bold text-white">
-                    {connectionState === 'online' ? 'Online' : 
-                     connectionState === 'offline' ? 'Offline' : 
-                     'Connecting'}
-                  </span>
-                  {connectionState === 'offline' && (
-                    <span className="text-[10px] text-neutral-400">
-                      Last connected: {
-                        (() => {
-                          const diff = Date.now() - lastOnlineTime;
-                          const mins = Math.floor(diff / 60000);
-                          if (mins < 1) return 'just now';
-                          if (mins < 60) return `${mins}m ago`;
-                          return `${Math.floor(mins / 60)}h ago`;
-                        })()
-                      }
-                    </span>
-                  )}
-                  {connectionState === 'slow' && (
-                    <span className="text-[10px] text-neutral-400">Slow Internet</span>
-                  )}
-                </div>
+                <span className="capitalize font-semibold text-slate-700 hidden sm:inline">{connectionState}</span>
               </div>
 
               {/* Profile card / Trigger button */}
               {currentUser ? (
                 <button 
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/15 border border-indigo-500/20 text-indigo-300 text-xs font-mono transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-4 sm:py-1.5 tactile-btn text-[11px] sm:text-xs font-mono cursor-pointer"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="max-w-[120px] truncate">{currentUser.email}</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span className="max-w-[100px] sm:max-w-[140px] truncate text-slate-800 font-semibold">{currentUser.email}</span>
                 </button>
               ) : (
                 <button 
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold font-mono tracking-wide transition-all cursor-pointer shadow-md"
+                  className="px-3 py-1 sm:px-4 sm:py-1.5 tactile-btn-primary text-xs font-medium cursor-pointer"
                 >
-                  <span>Login</span>
+                  Login
                 </button>
               )}
             </div>
           </header>
 
           {/* MAIN TAB PAGES RENDERING AREA */}
-          <main className="flex-1 overflow-y-auto p-6 pb-28 md:p-8 md:pb-28">
+          <main className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 pb-20 sm:pb-22">
             {currentTab === 'timer' && (
               <Dashboard 
                 theme={activeTheme}
@@ -1035,27 +1018,33 @@ export default function App() {
       {/* FLOAT FLOATING CELEBRATION CARDS / POPUPS */}
       {/* 1. LEVEL UP CELEBRATION */}
       {levelUpNotice && (
-        <div className="fixed bottom-20 md:bottom-6 right-6 p-5 rounded-2xl bg-indigo-600 text-white shadow-2xl z-50 max-w-sm border border-indigo-400/30 animate-bounce flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center font-black text-2xl">
-            🎉
-          </div>
+        <div className="fixed bottom-14 right-6 p-4 rounded-md bg-zinc-900 text-white z-50 max-w-sm border border-zinc-700 flex items-center justify-between gap-3 text-xs">
           <div>
-            <h4 className="font-bold text-sm tracking-tight">Level Up Reached!</h4>
-            <p className="text-xs text-indigo-100 mt-0.5 leading-normal">You advanced to **Level {levelUpNotice} Focus Master**. Play audio mix presets to celebrate!</p>
+            <h4 className="font-semibold">Level Up Reached</h4>
+            <p className="text-zinc-300 mt-0.5">Advanced to Level {levelUpNotice}.</p>
           </div>
+          <button 
+            onClick={() => setLevelUpNotice(null)} 
+            className="text-zinc-400 hover:text-white px-2 py-1 border border-zinc-700 rounded text-[11px]"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
       {/* 2. ACHIEVEMENT UNLOCKED */}
       {achievementNotice && (
-        <div className="fixed bottom-20 md:bottom-6 right-6 p-5 rounded-2xl bg-emerald-600 text-white shadow-2xl z-50 max-w-sm border border-emerald-400/30 animate-pulse flex items-center gap-4">
-          <div className="p-2.5 rounded-full bg-white/20 flex items-center justify-center">
-            <Trophy className="w-6 h-6 fill-current" />
-          </div>
+        <div className="fixed bottom-14 right-6 p-4 rounded-md bg-zinc-900 text-white z-50 max-w-sm border border-zinc-700 flex items-center justify-between gap-3 text-xs">
           <div>
-            <h4 className="font-bold text-sm tracking-tight">Badge Unlocked!</h4>
-            <p className="text-xs text-emerald-100 mt-0.5 leading-normal">You unlocked: **{achievementNotice}**. Check details in the badges directory.</p>
+            <h4 className="font-semibold">Achievement Unlocked</h4>
+            <p className="text-zinc-300 mt-0.5">{achievementNotice}</p>
           </div>
+          <button 
+            onClick={() => setAchievementNotice(null)} 
+            className="text-zinc-400 hover:text-white px-2 py-1 border border-zinc-700 rounded text-[11px]"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 

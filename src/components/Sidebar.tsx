@@ -7,23 +7,13 @@ import React from 'react';
 import { 
   Timer, 
   FolderKanban, 
-  Columns4, 
-  CalendarDays, 
   BarChart3, 
   Award, 
   Settings,
-  ChevronLeft,
-  ChevronRight,
-  User,
-  Zap,
   ShieldCheck,
-  CloudLightning,
-  LogIn,
-  LogOut,
   Info
 } from 'lucide-react';
 import { AppTheme } from '../types';
-import { THEME_MAP } from '../utils/themeUtils';
 
 interface SidebarProps {
   currentTab: string;
@@ -41,17 +31,9 @@ interface SidebarProps {
 export default function Sidebar({ 
   currentTab, 
   setCurrentTab, 
-  theme,
-  xp,
-  level,
-  streak,
-  currentUser,
-  onAuthClick,
   isAdmin,
   hiddenTabs = []
 }: SidebarProps) {
-  const styles = THEME_MAP[theme];
-
   let menuItems = [
     { id: 'timer', label: 'Timer', icon: Timer },
     { id: 'projects', label: 'Projects', icon: FolderKanban },
@@ -67,17 +49,12 @@ export default function Sidebar({
 
   menuItems = menuItems.filter(item => !hiddenTabs.includes(item.id) || item.id === 'settings');
 
-  // Progress to next level
-  const xpNeeded = level * 1000;
-  const xpProgressPercent = Math.min(100, Math.floor((xp / xpNeeded) * 100));
-
   return (
-    <>
-      {/* Floating Bottom Dock Navigation (All Screens) */}
-      <nav 
-        id="bottom-dock-nav"
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm md:w-auto md:max-w-none md:gap-4 md:px-6 z-50 h-16 rounded-3xl flex items-center justify-around px-2 transition-colors transform-gpu glass-dock"
-      >
+    <nav 
+      id="bottom-dock-nav"
+      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 px-2 sm:px-4 py-1 flex items-center justify-center transition-all"
+    >
+      <div className="flex items-center gap-1 sm:gap-2 tactile-nav px-2.5 py-1.5 sm:px-3.5 sm:py-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -87,27 +64,19 @@ export default function Sidebar({
               id={`mobile-tab-${item.id}`}
               key={item.id}
               onClick={() => setCurrentTab(item.id)}
-              title={item.label}
-              className={`relative flex items-center justify-center gap-2 px-3 md:px-5 h-12 rounded-2xl transition-all duration-300 ${
-                isActive ? 'text-[var(--dock-icon-active)]' : 'text-[var(--dock-icon-inactive)] hover:text-[var(--dock-icon-hover)]'
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                isActive 
+                  ? 'tactile-btn-pressed text-blue-600 bg-[#e4e8f0]' 
+                  : 'tactile-btn text-slate-600'
               }`}
             >
-              <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={isActive ? 2.5 : 2} />
-              
-              <span className={`hidden md:block text-sm font-semibold tracking-wide ${isActive ? 'opacity-100' : 'opacity-70'}`}>
-                {item.label}
-              </span>
-
-              {/* Active Indicator Dot */}
-              {isActive && (
-                <div className={`absolute bottom-1.5 md:-bottom-1.5 w-1 h-1 md:w-8 md:h-1 rounded-full ${
-                  theme === 'dark' || theme === 'amoled' ? 'bg-white' : 'bg-indigo-600'
-                }`} />
-              )}
+              <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={isActive ? 2.5 : 2} />
+              <span className="hidden md:inline text-xs">{item.label}</span>
             </button>
           );
         })}
-      </nav>
-    </>
+      </div>
+    </nav>
   );
 }
+
