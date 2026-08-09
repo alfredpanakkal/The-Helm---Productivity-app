@@ -66,8 +66,8 @@ export default function Sidebar({
               onClick={() => setCurrentTab(item.id)}
               className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 isActive 
-                  ? 'tactile-btn-pressed text-blue-600 bg-[#e4e8f0]' 
-                  : 'tactile-btn text-slate-600'
+                  ? 'bg-[var(--helm-light-green)] text-[var(--accent-primary)] font-bold border border-[var(--card-border)] shadow-sm' 
+                  : 'tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={isActive ? 2.5 : 2} />

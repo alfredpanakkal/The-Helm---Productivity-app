@@ -61,22 +61,12 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     const smoothedHeights = new Float32Array(barCount).fill(2);
 
     // Pick visualizer colors according to the active user theme
-    let primaryColor = '#6366f1';
-    let reflectionColor = 'rgba(99, 102, 241, 0.15)';
+    let primaryColor = '#18181b';
+    let reflectionColor = 'rgba(24, 24, 27, 0.15)';
 
-    switch (theme) {
-      case 'light':
-        primaryColor = '#4f46e5';
-        reflectionColor = 'rgba(79, 70, 229, 0.12)';
-        break;
-      case 'dark':
-        primaryColor = '#6366f1';
-        reflectionColor = 'rgba(99, 102, 241, 0.15)';
-        break;
-      case 'amoled':
-        primaryColor = '#a855f7';
-        reflectionColor = 'rgba(168, 85, 247, 0.15)';
-        break;
+    if (theme === 'dark' || theme === 'amoled' || theme === 'indigo') {
+      primaryColor = '#fafafa';
+      reflectionColor = 'rgba(250, 250, 250, 0.15)';
     }
 
     const resizeCanvas = () => {
@@ -261,26 +251,26 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     <div id="music-player-panel" className="tactile-card p-4 sm:p-5">
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-full tactile-card bg-[#eef1f6] text-pink-600">
+          <div className="p-2 rounded-full tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
             <Music4 className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-bold text-base tracking-tight text-slate-800">Focus Soundscape</h2>
-            <p className="text-[10px] text-slate-500">Procedural synthesizer — 100% offline</p>
+            <h2 className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus Soundscape</h2>
+            <p className="text-[10px] text-[var(--text-secondary)]">Procedural synthesizer — 100% offline</p>
           </div>
         </div>
         {isPlaying ? (
           <button
             id="music-stop-btn"
             onClick={stopAllAmbient}
-            className="flex items-center gap-1.5 px-3 py-1 tactile-btn text-red-600 text-xs font-semibold cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1 tactile-btn text-[var(--text-primary)] text-xs font-semibold cursor-pointer border border-[var(--input-border)]"
           >
             <Square className="w-3 h-3 fill-current" />
             Stop Synth
           </button>
         ) : (
-          <span className="text-[10px] sm:text-xs text-slate-500 flex items-center gap-1.5 font-mono">
-            <span className="w-2 h-2 rounded-full bg-slate-400"></span> IDLE
+          <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] flex items-center gap-1.5 font-mono">
+            <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)]"></span> IDLE
           </span>
         )}
       </div>
@@ -303,8 +293,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('rainyStudy')}
           className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
             volumeSettings.rain > 0 && volumeSettings.noise > 0
-              ? 'tactile-btn-pressed text-blue-600 bg-[#e4e8f0]'
-              : 'tactile-btn text-slate-700'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
           🌧️ Rainy Cafe
@@ -314,8 +304,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('forestCabin')}
           className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
             volumeSettings.forest > 0
-              ? 'tactile-btn-pressed text-emerald-600 bg-[#e4e8f0]'
-              : 'tactile-btn text-slate-700'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
           🌲 Pine Forest
@@ -325,8 +315,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('oceanFocus')}
           className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
             volumeSettings.waves > 0
-              ? 'tactile-btn-pressed text-sky-600 bg-[#e4e8f0]'
-              : 'tactile-btn text-slate-700'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
           🌊 Surf Focus
@@ -336,8 +326,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           onClick={() => applyPreset('whiteOut')}
           className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
             volumeSettings.noise > 0 && volumeSettings.rain === 0
-              ? 'tactile-btn-pressed text-pink-600 bg-[#e4e8f0]'
-              : 'tactile-btn text-slate-700'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
           🎚️ Brown Noise
@@ -347,13 +337,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       {/* Main Mixers */}
       <div className="space-y-2.5">
         {/* Master Volume */}
-        <div className="p-2.5 sm:p-3 tactile-card bg-[#eef1f6]">
+        <div className="p-2.5 sm:p-3 tactile-card bg-[var(--input-bg)]">
           <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-              {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-blue-600" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+              {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-[var(--text-primary)]" /> : <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
               <span>Master Gain</span>
             </div>
-            <span className="text-[11px] font-mono font-bold text-blue-600 tabular-nums">{volumeSettings.master}%</span>
+            <span className="text-[11px] font-mono font-bold text-[var(--text-primary)] tabular-nums">{volumeSettings.master}%</span>
           </div>
           <input
             id="slider-volume-master"
@@ -369,13 +359,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         {/* 4 Procedural Channels */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
           {/* Channel 1: Rain */}
-          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[#e4e8f0]' : ''}`}>
+          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800">
-                <CloudRain className={`w-3.5 h-3.5 ${volumeSettings.rain > 0 ? 'text-blue-600' : 'text-slate-400'}`} />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                <CloudRain className={`w-3.5 h-3.5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <span>Rain Shower</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 tabular-nums">{volumeSettings.rain}%</span>
+              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
             </div>
             <input
               id="slider-volume-rain"
@@ -389,13 +379,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
 
           {/* Channel 2: Forest */}
-          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.forest > 0 ? 'bg-[#e4e8f0]' : ''}`}>
+          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.forest > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800">
-                <Trees className={`w-3.5 h-3.5 ${volumeSettings.forest > 0 ? 'text-emerald-600' : 'text-slate-400'}`} />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                <Trees className={`w-3.5 h-3.5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <span>Woodlands</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 tabular-nums">{volumeSettings.forest}%</span>
+              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
             </div>
             <input
               id="slider-volume-forest"
@@ -409,13 +399,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
 
           {/* Channel 3: Ocean */}
-          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.waves > 0 ? 'bg-[#e4e8f0]' : ''}`}>
+          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.waves > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800">
-                <Waves className={`w-3.5 h-3.5 ${volumeSettings.waves > 0 ? 'text-sky-600' : 'text-slate-400'}`} />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                <Waves className={`w-3.5 h-3.5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <span>Ocean Tides</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 tabular-nums">{volumeSettings.waves}%</span>
+              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
             </div>
             <input
               id="slider-volume-waves"
@@ -429,13 +419,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
 
           {/* Channel 4: Brown Noise */}
-          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.noise > 0 ? 'bg-[#e4e8f0]' : ''}`}>
+          <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.noise > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-slate-800">
-                <Radio className={`w-3.5 h-3.5 ${volumeSettings.noise > 0 ? 'text-pink-600' : 'text-slate-400'}`} />
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                <Radio className={`w-3.5 h-3.5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <span>Brown Noise</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-500 tabular-nums">{volumeSettings.noise}%</span>
+              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>
             </div>
             <input
               id="slider-volume-noise"

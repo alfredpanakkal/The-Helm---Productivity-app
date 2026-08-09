@@ -20,6 +20,7 @@ import {
   Trophy,
   AlertCircle,
   Ship,
+  Compass,
   Menu
 } from 'lucide-react';
 
@@ -874,9 +875,9 @@ export default function App() {
           <header className="px-4 py-2 sm:px-6 sm:py-2.5 bg-[var(--card-bg)] border-b border-[var(--card-border)] flex items-center justify-between z-10 shadow-[var(--card-shadow)]">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 tactile-nav">
-                <Ship className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 shrink-0" strokeWidth={2.5} />
-                <h1 className="font-bold text-sm sm:text-base text-[var(--text-primary)] tracking-tight">Helm</h1>
-                <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--input-bg)] text-[var(--text-secondary)] font-mono tracking-wider font-bold uppercase border border-[var(--input-border)]">Soft 3D</span>
+                <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-primary)] shrink-0" strokeWidth={2.5} />
+                <h1 className="font-extrabold text-sm sm:text-base text-[var(--text-primary)] tracking-tight">Helm</h1>
+                <span className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-[var(--helm-light-green)] text-[var(--accent-primary)] font-mono tracking-wider font-bold uppercase border border-[var(--card-border)]">Calm Health</span>
               </div>
             </div>
 
@@ -886,12 +887,12 @@ export default function App() {
               <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 tactile-btn text-[11px] sm:text-xs font-mono">
                 <div 
                   className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${
-                    connectionState === 'online' ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]' : 
-                    connectionState === 'offline' ? 'bg-rose-500' : 
-                    'bg-amber-500 animate-pulse'
+                    connectionState === 'online' ? 'bg-zinc-900 dark:bg-zinc-100' : 
+                    connectionState === 'offline' ? 'bg-zinc-400 dark:bg-zinc-600' : 
+                    'bg-zinc-500 animate-pulse'
                   }`}
                 />
-                <span className="capitalize font-semibold text-slate-700 hidden sm:inline">{connectionState}</span>
+                <span className="capitalize font-semibold text-[var(--text-primary)] hidden sm:inline">{connectionState}</span>
               </div>
 
               {/* Profile card / Trigger button */}
@@ -900,8 +901,8 @@ export default function App() {
                   onClick={() => setIsAuthModalOpen(true)}
                   className="flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-4 sm:py-1.5 tactile-btn text-[11px] sm:text-xs font-mono cursor-pointer"
                 >
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  <span className="max-w-[100px] sm:max-w-[140px] truncate text-slate-800 font-semibold">{currentUser.email}</span>
+                  <span className="w-2 h-2 rounded-full bg-zinc-900 dark:bg-zinc-100"></span>
+                  <span className="max-w-[100px] sm:max-w-[140px] truncate text-[var(--text-primary)] font-semibold">{currentUser.email}</span>
                 </button>
               ) : (
                 <button 

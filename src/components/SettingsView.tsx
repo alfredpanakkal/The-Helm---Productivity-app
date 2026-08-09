@@ -27,11 +27,11 @@ import { audioEngine } from '../utils/AudioEngine';
 import ModalDialog from './ModalDialog';
 
 const HELM_THEMES: { id: AppTheme; label: string; bgHex: string; accentHex: string }[] = [
-  { id: 'slate', label: 'Slate', bgHex: '#E0E5EC', accentHex: '#1E293B' },
-  { id: 'emerald', label: 'Emerald', bgHex: '#D8ECE4', accentHex: '#065F46' },
-  { id: 'indigo', label: 'Indigo', bgHex: '#E0E3F0', accentHex: '#3730A3' },
-  { id: 'sand', label: 'Sand', bgHex: '#ECE8E1', accentHex: '#78350F' },
-  { id: 'dark', label: 'Dark Luxury', bgHex: '#18181B', accentHex: '#38BDF8' },
+  { id: 'slate', label: 'Slate Green', bgHex: '#F7F9F8', accentHex: '#238B45' },
+  { id: 'emerald', label: 'Emerald', bgHex: '#F2F9F5', accentHex: '#059669' },
+  { id: 'indigo', label: 'Indigo', bgHex: '#F8F9FC', accentHex: '#4F46E5' },
+  { id: 'sand', label: 'Warm Sand', bgHex: '#FAF8F5', accentHex: '#15803D' },
+  { id: 'dark', label: 'Dark Night', bgHex: '#0F172A', accentHex: '#22C55E' },
 ];
 
 const HELM_FONTS: { id: FontSelection; label: string; fontClass: string }[] = [

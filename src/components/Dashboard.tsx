@@ -231,10 +231,10 @@ export default function Dashboard({
       
       {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
-        <div className="col-span-12 p-2.5 sm:p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-200 text-xs flex items-center gap-2.5 shadow-sm">
-          <span className="flex h-2 w-2 rounded-full bg-indigo-400 animate-pulse shrink-0"></span>
-          <span className="font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-indigo-500/20 text-indigo-300 rounded shrink-0">BROADCAST</span>
-          <span className="font-medium text-slate-800 text-xs">{announcement}</span>
+        <div className="col-span-12 p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
+          <span className="flex h-2 w-2 rounded-full bg-zinc-500 animate-pulse shrink-0"></span>
+          <span className="font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-zinc-500/20 text-[var(--text-primary)] rounded shrink-0">BROADCAST</span>
+          <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
       
@@ -246,9 +246,7 @@ export default function Dashboard({
           {/* Dynamic Progress indicator bar in background header */}
           <div className="absolute top-0 left-0 right-0 h-2 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
             <div 
-              className={`h-full transition-all duration-300 rounded-r-full ${
-                mode === 'pomodoro' ? 'bg-blue-600' : 'bg-emerald-500'
-              }`}
+              className="h-full transition-all duration-300 rounded-r-full bg-[var(--accent-primary)]"
               style={{ width: `${progressPercent}%` }}
             ></div>
           </div>
@@ -257,13 +255,13 @@ export default function Dashboard({
           <div className="flex flex-wrap items-center justify-center gap-2 mb-3.5 mt-1">
             <span className={`neu-pebble ${mode === 'pomodoro' ? 'neu-pebble-emerald' : 'neu-pebble-amber'}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
-              {mode === 'pomodoro' ? 'Peak Autophagy Focus' : mode === 'shortBreak' ? 'Fat-Burning Break' : 'Digestion Reset'}
+              {mode === 'pomodoro' ? 'Focus Interval' : mode === 'shortBreak' ? 'Short Break' : 'Long Break'}
             </span>
             <span className="neu-pebble neu-pebble-slate">
-              🔥 {stats.streakDays} Day Streak
+              {stats.streakDays} Day Streak
             </span>
             <span className="neu-pebble neu-pebble-rose">
-              ⚡ Level {stats.level}
+              Level {stats.level}
             </span>
           </div>
 
@@ -282,8 +280,8 @@ export default function Dashboard({
                   }}
                   className={`relative px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer z-10 ${
                     isSelected 
-                      ? 'tactile-btn-pressed text-blue-600 bg-[#e4e8f0]' 
-                      : 'tactile-btn text-slate-600'
+                      ? 'bg-[var(--accent-primary)] text-[#ffffff] font-bold shadow-sm' 
+                      : 'tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {label}
@@ -295,27 +293,27 @@ export default function Dashboard({
           {/* Inline Select & Type Focus Target Widget */}
           <div ref={containerRef} className="w-full max-w-sm mx-auto mb-2 sm:mb-3 relative z-10">
             {activeTask ? (
-              <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[#eef1f6] text-slate-800">
+              <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
                 <div className="flex items-center gap-2 truncate text-left">
-                  <Briefcase className="w-4 h-4 shrink-0" style={{ color: activeProject?.color || '#3b82f6' }} />
+                  <Briefcase className="w-4 h-4 shrink-0 text-[var(--text-primary)]" />
                   <div className="truncate">
-                    <span className="text-[10px] uppercase tracking-wider font-mono text-blue-600 block font-bold leading-none mb-0.5">
+                    <span className="text-[10px] uppercase tracking-wider font-mono text-[var(--text-secondary)] block font-bold leading-none mb-0.5">
                       {activeProject?.name || 'Quick Task'}
                     </span>
-                    <span className="text-xs font-semibold text-slate-800 block truncate leading-tight">
+                    <span className="text-xs font-semibold text-[var(--text-primary)] block truncate leading-tight">
                       {activeTask.name}
                     </span>
                   </div>
                 </div>
                 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-mono bg-[#e2e7f0] px-2 py-0.5 rounded-full text-blue-700 font-bold flex items-center gap-0.5 shrink-0 shadow-[inset_1px_1px_2px_#c8cfdc]">
+                  <span className="text-[10px] font-mono bg-[var(--card-bg)] px-2 py-0.5 rounded-full text-[var(--text-primary)] font-bold flex items-center gap-0.5 shrink-0 border border-[var(--input-border)]">
                     <span>{activeTask.actualPomodoros}/{activeTask.estimatedPomodoros}</span>
-                    <span className="text-[10px]">🍅</span>
+                    <span className="text-[10px]">•</span>
                   </span>
                   <button 
                     onClick={() => setSelectedTaskId('')} 
-                    className="p-1 rounded-full tactile-btn text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                    className="p-1 rounded-full tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     title="Unbind/Disconnect task"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -325,7 +323,7 @@ export default function Dashboard({
             ) : (
               <div className="relative w-full">
                 <div className="flex items-center gap-2 px-3 py-1.5 tactile-input">
-                  <Target className="w-3.5 h-3.5 text-slate-400 ml-1 shrink-0" />
+                  <Target className="w-3.5 h-3.5 text-[var(--text-secondary)] ml-1 shrink-0" />
                   <input 
                     type="text"
                     value={taskInputText}
@@ -335,7 +333,7 @@ export default function Dashboard({
                     }}
                     onFocus={() => setShowSuggestions(true)}
                     placeholder="Type to create task OR search active tasks..."
-                    className="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none"
+                    className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         handleCreateQuickTask();
@@ -345,14 +343,14 @@ export default function Dashboard({
                   {taskInputText && (
                     <button 
                       onClick={() => setTaskInputText('')} 
-                      className="p-1 rounded-full text-slate-400 hover:text-slate-800 shrink-0"
+                      className="p-1 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </button>
                   )}
                   <button 
                     onClick={() => setShowSuggestions(!showSuggestions)}
-                    className="p-1 rounded-full text-slate-400 hover:text-slate-800 shrink-0"
+                    className="p-1 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
@@ -360,14 +358,14 @@ export default function Dashboard({
                 
                 {/* Dropdown suggestions */}
                 {showSuggestions && (
-                  <div className="absolute z-30 left-0 right-0 mt-2 max-h-52 overflow-y-auto tactile-card bg-[#eef1f6] text-left text-xs divide-y divide-slate-200/50">
+                  <div className="absolute z-30 left-0 right-0 mt-2 max-h-52 overflow-y-auto tactile-card bg-[var(--card-bg)] text-left text-xs divide-y divide-[var(--input-border)]">
                     {taskInputText.trim() && (
                       <button
                         onClick={handleCreateQuickTask}
-                        className="w-full px-4 py-2.5 hover:bg-blue-50 text-blue-600 font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
+                        className="w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-[var(--text-primary)] font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
                       >
                         <Plus className="w-4 h-4" />
-                        <span>Create & select task: <strong className="text-slate-900">"{taskInputText.trim()}"</strong></span>
+                        <span>Create & select task: <strong className="text-[var(--text-primary)]">"{taskInputText.trim()}"</strong></span>
                       </button>
                     )}
                     
@@ -384,25 +382,22 @@ export default function Dashboard({
                                 setTaskInputText('');
                                 setShowSuggestions(false);
                               }}
-                              className="w-full px-4 py-2.5 hover:bg-slate-200/50 text-slate-700 transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
+                              className="w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-[var(--text-primary)] transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
                             >
                               <div className="flex items-center gap-2 truncate">
-                                <span 
-                                  className="w-1.5 h-1.5 rounded-full shrink-0" 
-                                  style={{ backgroundColor: proj?.color || '#a3a3a3' }}
-                                />
+                                <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[var(--text-secondary)]" />
                                 <span className="truncate font-medium">{task.name}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 shrink-0 text-slate-500 text-[10px] font-mono">
-                                {proj && <span className="px-1.5 py-0.5 rounded-full bg-[#e2e7f0] text-slate-600 truncate max-w-24">{proj.name}</span>}
-                                <span>{task.actualPomodoros}/{task.estimatedPomodoros} 🍅</span>
+                              <div className="flex items-center gap-1.5 shrink-0 text-[var(--text-secondary)] text-[10px] font-mono">
+                                {proj && <span className="px-1.5 py-0.5 rounded-full bg-[var(--input-bg)] text-[var(--text-primary)] truncate max-w-24">{proj.name}</span>}
+                                <span>{task.actualPomodoros}/{task.estimatedPomodoros}</span>
                               </div>
                             </button>
                           );
                         })
                     ) : (
                       !taskInputText.trim() && (
-                        <div className="px-4 py-3 text-slate-500 italic text-center font-mono">
+                        <div className="px-4 py-3 text-[var(--text-secondary)] italic text-center font-mono">
                           No active tasks found. Type to start a new one!
                         </div>
                       )
@@ -431,7 +426,7 @@ export default function Dashboard({
                   cx="100"
                   cy="100"
                   r="84"
-                  className="stroke-[#e2e7f0] fill-none"
+                  className="stroke-[var(--input-border)] fill-none"
                   strokeWidth="8"
                 />
                 {/* Active Dynamic Progress Ring */}
@@ -439,11 +434,7 @@ export default function Dashboard({
                   cx="100"
                   cy="100"
                   r="84"
-                  className={`fill-none transition-all duration-300 ${
-                    mode === 'pomodoro' 
-                      ? 'stroke-blue-600' 
-                      : 'stroke-emerald-500'
-                  }`}
+                  className="fill-none transition-all duration-300 stroke-[var(--accent-primary)]"
                   strokeWidth="8"
                   strokeDasharray={2 * Math.PI * 84}
                   strokeDashoffset={2 * Math.PI * 84 * (1 - Math.min(100, Math.max(0, progressPercent)) / 100)}
@@ -466,14 +457,14 @@ export default function Dashboard({
                       id="digital-clock-display"
                       className={`text-3xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight tabular-nums block transition-all font-sans leading-none ${
                         isRunning 
-                          ? 'text-blue-600 scale-102 animate-pulse' 
-                          : 'text-slate-800'
+                          ? 'text-[var(--text-primary)] scale-102 animate-pulse' 
+                          : 'text-[var(--text-primary)]'
                       }`}
                     >
                       {formatTime(timeLeft)}
                     </span>
                     <span 
-                      className="mt-1 sm:mt-1.5 block text-[9px] sm:text-[10px] tracking-widest uppercase font-mono text-slate-500 font-bold"
+                      className="mt-1 sm:mt-1.5 block text-[9px] sm:text-[10px] tracking-widest uppercase font-mono text-[var(--text-secondary)] font-bold"
                     >
                       {mode === 'pomodoro' ? 'Stay Bound' : 'Rest Well'}
                     </span>
@@ -488,7 +479,7 @@ export default function Dashboard({
             <button
               id="btn-timer-reset"
               onClick={resetTimer}
-              className="p-2.5 sm:p-3 tactile-btn text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="p-2.5 sm:p-3 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               title="Reset timer"
             >
               <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -517,7 +508,7 @@ export default function Dashboard({
             <button
               id="btn-timer-skip"
               onClick={skipTimer}
-              className="p-2.5 sm:p-3 tactile-btn text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="p-2.5 sm:p-3 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               title="Skip this interval"
             >
               <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -525,7 +516,7 @@ export default function Dashboard({
           </div>
 
           {/* Quick Sound alert test feedback for users */}
-          <div className="mt-2.5 sm:mt-3 flex items-center gap-2 text-[10px] sm:text-[11px] font-mono text-slate-500 border-t border-slate-200/60 pt-2.5 sm:pt-3 w-full justify-center">
+          <div className="mt-2.5 sm:mt-3 flex items-center gap-2 text-[10px] sm:text-[11px] font-mono text-[var(--text-secondary)] border-t border-[var(--card-border)] pt-2.5 sm:pt-3 w-full justify-center">
             <BellRing className="w-3.5 h-3.5" />
             <span>Alarm chime preset:</span>
             <button 
@@ -540,14 +531,14 @@ export default function Dashboard({
 
         {/* QUOTES PANEL */}
         <div id="motivation-quote-card" className="p-3.5 sm:p-4 tactile-card relative overflow-hidden flex flex-col justify-center group">
-          <Quote className="w-10 h-10 absolute -top-2 -right-2 text-neutral-500/5 rotate-180" />
+          <Quote className="w-10 h-10 absolute -top-2 -right-2 text-[var(--text-secondary)] opacity-10 rotate-180" />
           <div className="flex items-start gap-2.5">
-            <Quote className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <Quote className="w-4 h-4 text-[var(--text-primary)] shrink-0 mt-0.5" />
             <div className="flex-1 pr-12">
-              <p className="text-xs sm:text-sm italic font-medium leading-relaxed text-slate-700">
+              <p className="text-xs sm:text-sm italic font-medium leading-relaxed text-[var(--text-primary)]">
                 "{quote.text}"
               </p>
-              <span className="text-[10px] sm:text-xs text-slate-500 font-mono mt-1 block">— {quote.author}</span>
+              <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] font-mono mt-1 block">— {quote.author}</span>
             </div>
           </div>
           
@@ -555,13 +546,13 @@ export default function Dashboard({
           <div className="absolute right-3 bottom-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={prevQuote}
-              className="p-1 rounded-full tactile-btn text-slate-500 hover:text-slate-800 transition-colors"
+              className="p-1 rounded-full tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={nextQuote}
-              className="p-1 rounded-full tactile-btn text-slate-500 hover:text-slate-800 transition-colors"
+              className="p-1 rounded-full tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -577,22 +568,22 @@ export default function Dashboard({
         <div id="dashboard-mini-stats" className="grid grid-cols-2 gap-2.5 sm:gap-3">
           
           <div className="p-3.5 sm:p-4 tactile-card flex items-center gap-3 w-full">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-orange-500/10 text-orange-500 shrink-0">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
               <Flame className="w-5 h-5 animate-pulse" />
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] sm:text-xs text-slate-500 block font-mono truncate">Streak Count</span>
-              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-slate-800">{stats.streakDays} Days</span>
+              <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] block font-mono truncate">Streak Count</span>
+              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-[var(--text-primary)]">{stats.streakDays} Days</span>
             </div>
           </div>
 
           <div className="p-3.5 sm:p-4 tactile-card flex items-center gap-3 w-full">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-blue-500/10 text-blue-600 shrink-0">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
               <Timer className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] sm:text-xs text-slate-500 block font-mono truncate">Focus Time</span>
-              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-slate-800">{stats.totalMinutes} Mins</span>
+              <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] block font-mono truncate">Focus Time</span>
+              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-[var(--text-primary)]">{stats.totalMinutes} Mins</span>
             </div>
           </div>
 
