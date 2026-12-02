@@ -954,11 +954,11 @@ export default function App() {
             )}
 
             {currentTab === 'analytics' && (
-              <AnalyticsView 
+              <AnalyticsView
                 theme={activeTheme}
                 sessions={sessions}
                 tasks={tasks}
-                projects={projects}
+                habits={habits}
               />
             )}
 
