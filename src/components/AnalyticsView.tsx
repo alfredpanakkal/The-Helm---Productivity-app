@@ -11,7 +11,9 @@ import {
   buildDailyFocusSeconds,
   buildHeatmapData,
   buildLast7DaysTrend,
+  DailyFocus,
   getCompletedFocusSessions,
+  HeatmapDay,
   getFocusStartWindow
 } from '../utils/analytics';
 
@@ -42,7 +44,7 @@ export default function AnalyticsView({ theme, sessions, tasks, habits }: Analyt
     : null;
 
   // Aggregate once by the user's local calendar date; charts share this source.
-  const dailyFocusSeconds = React.useMemo(() => {
+  const dailyFocusSeconds = React.useMemo(
     () => buildDailyFocusSeconds(completedFocusSessions),
     [completedFocusSessions]
   );
