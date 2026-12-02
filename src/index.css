@@ -187,7 +187,7 @@ input[type="range"]::-moz-range-thumb {
   border: 1px solid var(--card-border);
   border-radius: 0.75rem; /* 12px */
   box-shadow: var(--card-shadow);
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .tactile-card-hover:hover {
@@ -207,7 +207,7 @@ input[type="range"]::-moz-range-thumb {
 .tactile-input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: var(--input-shadow), 0 0 0 2px rgba(59, 130, 246, 0.15);
+  box-shadow: none; outline: 2px solid var(--accent-primary); outline-offset: 2px;
 }
 
 /* C. Tactile Action Button (.neu-btn & .tactile-btn) */
@@ -248,7 +248,7 @@ input[type="range"]::-moz-range-thumb {
 
 .tactile-btn-primary:active {
   box-shadow: inset 1.5px 1.5px 4px rgba(0, 0, 0, 0.2) !important;
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
 .tactile-nav {
@@ -370,4 +370,13 @@ input[type="range"]::-moz-range-thumb {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(163, 177, 198, 0.6);
 }
-\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    scroll-behavior: auto !important;\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n
+\n\n
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
