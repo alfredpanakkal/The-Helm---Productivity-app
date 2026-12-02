@@ -92,7 +92,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
               </div>
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <h1 className="text-3xl font-display font-bold text-neutral-900 dark:text-white tracking-tight">
+                  <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
                     The Helm
                   </h1>
                   
