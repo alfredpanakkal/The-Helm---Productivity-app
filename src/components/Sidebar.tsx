@@ -68,7 +68,7 @@ export default function Sidebar({
               aria-label={item.label}
               aria-current={isActive ? 'page' : undefined}
               onClick={() => setCurrentTab(item.id)}
-              className={`flex min-w-0 items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer md:w-full md:justify-start md:rounded-lg md:px-3 md:py-2.5 md:text-sm ${
+              className={`flex min-w-0 items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer md:w-full md:min-w-0 md:justify-start md:rounded-lg md:px-3 md:py-2.5 md:text-sm ${
                 isActive 
                   ? 'bg-[var(--helm-light-green)] text-[var(--accent-primary)] font-bold border border-[var(--card-border)] shadow-sm' 
                   : 'tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
