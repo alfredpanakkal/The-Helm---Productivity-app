@@ -96,10 +96,14 @@ test('start-time window stays hidden until five sessions span three days', () =>
   ];
 
   assert.equal(getFocusStartWindow(fourSessions, now), null);
-  assert.equal(getFocusStartWindow([
-    ...fourSessions,
-    session('e', '2026-11-30T11:00:00')
-  ], now), null);
+  const fiveSessionsAcrossTwoDays = [
+    session('a', '2026-12-02T09:00:00'),
+    session('b', '2026-12-02T10:00:00'),
+    session('c', '2026-12-02T11:00:00'),
+    session('d', '2026-12-01T09:00:00'),
+    session('e', '2026-12-01T10:00:00')
+  ];
+  assert.equal(getFocusStartWindow(fiveSessionsAcrossTwoDays, now), null);
 });
 
 test('start-time window reports a three-hour window from a sufficient sample', () => {
