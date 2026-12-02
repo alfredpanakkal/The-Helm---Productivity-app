@@ -12,13 +12,10 @@ import {
   Briefcase, 
   Flame, 
   Timer, 
-  CheckCircle,
-  HelpCircle,
   BellRing,
   X,
   ChevronDown,
   Plus,
-  PlusCircle,
   Target,
 } from 'lucide-react';
 import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
