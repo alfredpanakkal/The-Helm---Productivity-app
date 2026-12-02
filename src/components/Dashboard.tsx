@@ -465,9 +465,7 @@ export default function Dashboard({
               {settings.activeSoundPreset} 🔊
             </button>
           </div>
-        </div>
-
-
+        </motion.div>
 
       </div>
 
