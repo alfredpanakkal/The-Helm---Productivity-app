@@ -462,6 +462,6 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
