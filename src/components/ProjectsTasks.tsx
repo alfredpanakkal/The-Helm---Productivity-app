@@ -411,7 +411,7 @@ export default function ProjectsTasks({
               </span>
             </button>
 
-            {projects.length === 0 && (
+            {projects.length === 0 && !showAddProject && (
               <div className="rounded-lg border border-dashed border-[var(--card-border)] p-4 my-3">
                 <p className="text-sm font-medium text-[var(--text-primary)]">No projects yet</p>
                 <p className="text-xs text-[var(--text-secondary)] mt-1">Projects are optional. Create one when you want to group related tasks.</p>
@@ -555,8 +555,8 @@ export default function ProjectsTasks({
                   >
                     <option value="low">☕ Low</option>
                     <option value="medium">⚡ Medium</option>
-                    <option value="high">🔥 High</option>
-                    <option value="urgent">🚨 Urgent</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
                   </select>
                 </div>
 
