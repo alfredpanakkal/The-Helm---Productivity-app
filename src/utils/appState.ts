@@ -96,7 +96,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoStartBreaks: false,
   autoStartPomodoros: false,
   activeTheme: 'slate',
-  activeFont: 'plus-jakarta',
+  activeFont: 'geist',
   volumeMaster: 80,
   volumeRain: 0,
   volumeForest: 0,
