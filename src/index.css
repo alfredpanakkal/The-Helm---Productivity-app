@@ -13,7 +13,7 @@
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
-/* Theme 1: Slate Green (Default) */
+/* Theme: Sheet and biro (default; slate retained as the stored theme key) */
 :root, [data-theme="slate"], [data-theme="light"] {
   color-scheme: light;
   /* Taste-skill software palette: Sheet and biro (white, graphite, one blue accent). */
