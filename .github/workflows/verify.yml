@@ -33,6 +33,15 @@ jobs:
         with:
           chrome-version: stable
 
+      - name: Deal software art direction and a focused moment
+        run: |
+          mkdir -p .taste-skill
+          node .agents/skills/design-taste-frontend/scripts/start.mjs deal \
+            --page software --trade saas --history .taste-skill/history.json
+          node .agents/skills/design-taste-frontend/scripts/moments.mjs pick \
+            --page software --count 1 --seed helm-productivity-2026-12-02 \
+            --kind text --fits section,statement --json
+
       - name: Install dependencies
         run: npm ci
 
@@ -100,3 +109,4 @@ jobs:
           name: taste-skill-reports
           path: .taste-skill/
           if-no-files-found: ignore
+          include-hidden-files: true
