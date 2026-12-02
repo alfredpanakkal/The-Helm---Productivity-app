@@ -124,7 +124,9 @@ export default function AchievementsView({ theme, achievements, stats }: Achieve
               {achievements.map(achievement => {
                 const Icon = ICON_MAP[achievement.iconName] || Award;
                 const isUnlocked = achievement.unlocked;
-                const progress = Math.max(0, Math.min(achievement.progressCurrent, achievement.progressTarget));
+                const progressTarget = Number.isFinite(achievement.progressTarget) ? Math.max(0, achievement.progressTarget) : 0;
+                const progressCurrent = Number.isFinite(achievement.progressCurrent) ? Math.max(0, achievement.progressCurrent) : 0;
+                const progress = Math.min(progressCurrent, progressTarget);
 
                 return (
                   <article
@@ -160,7 +162,7 @@ export default function AchievementsView({ theme, achievements, stats }: Achieve
                           <span className="text-xs font-medium text-[var(--accent-primary)]">Unlocked</span>
                         ) : achievement.progressTarget > 0 ? (
                           <span className="text-xs font-mono text-[var(--text-secondary)] tabular-nums">
-                            {progress} / {achievement.progressTarget}
+                            {progress} / {progressTarget}
                           </span>
                         ) : null}
                       </div>
