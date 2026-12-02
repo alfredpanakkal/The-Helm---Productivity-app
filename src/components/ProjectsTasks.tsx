@@ -47,6 +47,14 @@ const COLOR_PRESETS = [
   '#eab308'  // Yellow
 ];
 
+const getTodayLocalDate = (): string => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 const ICON_PRESETS = [
   { name: 'Code', icon: Code },
   { name: 'BookOpen', icon: BookOpen },
@@ -84,7 +92,7 @@ export default function ProjectsTasks({
   const [new_taskDesc, setNewTaskDesc] = React.useState('');
   const [new_taskPriority, setNewTaskPriority] = React.useState<Priority>('medium');
   const [new_taskEst, setNewTaskEst] = React.useState(2);
-  const [new_taskDueDate, setNewTaskDueDate] = React.useState(new Date().toISOString().split('T')[0]);
+  const [new_taskDueDate, setNewTaskDueDate] = React.useState(getTodayLocalDate());
   const [new_taskProjId, setNewTaskProjId] = React.useState(projects[0]?.id || '');
   const [subtasksList, setSubtasksList] = React.useState<string[]>([]);
   const [newSubtaskText, setNewSubtaskText] = React.useState('');
@@ -183,7 +191,7 @@ export default function ProjectsTasks({
       priority: new_taskPriority,
       status: 'todo',
       dueDate: new_taskDueDate,
-      projectId: new_taskProjId,
+      projectId: projects.some(project => project.id === new_taskProjId) ? new_taskProjId : '',
       estimatedPomodoros: new_taskEst,
       actualPomodoros: 0,
       subtasks: formattedSubtasks,
@@ -266,27 +274,33 @@ export default function ProjectsTasks({
   });
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-32 md:pb-6">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 pb-24 md:pb-6">
+      <div className="lg:col-span-12">
+        <h2 className="text-xl font-semibold tracking-tight">Work</h2>
+        <p className="text-sm text-[var(--text-secondary)] mt-1">Organize projects and the tasks you want to focus on.</p>
+      </div>
       
       {/* LEFT COLUMN: Projects List (size 4/12) */}
       <div className="lg:col-span-4 space-y-4">
         <div id="projects-ledger-panel" className="tactile-card p-6">
-          <div className="flex items-center justify-between mb-4 border-b border-slate-200/60 pb-3">
-            <h2 className="font-bold tracking-tight text-md text-slate-800">Projects Directory</h2>
+          <div className="flex items-center justify-between mb-4 border-b border-[var(--card-border)] pb-3">
+            <h3 className="font-semibold text-base text-[var(--text-primary)]">Projects</h3>
             <button
               id="btn-show-add-project"
+              type="button"
+              aria-expanded={showAddProject}
               onClick={() => setShowAddProject(!showAddProject)}
               className="px-3 py-1.5 tactile-btn-primary text-xs flex items-center gap-1 cursor-pointer"
             >
-              <Plus className="w-4 h-4" /> Add
+              <Plus className="w-4 h-4" /> New project
             </button>
           </div>
 
           {/* Add Project Form (Modal-like card accordion) */}
           {showAddProject && (
-            <form onSubmit={handleAddProject} className="p-4 tactile-card bg-[#eef1f6] mb-4 space-y-3">
+            <form onSubmit={handleAddProject} className="p-4 tactile-card bg-[var(--card-bg)] mb-4 space-y-3">
               <div>
-                <label className="text-xs font-mono font-bold text-slate-500 block mb-1">Project Name</label>
+                <label htmlFor="input-project-name" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Project name</label>
                 <input
                   id="input-project-name"
                   type="text"
@@ -294,18 +308,18 @@ export default function ProjectsTasks({
                   placeholder="e.g. Design Studio V2"
                   value={newProjName}
                   onChange={(e) => setNewProjName(e.target.value)}
-                  className="w-full p-2 tactile-input text-xs text-slate-800"
+                  className="w-full p-2 tactile-input text-xs text-[var(--text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Short Description</label>
+                <label htmlFor="input-project-desc" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Description</label>
                 <textarea
                   id="input-project-desc"
                   placeholder="Optional context..."
                   value={newProjDesc}
                   onChange={(e) => setNewProjDesc(e.target.value)}
-                  className="w-full p-2 bg-black/20 border border-neutral-500/20 rounded-lg text-xs h-16 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full p-2 bg-black/20 border border-neutral-500/20 rounded-lg text-xs h-16 resize-none focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]"
                 />
               </div>
 
@@ -341,7 +355,7 @@ export default function ProjectsTasks({
                         type="button"
                         onClick={() => setNewProjIcon(iconPreset.name)}
                         className={`p-1.5 rounded-lg border text-center flex justify-center hover:bg-neutral-500/10 transition-colors cursor-pointer ${
-                          newProjIcon === iconPreset.name ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10' : 'border-neutral-500/10 text-neutral-400'
+                          newProjIcon === iconPreset.name ? 'border-indigo-500 text-[var(--accent-light)] bg-indigo-500/10' : 'border-neutral-500/10 text-neutral-400'
                         }`}
                       >
                         <IconComp className="w-4 h-4" />
@@ -378,18 +392,32 @@ export default function ProjectsTasks({
               onClick={() => setSelectedProjectId('all')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                 selectedProjectId === 'all' 
-                  ? 'bg-indigo-500/15 border border-indigo-500/30 text-indigo-400' 
+                  ? 'bg-[var(--accent-light-bg)] border border-[var(--accent-primary)]/30 text-[var(--accent-light)]' 
                   : 'hover:bg-neutral-500/5 text-neutral-300'
               }`}
             >
               <span className="flex items-center gap-2">
-                <Folder className="w-4 h-4 text-indigo-400 shrink-0" />
-                <span>All Projects</span>
+                <Folder className="w-4 h-4 text-[var(--accent-light)] shrink-0" />
+                <span>All tasks</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-neutral-500/10 font-mono text-[10px] text-neutral-400 font-bold">
+              <span className="text-xs font-mono text-[var(--text-secondary)]">
                 {tasks.length}
               </span>
             </button>
+
+            {projects.length === 0 && (
+              <div className="rounded-lg border border-dashed border-[var(--card-border)] p-4 my-3">
+                <p className="text-sm font-medium text-[var(--text-primary)]">No projects yet</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">Projects are optional. Create one when you want to group related tasks.</p>
+                <button
+                  type="button"
+                  onClick={() => setShowAddProject(true)}
+                  className="mt-3 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  Create a project
+                </button>
+              </div>
+            )}
 
             {projects.map(proj => {
               const projectTasksCount = tasks.filter(t => t.projectId === proj.id).length;
@@ -398,6 +426,8 @@ export default function ProjectsTasks({
                 <div key={proj.id} className="group relative flex items-center">
                   <button
                     id={`project-filter-${proj.id}`}
+                    type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedProjectId(proj.id)}
                     className={`flex-1 flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all text-left cursor-pointer ${
                       isSelected 
@@ -418,8 +448,10 @@ export default function ProjectsTasks({
 
                   <button
                     id={`btn-delete-project-${proj.id}`}
+                    type="button"
+                    aria-label={`Delete project ${proj.name}`}
                     onClick={() => handleDeleteProject(proj.id)}
-                    className="p-1.5 opacity-0 group-hover:opacity-100 hover:text-red-400 transition-opacity absolute right-12 text-neutral-500 cursor-pointer"
+                    className="p-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 hover:text-red-500 transition-opacity absolute right-12 text-[var(--text-secondary)] cursor-pointer"
                     title="Delete project"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -434,23 +466,26 @@ export default function ProjectsTasks({
       {/* RIGHT COLUMN: Tasks Ledger (size 8/12) */}
       <div className="lg:col-span-8 space-y-4">
         <div id="tasks-ledger-panel" className="tactile-card p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-slate-200/60 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 border-b border-[var(--card-border)] pb-4">
             <div>
-              <h2 className="font-bold tracking-tight text-lg text-slate-800">Focus Tasks Directory</h2>
-              <p className="text-xs text-slate-500">Linked to estimated tomato counts (🍅)</p>
+              <h3 className="font-semibold text-base text-[var(--text-primary)]">Tasks</h3>
+              <p className="text-sm text-[var(--text-secondary)]">Plan work in manageable focus sessions.</p>
             </div>
             
             <div className="flex items-center gap-2">
               <input
                 id="search-tasks-input"
                 type="text"
-                placeholder="Fuzzy Search tasks..."
+                aria-label="Search tasks"
+                placeholder="Search tasks"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="px-3 py-1.5 tactile-input text-xs text-slate-800"
+                className="px-3 py-1.5 tactile-input text-xs text-[var(--text-primary)]"
               />
               <button
                 id="btn-show-add-task"
+                type="button"
+                aria-expanded={showAddTask}
                 onClick={() => setShowAddTask(!showAddTask)}
                 className="px-3.5 py-1.5 tactile-btn-primary text-xs flex items-center gap-1.5 cursor-pointer"
               >
@@ -464,7 +499,7 @@ export default function ProjectsTasks({
             <form onSubmit={handleAddTask} className="p-5 rounded-2xl bg-black/15 border border-neutral-500/10 mb-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Task Title</label>
+                  <label htmlFor="input-task-name" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Task title</label>
                   <input
                     id="input-task-name"
                     type="text"
@@ -472,18 +507,19 @@ export default function ProjectsTasks({
                     placeholder="e.g. Audit security logs"
                     value={new_taskName}
                     onChange={(e) => setNewTaskName(e.target.value)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Parent Project</label>
+                  <label htmlFor="input-task-project-id" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Project (optional)</label>
                   <select
                     id="input-task-project-id"
                     value={new_taskProjId}
                     onChange={(e) => setNewTaskProjId(e.target.value)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
                   >
+                    <option value="">No project</option>
                     {projects.map(p => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
@@ -492,13 +528,13 @@ export default function ProjectsTasks({
               </div>
 
               <div>
-                <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Description</label>
+                <label htmlFor="input-task-desc" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Description</label>
                 <textarea
                   id="input-task-desc"
                   placeholder="Task goals and context..."
                   value={new_taskDesc}
                   onChange={(e) => setNewTaskDesc(e.target.value)}
-                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs h-20 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
+                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs h-20 resize-none focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
                 />
               </div>
 
@@ -509,7 +545,7 @@ export default function ProjectsTasks({
                     id="input-task-priority"
                     value={new_taskPriority}
                     onChange={(e) => setNewTaskPriority(e.target.value as Priority)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
                   >
                     <option value="low">☕ Low</option>
                     <option value="medium">⚡ Medium</option>
@@ -527,7 +563,7 @@ export default function ProjectsTasks({
                     max="15"
                     value={new_taskEst}
                     onChange={(e) => setNewTaskEst(parseInt(e.target.value))}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
                   />
                 </div>
 
@@ -538,7 +574,7 @@ export default function ProjectsTasks({
                     type="date"
                     value={new_taskDueDate}
                     onChange={(e) => setNewTaskDueDate(e.target.value)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
                   />
                 </div>
               </div>
@@ -609,10 +645,14 @@ export default function ProjectsTasks({
 
           {/* Tasks ledger renderer */}
           {filteredTasks.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-neutral-500/10 rounded-2xl">
-              <AlertCircle className="w-8 h-8 text-neutral-500 mx-auto mb-2.5" />
-              <p className="text-sm text-neutral-400 font-medium">No tasks found inside this scope.</p>
-              <p className="text-xs text-neutral-500 mt-1">Add your first task to begin ticking off intervals!</p>
+            <div className="text-center py-12 border border-dashed border-[var(--card-border)] rounded-lg">
+              <AlertCircle className="w-7 h-7 text-[var(--text-secondary)] mx-auto mb-3" aria-hidden="true" />
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                {tasks.length === 0 ? 'No tasks yet' : 'No matching tasks'}
+              </p>
+              <p className="text-sm text-[var(--text-secondary)] mt-1">
+                {tasks.length === 0 ? 'Add a task when you are ready to plan your next focus session.' : 'Try another search or choose a different project.'}
+              </p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -635,7 +675,7 @@ export default function ProjectsTasks({
                         <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold capitalize ${
                           task.priority === 'urgent' ? 'bg-red-500/15 text-red-400 border border-red-500/20' :
                           task.priority === 'high' ? 'bg-orange-500/15 text-orange-400 border border-orange-500/20' :
-                          task.priority === 'medium' ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20' :
+                          task.priority === 'medium' ? 'bg-[var(--accent-light-bg)] text-[var(--accent-light)] border border-indigo-500/20' :
                           'bg-neutral-500/10 text-neutral-400'
                         }`}>
                           {task.priority}
@@ -671,7 +711,7 @@ export default function ProjectsTasks({
                         <button
                           id={`btn-toggle-checklist-${task.id}`}
                           onClick={() => setExpandedChecklistTaskId(isExpanded ? null : task.id)}
-                          className="text-[11px] font-mono text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1 mt-1 cursor-pointer"
+                          className="text-[11px] font-mono text-[var(--accent-light)] hover:text-indigo-300 font-bold flex items-center gap-1 mt-1 cursor-pointer"
                         >
                           {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                           Checklist: {completedSub}/{task.subtasks.length} subtasks done
@@ -682,7 +722,7 @@ export default function ProjectsTasks({
                         <button
                           id={`btn-init-checklist-${task.id}`}
                           onClick={() => setExpandedChecklistTaskId(isExpanded ? null : task.id)}
-                          className="text-[10px] text-neutral-500 hover:text-indigo-400 flex items-center gap-1 cursor-pointer"
+                          className="text-[10px] text-neutral-500 hover:text-[var(--accent-light)] flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" /> Add checklists
                         </button>
