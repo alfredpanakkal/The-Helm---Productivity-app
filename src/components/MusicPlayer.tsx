@@ -90,15 +90,22 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
 
     let time = 0;
 
-    const render = () => {
-      animationFrameId = requestAnimationFrame(render);
-      time += 0.03;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const render = () => {
       const w = canvas.width;
       const h = canvas.height;
       const dpr = window.devicePixelRatio || 1;
 
       ctx.clearRect(0, 0, w, h);
+      if (!isPlaying || prefersReducedMotion || document.hidden) {
+        ctx.fillStyle = primaryColor;
+        ctx.fillRect(0, h * 0.58, w, Math.max(1, dpr));
+        return;
+      }
+
+      animationFrameId = requestAnimationFrame(render);
+      time += 0.03;
 
       // Check if sound is active
       let hasSound = false;
@@ -167,10 +174,18 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && isPlaying && !prefersReducedMotion) {
+        render();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     render();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', resizeCanvas);
       resizeObserver.disconnect();
     };
@@ -290,47 +305,55 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4">
         <button
           id="music-preset-rain"
+          type="button"
+          aria-pressed={volumeSettings.rain > 0 && volumeSettings.noise > 0}
           onClick={() => applyPreset('rainyStudy')}
-          className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
+          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.rain > 0 && volumeSettings.noise > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
-          🌧️ Rainy Cafe
+          <CloudRain className="w-4 h-4" aria-hidden="true" /> Rain
         </button>
         <button
           id="music-preset-forest"
+          type="button"
+          aria-pressed={volumeSettings.forest > 0}
           onClick={() => applyPreset('forestCabin')}
-          className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
+          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.forest > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
-          🌲 Pine Forest
+          <Trees className="w-4 h-4" aria-hidden="true" /> Forest
         </button>
         <button
           id="music-preset-ocean"
+          type="button"
+          aria-pressed={volumeSettings.waves > 0}
           onClick={() => applyPreset('oceanFocus')}
-          className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
+          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.waves > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
-          🌊 Surf Focus
+          <Waves className="w-4 h-4" aria-hidden="true" /> Ocean
         </button>
         <button
           id="music-preset-brown"
+          type="button"
+          aria-pressed={volumeSettings.noise > 0 && volumeSettings.rain === 0}
           onClick={() => applyPreset('whiteOut')}
-          className={`px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-all ${
+          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.noise > 0 && volumeSettings.rain === 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)] font-bold'
+              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
           }`}
         >
-          🎚️ Brown Noise
+          <Radio className="w-4 h-4" aria-hidden="true" /> Brown noise
         </button>
       </div>
 
@@ -341,7 +364,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
               {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-[var(--text-primary)]" /> : <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
-              <span>Master Gain</span>
+              <label htmlFor="slider-volume-master" className="cursor-pointer">Master volume</label>
             </div>
             <span className="text-[11px] font-mono font-bold text-[var(--text-primary)] tabular-nums">{volumeSettings.master}%</span>
           </div>
@@ -363,7 +386,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <CloudRain className={`w-3.5 h-3.5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <span>Rain Shower</span>
+                <label htmlFor="slider-volume-rain" className="cursor-pointer">Rain</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
             </div>
@@ -383,7 +406,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Trees className={`w-3.5 h-3.5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <span>Woodlands</span>
+                <label htmlFor="slider-volume-forest" className="cursor-pointer">Forest</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
             </div>
@@ -403,7 +426,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Waves className={`w-3.5 h-3.5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <span>Ocean Tides</span>
+                <label htmlFor="slider-volume-waves" className="cursor-pointer">Ocean</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
             </div>
@@ -423,7 +446,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Radio className={`w-3.5 h-3.5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <span>Brown Noise</span>
+                <label htmlFor="slider-volume-noise" className="cursor-pointer">Brown noise</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>
             </div>
