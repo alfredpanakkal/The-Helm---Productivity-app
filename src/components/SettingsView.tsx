@@ -21,25 +21,15 @@ import {
   EyeOff,
   LayoutDashboard
 } from 'lucide-react';
-import { AppTheme, ThemePreference, FontSelection, AppSettings, AppState } from '../types';
+import { AppTheme, ThemePreference, AppSettings, AppState } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import { audioEngine } from '../utils/AudioEngine';
 import ModalDialog from './ModalDialog';
 
-const HELM_THEMES: { id: AppTheme; label: string; bgHex: string; accentHex: string }[] = [
-  { id: 'slate', label: 'Slate Green', bgHex: '#F7F9F8', accentHex: '#238B45' },
-  { id: 'emerald', label: 'Emerald', bgHex: '#F2F9F5', accentHex: '#059669' },
-  { id: 'indigo', label: 'Indigo', bgHex: '#F8F9FC', accentHex: '#4F46E5' },
-  { id: 'sand', label: 'Warm Sand', bgHex: '#FAF8F5', accentHex: '#15803D' },
-  { id: 'dark', label: 'Dark Night', bgHex: '#0F172A', accentHex: '#22C55E' },
-];
-
-const HELM_FONTS: { id: FontSelection; label: string; fontClass: string }[] = [
-  { id: 'plus-jakarta', label: 'Plus Jakarta Sans', fontClass: 'font-sans' },
-  { id: 'inter', label: 'Inter', fontClass: 'font-sans' },
-  { id: 'system', label: 'System Sans', fontClass: 'font-sans' },
-  { id: 'playfair', label: 'Playfair Serif', fontClass: 'font-serif' },
-  { id: 'mono', label: 'JetBrains Mono', fontClass: 'font-mono' },
+const HELM_THEMES: { id: ThemePreference; label: string; bgHex: string; accentHex: string }[] = [
+  { id: 'slate', label: 'Light', bgHex: '#FFFFFF', accentHex: '#1A4BE0' },
+  { id: 'dark', label: 'Dark', bgHex: '#111827', accentHex: '#315CC5' },
+  { id: 'system', label: 'System', bgHex: '#E5E7EB', accentHex: '#1A4BE0' }
 ];
 
 interface SettingsViewProps {
@@ -70,6 +60,11 @@ export default function SettingsView({
   onAdminClick
 }: SettingsViewProps) {
   const styles = THEME_MAP[theme];
+  const selectedTheme = settings.activeTheme === 'system'
+    ? 'system'
+    : settings.activeTheme === 'dark' || settings.activeTheme === 'amoled'
+      ? 'dark'
+      : 'slate';
 
   // Helper file inputs for importing
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -175,77 +170,43 @@ export default function SettingsView({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-32 md:pb-6">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-24 md:pb-6">\n      <div className="lg:col-span-12">\n        <h2 className="text-xl font-semibold tracking-tight">Settings</h2>\n        <p className="text-sm text-[var(--text-secondary)] mt-1">Configure your focus sessions, sound and data.</p>\n      </div>
       
       {/* LEFT COLUMN: Sliders & Auditory Alarms (size 7/12) */}
       <div className="lg:col-span-7 space-y-6">
         
         {/* HELM THEME & TYPEFACE SELECTION CARD */}
         <div id="settings-theme-card" className="tactile-card p-6">
-          <div className="flex items-center gap-2 mb-4 border-b border-slate-500/10 pb-2">
-            <Palette className="w-5 h-5 text-indigo-500" />
-            <h3 className="font-extrabold text-sm tracking-tight text-slate-800 dark:text-slate-100">
-              Helm Neumorphic Theme & Typeface
-            </h3>
+          <div className="flex items-center gap-2 mb-4">
+            <Palette className="w-5 h-5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <h3 className="font-semibold text-base">Appearance</h3>
           </div>
 
-          <div className="space-y-5">
-            {/* 5 Color Palettes */}
-            <div>
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-2">
-                Color Palette (5 Themes)
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                {HELM_THEMES.map(th => {
-                  const isSelected = (settings.activeTheme || 'slate') === th.id;
-                  return (
-                    <button
-                      key={th.id}
-                      type="button"
-                      id={`btn-theme-${th.id}`}
-                      onClick={() => updateSetting('activeTheme', th.id)}
-                      className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
-                        isSelected 
-                          ? 'tactile-btn-pressed border-indigo-500 text-indigo-600 dark:text-sky-400' 
-                          : 'tactile-btn text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
-                      <span className="w-6 h-6 rounded-full border border-black/10 shadow-inner flex items-center justify-center" style={{ backgroundColor: th.bgHex }}>
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: th.accentHex }}></span>
-                      </span>
-                      <span className="text-[11px] font-semibold">{th.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 5 Typefaces */}
-            <div className="pt-3 border-t border-slate-500/10">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-2">
-                Typeface Selection (5 Pairings)
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {HELM_FONTS.map(f => {
-                  const isSelected = (settings.activeFont || 'plus-jakarta') === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      id={`btn-font-${f.id}`}
-                      onClick={() => updateSetting('activeFont', f.id)}
-                      className={`p-2.5 rounded-xl border text-xs font-medium flex items-center justify-between transition-all cursor-pointer ${
-                        isSelected 
-                          ? 'tactile-btn-pressed border-indigo-500 text-indigo-600 dark:text-sky-400 font-bold' 
-                          : 'tactile-btn text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
-                      <span className={f.fontClass}>{f.label}</span>
-                      {isSelected && <span className="w-2 h-2 rounded-full bg-indigo-500"></span>}
-                    </button>
-                  );
-                })}
-              </div>
+          <div>
+            <p className="text-sm text-[var(--text-secondary)] mb-3">Choose how The Helm appears on this device.</p>
+            <div className="grid grid-cols-3 gap-2">
+              {HELM_THEMES.map(option => {
+                const isSelected = selectedTheme === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    id={`btn-theme-${option.id}`}
+                    aria-pressed={isSelected}
+                    onClick={() => updateSetting('activeTheme', option.id)}
+                    className={`min-h-20 p-3 rounded-lg border text-sm font-medium flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-light-bg)] text-[var(--accent-light)]'
+                        : 'border-[var(--card-border)] text-[var(--text-primary)] hover:bg-[var(--card-bg-hover)]'
+                    }`}
+                  >
+                    <span className="w-7 h-7 rounded-full border border-black/10 flex items-center justify-center" style={{ backgroundColor: option.bgHex }}>
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: option.accentHex }} />
+                    </span>
+                    {option.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -271,7 +232,7 @@ export default function SettingsView({
                 max="120"
                 value={settings.pomodoroMinutes}
                 onChange={(e) => updateSetting('pomodoroMinutes', parseInt(e.target.value))}
-                className="w-full accent-indigo-500 cursor-pointer"
+                className="w-full accent-[var(--accent-primary)] cursor-pointer"
               />
             </div>
 
@@ -288,7 +249,7 @@ export default function SettingsView({
                 max="30"
                 value={settings.shortBreakMinutes}
                 onChange={(e) => updateSetting('shortBreakMinutes', parseInt(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
+                className="w-full accent-[var(--accent-primary)] cursor-pointer"
               />
             </div>
 
@@ -417,6 +378,9 @@ export default function SettingsView({
                 <div key={tab.id} className="flex items-center justify-between p-3 rounded-xl border border-neutral-500/10 hover:bg-neutral-500/5 transition-colors">
                   <span className="text-sm font-medium">{tab.label}</span>
                   <button
+                    type="button"
+                    aria-label={`${isHidden ? 'Show' : 'Hide'} ${tab.label}`}
+                    aria-pressed={!isHidden}
                     onClick={() => {
                       const current = settings.hiddenTabs || [];
                       const updated = isHidden 
@@ -424,7 +388,7 @@ export default function SettingsView({
                         : [...current, tab.id];
                       updateSetting('hiddenTabs', updated);
                     }}
-                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isHidden ? 'text-neutral-500 hover:text-white' : 'text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20'}`}
+                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isHidden ? 'text-neutral-500 hover:text-white' : 'text-[var(--accent-primary)] bg-[var(--accent-light-bg)] hover:bg-[var(--card-bg-hover)]'}`}
                   >
                     {isHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
