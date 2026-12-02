@@ -332,6 +332,8 @@ export default function ProjectsTasks({
                       id={`btn-color-${c.replace('#', '')}`}
                       key={c}
                       type="button"
+                      aria-label={`Choose project color ${c}`}
+                      aria-pressed={newProjColor === c}
                       onClick={() => setNewProjColor(c)}
                       className="w-5 h-5 rounded-full transition-transform border border-white/20 hover:scale-110 cursor-pointer flex items-center justify-center text-[8px]"
                       style={{ backgroundColor: c }}
@@ -353,6 +355,8 @@ export default function ProjectsTasks({
                         id={`btn-icon-${iconPreset.name}`}
                         key={iconPreset.name}
                         type="button"
+                        aria-label={`Choose project icon ${iconPreset.name}`}
+                        aria-pressed={newProjIcon === iconPreset.name}
                         onClick={() => setNewProjIcon(iconPreset.name)}
                         className={`p-1.5 rounded-lg border text-center flex justify-center hover:bg-neutral-500/10 transition-colors cursor-pointer ${
                           newProjIcon === iconPreset.name ? 'border-indigo-500 text-[var(--accent-light)] bg-indigo-500/10' : 'border-neutral-500/10 text-neutral-400'
@@ -389,6 +393,8 @@ export default function ProjectsTasks({
           <div className="space-y-1">
             <button
               id="project-filter-all"
+              type="button"
+              aria-pressed={selectedProjectId === 'all'}
               onClick={() => setSelectedProjectId('all')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                 selectedProjectId === 'all' 
@@ -555,14 +561,14 @@ export default function ProjectsTasks({
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono font-bold text-neutral-400 block mb-1">Est. Tomatoros (🍅)</label>
+                  <label htmlFor="input-task-estimate" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Estimated focus sessions</label>
                   <input
                     id="input-task-estimate"
                     type="number"
                     min="1"
                     max="15"
                     value={new_taskEst}
-                    onChange={(e) => setNewTaskEst(parseInt(e.target.value))}
+                    onChange={(e) => setNewTaskEst(Math.max(1, Math.min(15, Number.parseInt(e.target.value, 10) || 1)))}
                     className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
                   />
                 </div>
@@ -733,12 +739,14 @@ export default function ProjectsTasks({
                     <div className="flex items-center gap-4 self-end md:self-auto shrink-0">
                       {/* Tomato meter */}
                       <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-indigo-300 bg-indigo-500/5 px-2.5 py-1.5 rounded-xl border border-indigo-500/10">
-                        <span>🍅</span>
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{task.actualPomodoros} / {task.estimatedPomodoros}</span>
                       </div>
 
                       <button
                         id={`btn-delete-task-${task.id}`}
+                        type="button"
+                        aria-label={`Delete task ${task.name}`}
                         onClick={() => handleDeleteTask(task.id)}
                         className="p-2 rounded-xl border border-neutral-500/10 hover:border-red-500/25 hover:text-red-400 transition-colors cursor-pointer text-neutral-500"
                         title="Delete task"
