@@ -6,10 +6,8 @@
 }
 
 /* ==========================================================
-   HELM UI/UX DESIGN SYSTEM — SOFT NEUMORPHIC DUAL SHADOW TOKENS
-   ========================================================== */
-
-/* Font Selection Rules */
+   THE HELM — FOCUS INSTRUMENT DESIGN TOKENS
+   ========================================================== */ Font Selection Rules */
 [data-font="plus-jakarta"], :root {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -191,8 +189,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .tactile-card-hover:hover {
-  box-shadow: var(--card-shadow-hover);
-  transform: translateY(-1px);
+  box-shadow: none;
+  transform: translateY(-2px);
 }
 
 /* B. Recessed Sunken Container (.neu-recessed, .tactile-input, .tactile-progress-track) */
@@ -207,55 +205,58 @@ input[type="range"]::-moz-range-thumb {
 .tactile-input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: none; outline: 2px solid var(--accent-primary); outline-offset: 2px;
+  box-shadow: none;
 }
 
 /* C. Tactile Action Button (.neu-btn & .tactile-btn) */
 .neu-btn, .tactile-btn {
-  border-radius: 9999px;
+  border-radius: 0.5rem;
   background-color: var(--card-bg);
   border: 1px solid var(--card-border);
-  box-shadow: var(--btn-shadow);
+  box-shadow: none;
   color: var(--text-primary);
   font-weight: 600;
-  transition: all 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
   min-height: 40px;
 }
 
 .neu-btn:hover, .tactile-btn:hover {
-  box-shadow: var(--card-shadow-hover);
+  background-color: var(--card-bg-hover);
+  border-color: var(--card-border-hover);
+  box-shadow: none;
 }
 
 .neu-btn:active, .tactile-btn:active, .tactile-btn-pressed, .tactile-btn-active {
-  box-shadow: var(--btn-pressed-shadow) !important;
-  border-color: var(--input-border) !important;
+  box-shadow: none !important;
+  border-color: var(--accent-primary) !important;
+  transform: translateY(1px);
 }
 
 .tactile-btn-primary {
-  border-radius: 9999px;
+  border-radius: 0.5rem;
   background-color: var(--accent-primary);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: var(--btn-shadow);
+  border: 1px solid transparent;
+  box-shadow: none;
   color: #ffffff;
   font-weight: 600;
-  transition: all 150ms ease;
+  min-height: 40px;
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .tactile-btn-primary:hover {
   background-color: var(--accent-hover);
-  box-shadow: var(--card-shadow-hover);
+  box-shadow: none;
 }
 
 .tactile-btn-primary:active {
-  box-shadow: inset 1.5px 1.5px 4px rgba(0, 0, 0, 0.2) !important;
   transform: translateY(1px);
 }
 
 .tactile-nav {
   background-color: var(--card-bg);
-  border-radius: 9999px;
+  border-radius: 0.5rem;
   border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
 }
 
 /* D. 3D Dial Clock (.neu-dial) */
