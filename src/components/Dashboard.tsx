@@ -244,7 +244,9 @@ export default function Dashboard({
                   <button 
                     onClick={() => setSelectedTaskId('')} 
                     className="p-1 rounded-full tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                    title="Unbind/Disconnect task"
+                    type="button"
+                    aria-label="Clear selected task"
+                    title="Clear selected task"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -273,6 +275,8 @@ export default function Dashboard({
                   />
                   {taskInputText && (
                     <button 
+                      type="button"
+                      aria-label="Clear task search"
                       onClick={() => setTaskInputText('')} 
                       className="p-1 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
                     >
@@ -280,6 +284,9 @@ export default function Dashboard({
                     </button>
                   )}
                   <button 
+                    type="button"
+                    aria-label={showSuggestions ? "Hide task suggestions" : "Show task suggestions"}
+                    aria-expanded={showSuggestions}
                     onClick={() => setShowSuggestions(!showSuggestions)}
                     className="p-1 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
                   >
