@@ -93,15 +93,12 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
               <div>
                 <div className="flex items-center gap-3 mb-2">
                   <h1 className="text-3xl font-display font-bold text-neutral-900 dark:text-white tracking-tight">
-                    Helm.Pomodoro
+                    The Helm
                   </h1>
-                  <span className="text-[10px] uppercase tracking-widest font-mono font-bold text-indigo-500 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-                    v2.2 PRO
-                  </span>
+                  
                 </div>
                 <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm">
-                  The Helm is an integrated suite of productivity tools designed to navigate your deep work sessions. 
-                  It combines configurable focus intervals with robust project management to keep your daily tasks on course.
+                  A Pomodoro timer and task manager for focused work. Plan projects, organize tasks, and use optional ambient soundscapes during a session.
                 </p>
               </div>
             </section>
@@ -122,7 +119,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                 </ul>
               </div>
 
-              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} shadow-sm`}>
+              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} `}>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                     <FolderKanban className="w-4 h-4" />
@@ -136,7 +133,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                 </ul>
               </div>
 
-              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} shadow-sm`}>
+              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} `}>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                     <BarChart3 className="w-4 h-4" />
@@ -150,7 +147,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                 </ul>
               </div>
 
-              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} shadow-sm`}>
+              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} `}>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                     <CloudLightning className="w-4 h-4" />
@@ -235,7 +232,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   </p>
                   <button
                     onClick={onAuthClick}
-                    className="px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors shadow-sm"
+                    className="px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors "
                   >
                     Sign In to Continue
                   </button>
@@ -282,7 +279,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                             onClick={() => setFeedbackCategory(cat.id)}
                             className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-all ${
                               isSelected 
-                                ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-neutral-900 dark:border-white shadow-sm' 
+                                ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-neutral-900 dark:border-white ' 
                                 : `bg-transparent text-neutral-600 dark:text-neutral-400 ${styles.border} hover:bg-neutral-100 dark:hover:bg-neutral-800`
                             }`}
                           >
@@ -341,7 +338,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 text-white font-bold rounded-lg transition-all shadow-sm disabled:opacity-50 text-sm"
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 text-white font-bold rounded-lg transition-all  disabled:opacity-50 text-sm"
                     >
                       {isSubmitting ? (
                         <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
