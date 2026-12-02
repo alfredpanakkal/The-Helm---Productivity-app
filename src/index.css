@@ -1,27 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
 /* ==========================================================
-   THE HELM — FOCUS INSTRUMENT DESIGN TOKENS
-   ========================================================== */ Font Selection Rules */
-[data-font="plus-jakarta"], :root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-[data-font="inter"] {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-[data-font="system"] {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-[data-font="playfair"] {
-  --font-sans: 'Playfair Display', Georgia, serif;
-}
-[data-font="mono"] {
-  --font-sans: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+   THE HELM — GEIST TYPE SYSTEM
+   ========================================================== */
+:root, [data-font="geist"] {
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
 /* Theme 1: Slate Green (Default) */
@@ -114,21 +103,27 @@
 /* Theme 5: Dark Night */
 [data-theme="dark"], [data-theme="amoled"] {
   color-scheme: dark;
-  --app-bg: #0F172A;
-  --card-bg: #1E293B;
-  --card-border: #334155;
-  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.35);
-  --input-bg: #0F172A;
-  --input-border: #334155;
-  --input-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
-  --btn-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  --btn-pressed-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --accent-primary: #22C55E;
-  --accent-hover: #16A34A;
-  --helm-light-green: rgba(34, 197, 94, 0.15);
+  --app-bg: #111827;
+  --card-bg: #1F2937;
+  --card-border: #374151;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --input-bg: #111827;
+  --input-border: #4B5563;
+  --input-shadow: none;
+  --btn-shadow: none;
+  --btn-pressed-shadow: none;
+  --text-primary: #F9FAFB;
+  --text-secondary: #9CA3AF;
+  --accent-primary: #315CC5;
+  --accent-hover: #274CA8;
+  --helm-light-green: #1E2B48;
+  --nav-bg: #111827;
+  --card-bg-hover: #273548;
+  --card-border-hover: #4B5563;
+  --accent-light-bg: #1E2B48;
+  --accent-light: #AFC4FF;
+  --glow-effect: none;
 }
 
 /* Range slider customization */
@@ -325,7 +320,7 @@ input[type="range"]::-moz-range-thumb {
     line-height: 1.5;
   }
   
-  *, *::before, *::after {
+  button, a, input, select, textarea {
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
