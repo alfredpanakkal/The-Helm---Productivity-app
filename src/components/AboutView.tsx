@@ -87,7 +87,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
             
             {/* Hero / Introduction Block */}
             <section className={`p-8 rounded-3xl border ${styles.border} ${styles.cardBg} flex flex-col sm:flex-row gap-6 items-center sm:items-start`}>
-              <div className="p-4 rounded-2xl bg-indigo-500 text-white shrink-0">
+              <div className="p-4 rounded-2xl bg-[var(--accent-primary)] text-white shrink-0">
                 <Ship className="w-12 h-12" strokeWidth={1.5} />
               </div>
               <div>
@@ -101,19 +101,19 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                 </div>
                 <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm">
                   The Helm is an integrated suite of productivity tools designed to navigate your deep work sessions. 
-                  It combines scientifically-backed focus intervals with robust project management to keep your daily tasks on course.
+                  It combines configurable focus intervals with robust project management to keep your daily tasks on course.
                 </p>
               </div>
             </section>
 
             {/* Core Capabilities */}
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} shadow-sm`}>
+              <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg}`}>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                     <Timer className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Time Management</h3>
+                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Focus sessions</h3>
                 </div>
                 <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
                   <li>Configurable Pomodoro intervals.</li>
@@ -127,7 +127,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                     <FolderKanban className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Project Orchestration</h3>
+                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Projects and tasks</h3>
                 </div>
                 <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
                   <li>Hierarchical task breakdown.</li>
