@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
 import {
   Award,
   Flame,
@@ -16,7 +15,8 @@ import {
   Hourglass,
   CalendarCheck,
   Lock,
-  Unlock
+  Unlock,
+  type LucideIcon
 } from 'lucide-react';
 import { Achievement, AppTheme, UserStats } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -27,7 +27,7 @@ interface AchievementsViewProps {
   stats: UserStats;
 }
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   Award,
   Flame,
   CheckCircle2,
