@@ -10,7 +10,6 @@ import {
   RotateCcw, 
   SkipForward, 
   Briefcase, 
-  Flame, 
   Timer, 
   BellRing,
   X,
@@ -21,7 +20,7 @@ import {
 import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 
 interface DashboardProps {
   theme: AppTheme;
@@ -79,6 +78,8 @@ export default function Dashboard({
   skipTimer,
   setTimerMode: setMode
 }: DashboardProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   // Selected Task
   const activeTask = tasks.find(t => t.id === selectedTaskId);
   const activeProject = activeTask ? projects.find(p => p.id === activeTask.projectId) : null;
@@ -158,25 +159,26 @@ export default function Dashboard({
     : 0;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-5 pb-16 md:pb-4">
-      
-      {/* GLOBAL BROADCAST BANNER */}
+    <div className="w-full">
+      <section id="focus-session-section" className="min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
+        <div className="wrap w-full">
+                {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
-        <div className="col-span-12 p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
+        <div className="w-full p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
           <span className="flex h-2 w-2 rounded-full bg-zinc-500 animate-pulse shrink-0"></span>
           <span className="font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-zinc-500/20 text-[var(--text-primary)] rounded shrink-0">BROADCAST</span>
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
-      
-      {/* LEFT COLUMN: Main Timer Panel (size 7/12) */}
-      <div className="lg:col-span-8 space-y-3 sm:space-y-4">
-        
-        {/* TIMER CONTAINER */}
+          <div className="mb-5">
+            <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
+            <p className="text-sm text-[var(--text-secondary)] mt-2">Set a session, choose a task, and begin.</p>
+          </div>
+          <div className="space-y-4">
         <motion.div
           id="pomodoro-timer-card"
           data-enter
-          initial={{ opacity: 0, y: 8 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
           className="tactile-card w-full p-5 sm:p-7 lg:p-8 flex flex-col items-center text-center relative overflow-hidden"
@@ -190,39 +192,31 @@ export default function Dashboard({
           </div>
 
           {/* Current interval */}
-          <div className="mb-5 mt-2">
+          <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-full">
             <span className="text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
               {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
             </span>
-          </div>
-
-          {/* Timer mode selector */}
-          <div className="flex gap-1 sm:gap-1.5 p-1 sm:p-1.5 tactile-nav mb-3 sm:mb-4 relative">
-            {(['pomodoro', 'shortBreak', 'longBreak'] as TimerMode[]).map((m) => {
-              const label = m === 'pomodoro' ? 'Focus' : m === 'shortBreak' ? 'Short break' : 'Long break';
-              const isSelected = mode === m;
-              return (
-                <button
-                  id={`btn-mode-${m}`}
-                  key={m}
-                  onClick={() => {
-                    pauseTimer();
-                    setMode(m);
-                  }}
-                  className={`relative px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer z-10 ${
-                    isSelected 
-                      ? 'bg-[var(--accent-primary)] text-[#ffffff] font-bold shadow-sm' 
-                      : 'tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
+            <div className="flex items-center gap-2">
+              <label htmlFor="timer-mode-select" className="text-xs font-medium text-[var(--text-secondary)]">Session type</label>
+              <select
+                id="timer-mode-select"
+                value={mode}
+                onChange={(event) => {
+                  pauseTimer();
+                  setMode(event.target.value as TimerMode);
+                }}
+                className="tactile-input min-h-[44px] w-40 px-3 text-sm text-[var(--text-primary)]"
+              >
+                <option value="pomodoro">Focus</option>
+                <option value="shortBreak">Short break</option>
+                <option value="longBreak">Long break</option>
+              </select>
+            </div>
           </div>
 
           {/* Inline Select & Type Focus Target Widget */}
-          <div ref={containerRef} className="w-full max-w-sm mx-auto mb-2 sm:mb-3 relative z-10">
+          <div ref={containerRef} className="w-full max-w-md mx-auto mb-3 relative z-10">
+            <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
             {activeTask ? (
               <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
                 <div className="flex items-center gap-2 truncate text-left">
@@ -255,9 +249,10 @@ export default function Dashboard({
               </div>
             ) : (
               <div className="relative w-full">
-                <div className="flex items-center gap-2 px-3 py-1.5 tactile-input">
+                <div className="flex items-center gap-2 px-3 py-1.5 min-h-[44px] tactile-input">
                   <Target className="w-3.5 h-3.5 text-[var(--text-secondary)] ml-1 shrink-0" />
-                  <input 
+                  <input
+                    id="focus-task-select"
                     type="text"
                     value={taskInputText}
                     onChange={(e) => {
@@ -267,7 +262,7 @@ export default function Dashboard({
                     onFocus={() => setShowSuggestions(true)}
                     aria-label="Choose or create a focus task"
                     placeholder="Choose or create a task"
-                    className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none"
+                    className="w-full min-h-[44px] bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         handleCreateQuickTask();
@@ -388,15 +383,11 @@ export default function Dashboard({
                   >
                     <span 
                       id="digital-clock-display"
-                      className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
+                      className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
                     >
                       {formatTime(timeLeft)}
                     </span>
-                    <span 
-                      className="mt-1 sm:mt-1.5 block text-[9px] sm:text-[10px] tracking-widest uppercase font-mono text-[var(--text-secondary)] font-bold"
-                    >
-                      {mode === 'pomodoro' ? 'TIME REMAINING' : 'BREAK TIME'}
-                    </span>
+
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -408,7 +399,7 @@ export default function Dashboard({
             <button
               id="btn-timer-reset"
               onClick={resetTimer}
-              className="p-2.5 sm:p-3 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="min-h-[44px] min-w-[44px] p-2.5 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               type="button"
               aria-label="Reset timer"
               title="Reset timer"
@@ -420,7 +411,7 @@ export default function Dashboard({
               <button
                 id="btn-timer-pause"
                 onClick={pauseTimer}
-                className="p-3.5 sm:p-4 tactile-btn-primary cursor-pointer"
+                className="h-11 min-h-[44px] px-5 py-0 tactile-btn-primary text-sm cursor-pointer"
                 type="button"
                 aria-label="Pause timer"
                 title="Pause"
@@ -454,58 +445,62 @@ export default function Dashboard({
             </button>
           </div>
 
-          {/* Quick Sound alert test feedback for users */}
-          <div className="mt-4 flex items-center gap-2 text-xs text-[var(--text-secondary)] border-t border-[var(--card-border)] pt-3 w-full justify-center">
-            <BellRing className="w-3.5 h-3.5" />
-            <span>Alarm chime preset:</span>
-            <button 
-              id="btn-test-alert"
-              onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
-              className="px-2 py-0.5 tactile-btn text-slate-700 text-[10px] sm:text-[11px] cursor-pointer capitalize"
-            >
-              {settings.activeSoundPreset} 🔊
-            </button>
-          </div>
         </motion.div>
 
       </div>
 
-      {/* RIGHT COLUMN: Sound Mixer & Today's Stats (size 5/12) */}
-      <div className="lg:col-span-4 space-y-3 sm:space-y-4">
-        
-        {/* STATS PREVIEW */}
-        <div id="dashboard-mini-stats" className="grid grid-cols-2 gap-2.5 sm:gap-3">
-          
-          <div className="p-3.5 sm:p-4 tactile-card flex items-center gap-3 w-full">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-              <Flame className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] block font-mono truncate">Streak Count</span>
-              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-[var(--text-primary)]">{stats.streakDays} Days</span>
-            </div>
+        </motion.div>
           </div>
-
-          <div className="p-3.5 sm:p-4 tactile-card flex items-center gap-3 w-full">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-              <Timer className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] block font-mono truncate">Focus Time</span>
-              <span className="text-lg sm:text-xl font-bold tracking-tight block tabular-nums text-[var(--text-primary)]">{stats.totalMinutes} Mins</span>
-            </div>
-          </div>
-
         </div>
+      </section>
 
-        {/* MUSIC SYNTHESIZER MIXER PANEL */}
-        <MusicPlayer 
-          theme={theme}
-          volumeSettings={volumeSettings}
-          setVolumeSettings={setVolumeSettings}
-        />
+      <section id="focus-soundscape-section" className="min-h-[100svh] py-16 sm:py-20">
+        <div className="wrap w-full">
+          <div id="dashboard-mini-stats" className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <article className="tactile-card p-4 flex items-center gap-3">
+              <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
+                <Target className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <span className="text-xs text-[var(--text-secondary)] block">Completed focus sessions</span>
+                <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
+              </div>
+            </article>
+            <article className="tactile-card p-4 flex items-center gap-3">
+              <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
+                <Timer className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <span className="text-xs text-[var(--text-secondary)] block">Current level</span>
+                <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
+              </div>
+            </article>
+          </div>
 
-      </div>
+          <MusicPlayer
+            theme={theme}
+            volumeSettings={volumeSettings}
+            setVolumeSettings={setVolumeSettings}
+          />
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 tactile-card p-4">
+            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+              <BellRing className="w-4 h-4" aria-hidden="true" />
+              <span>Completion sound: <span className="font-medium text-[var(--text-primary)] capitalize">{settings.activeSoundPreset}</span></span>
+            </div>
+            <button
+              id="btn-test-alert"
+              type="button"
+              aria-label="Test completion sound"
+              onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
+              className="min-h-[44px] px-4 tactile-btn text-sm cursor-pointer"
+            >
+              Test sound
+            </button>
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 }
