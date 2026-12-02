@@ -50,11 +50,12 @@ export default function Sidebar({
   menuItems = menuItems.filter(item => !hiddenTabs.includes(item.id) || item.id === 'settings');
 
   return (
-    <nav 
+    <nav
       id="bottom-dock-nav"
-      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 px-2 sm:px-4 py-1 flex items-center justify-center transition-all"
+      aria-label="Primary navigation"
+      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 px-2 sm:px-4 py-1 flex items-center justify-center md:relative md:inset-auto md:bottom-auto md:left-auto md:top-auto md:translate-x-0 md:z-20 md:h-full md:w-60 md:shrink-0 md:items-start md:justify-start md:border-r md:border-[var(--card-border)] md:bg-[var(--nav-bg)] md:px-4 md:py-6"
     >
-      <div className="flex items-center gap-1 sm:gap-2 tactile-nav px-2.5 py-1.5 sm:px-3.5 sm:py-2">
+      <div className="flex items-center gap-1 sm:gap-2 tactile-nav px-2.5 py-1.5 sm:px-3.5 sm:py-2 md:w-full md:flex-col md:items-stretch md:gap-1 md:border-0 md:bg-transparent md:p-0">
         {menuItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -63,8 +64,10 @@ export default function Sidebar({
             <button
               id={`mobile-tab-${item.id}`}
               key={item.id}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => setCurrentTab(item.id)}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex min-w-0 items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer md:w-full md:justify-start md:rounded-lg md:px-3 md:py-2.5 md:text-sm ${
                 isActive 
                   ? 'bg-[var(--helm-light-green)] text-[var(--accent-primary)] font-bold border border-[var(--card-border)] shadow-sm' 
                   : 'tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
