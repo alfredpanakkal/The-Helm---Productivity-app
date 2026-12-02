@@ -175,6 +175,7 @@ export default function Dashboard({
         {/* TIMER CONTAINER */}
         <motion.div
           id="pomodoro-timer-card"
+          data-enter
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
