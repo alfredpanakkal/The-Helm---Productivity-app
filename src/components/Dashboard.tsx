@@ -10,7 +10,6 @@ import {
   RotateCcw, 
   SkipForward, 
   Briefcase, 
-  CheckCircle2, 
   Flame, 
   Timer, 
   CheckCircle,
@@ -22,8 +21,7 @@ import {
   PlusCircle,
   Target,
 } from 'lucide-react';
-import { Task, Project, TimerMode, AppTheme, FocusSession, UserStats, Achievement } from '../types';
-import { THEME_MAP } from '../utils/themeUtils';
+import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
 import { motion, AnimatePresence } from 'motion/react';
@@ -84,8 +82,6 @@ export default function Dashboard({
   skipTimer,
   setTimerMode: setMode
 }: DashboardProps) {
-  const styles = THEME_MAP[theme];
-
   // Selected Task
   const activeTask = tasks.find(t => t.id === selectedTaskId);
   const activeProject = activeTask ? projects.find(p => p.id === activeTask.projectId) : null;
