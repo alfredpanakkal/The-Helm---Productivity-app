@@ -159,7 +159,7 @@ export default function Dashboard({
     : 0;
 
   return (
-    <div className="w-full">
+    <>
       <section id="focus-session-section" className="min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
         <div className="wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
