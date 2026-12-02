@@ -263,7 +263,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
   };
 
   return (
-    <div id="music-player-panel" className="tactile-card p-4 sm:p-5">
+    <section id="music-player-panel" className="tactile-card p-4 sm:p-5">
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-full tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
