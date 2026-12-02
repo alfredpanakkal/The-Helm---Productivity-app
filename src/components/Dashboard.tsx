@@ -13,7 +13,6 @@ import {
   CheckCircle2, 
   Flame, 
   Timer, 
-  Quote,
   CheckCircle,
   HelpCircle,
   BellRing,
@@ -22,8 +21,6 @@ import {
   Plus,
   PlusCircle,
   Target,
-  ChevronLeft,
-  ChevronRight
 } from 'lucide-react';
 import { Task, Project, TimerMode, AppTheme, FocusSession, UserStats, Achievement } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -62,39 +59,6 @@ interface DashboardProps {
   skipTimer: () => void;
   setTimerMode: (mode: TimerMode) => void;
 }
-
-const QUOTES = [
-  { text: "Believe you can and you’re halfway there.", author: "Theodore Roosevelt" },
-  { text: "The time is always right to do what is right.", author: "Martin Luther King Jr." },
-  { text: "Winning isn’t everything, but wanting to win is.", author: "Vince Lombardi" },
-  { text: "You miss 100% of the shots you don’t take.", author: "Wayne Gretzky" },
-  { text: "Don’t watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
-  { text: "If you fell down yesterday, stand up today.", author: "H.G. Wells" },
-  { text: "Character is power.", author: "Booker T. Washington" },
-  { text: "Only a life lived for others is a life worthwhile.", author: "Albert Einstein" },
-  { text: "The only impossible journey is the one you never begin.", author: "Tony Robbins" },
-  { text: "Never be limited by other people’s limited imaginations.", author: "Mae C. Jemison" },
-  { text: "The harder I work, the more luck I seem to have.", author: "Thomas Jefferson" },
-  { text: "The only approval you need is your own.", author: "Amanda Gorman" },
-  { text: "Let us pick up our books and our pens. They are our most powerful weapons.", author: "Malala Yousafzai" },
-  { text: "The challenge is in the moment; the time is always now.", author: "James Baldwin" },
-  { text: "If you’re offered a seat on a rocket ship, don’t ask what seat. Just get on.", author: "Sheryl Sandberg" },
-  { text: "You have within you, right now, everything you need to deal with whatever the world can throw at you.", author: "Brian Tracy" },
-  { text: "Never regret anything that made you smile.", author: "Mark Twain" },
-  { text: "Act as if what you do makes a difference. It does.", author: "William James" },
-  { text: "Success is not final, failure is not fatal: It is the courage to continue that counts.", author: "Winston Churchill" },
-  { text: "Happiness depends upon ourselves.", author: "Aristotle" },
-  { text: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
-  { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
-  { text: "It always seems impossible until it’s done.", author: "Nelson Mandela" },
-  { text: "What you get by achieving your goals is not as important as what you become by achieving your goals.", author: "Zig Ziglar" },
-  { text: "Don’t count the days, make the days count.", author: "Muhammad Ali" },
-  { text: "Turn your wounds into wisdom.", author: "Oprah Winfrey" },
-  { text: "Everything you’ve ever wanted is on the other side of fear.", author: "George Addair" },
-  { text: "Dream big and dare to fail.", author: "Norman Vincent Peale" },
-  { text: "Keep your face always toward the sunshine—and shadows will fall behind you.", author: "Walt Whitman" },
-  { text: "Success usually comes to those who are too busy to be looking for it.", author: "Henry David Thoreau" }
-];
 
 export default function Dashboard({
   theme,
@@ -188,34 +152,6 @@ export default function Dashboard({
     audioEngine.playAlert('click');
   };
 
-  // Curated motivational quote
-  const [quoteIndex, setQuoteIndex] = React.useState(0);
-  const quote = QUOTES[quoteIndex];
-
-  // Rotate quotes randomly
-  const rotateQuote = React.useCallback(() => {
-    const idx = Math.floor(Math.random() * QUOTES.length);
-    setQuoteIndex(idx);
-  }, []);
-
-  const nextQuote = React.useCallback(() => {
-    setQuoteIndex((prev) => (prev + 1) % QUOTES.length);
-  }, []);
-
-  const prevQuote = React.useCallback(() => {
-    setQuoteIndex((prev) => (prev - 1 + QUOTES.length) % QUOTES.length);
-  }, []);
-
-  // Automatically rotate quotes when mode changes or every 2 minutes
-  React.useEffect(() => {
-    rotateQuote();
-    const interval = setInterval(() => {
-      rotateQuote();
-    }, 120000); // 2 minutes
-    
-    return () => clearInterval(interval);
-  }, [mode, rotateQuote]);
-
   // Format time display
   const formatTime = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
@@ -224,7 +160,9 @@ export default function Dashboard({
   };
 
   // Calculate percentage progress for circular or horizontal bars
-  const progressPercent = ((initialDuration - timeLeft) / initialDuration) * 100;
+  const progressPercent = initialDuration > 0
+    ? Math.min(100, Math.max(0, ((initialDuration - timeLeft) / initialDuration) * 100))
+    : 0;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-5 pb-16 md:pb-4">
@@ -239,36 +177,35 @@ export default function Dashboard({
       )}
       
       {/* LEFT COLUMN: Main Timer Panel (size 7/12) */}
-      <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+      <div className="lg:col-span-8 space-y-3 sm:space-y-4">
         
         {/* TIMER CONTAINER */}
-        <div id="pomodoro-timer-card" className="tactile-card p-4 sm:p-5 lg:p-6 flex flex-col items-center text-center relative overflow-hidden">
+        <motion.div
+          id="pomodoro-timer-card"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="tactile-card w-full p-5 sm:p-7 lg:p-8 flex flex-col items-center text-center relative overflow-hidden"
+        >
           {/* Dynamic Progress indicator bar in background header */}
-          <div className="absolute top-0 left-0 right-0 h-2 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
             <div 
               className="h-full transition-all duration-300 rounded-r-full bg-[var(--accent-primary)]"
               style={{ width: `${progressPercent}%` }}
             ></div>
           </div>
 
-          {/* Helm Status Pebbles */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-3.5 mt-1">
-            <span className={`neu-pebble ${mode === 'pomodoro' ? 'neu-pebble-emerald' : 'neu-pebble-amber'}`}>
-              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
-              {mode === 'pomodoro' ? 'Focus Interval' : mode === 'shortBreak' ? 'Short Break' : 'Long Break'}
-            </span>
-            <span className="neu-pebble neu-pebble-slate">
-              {stats.streakDays} Day Streak
-            </span>
-            <span className="neu-pebble neu-pebble-rose">
-              Level {stats.level}
+          {/* Current interval */}
+          <div className="mb-5 mt-2">
+            <span className="text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
+              {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
             </span>
           </div>
 
-          {/* Mode Switch Tabs / Protocol Selectors */}
+          {/* Timer mode selector */}
           <div className="flex gap-1 sm:gap-1.5 p-1 sm:p-1.5 tactile-nav mb-3 sm:mb-4 relative">
             {(['pomodoro', 'shortBreak', 'longBreak'] as TimerMode[]).map((m) => {
-              const label = m === 'pomodoro' ? 'Focus Interval' : m === 'shortBreak' ? 'Short Break' : 'Long Break';
+              const label = m === 'pomodoro' ? 'Focus' : m === 'shortBreak' ? 'Short break' : 'Long break';
               const isSelected = mode === m;
               return (
                 <button
@@ -278,7 +215,7 @@ export default function Dashboard({
                     pauseTimer();
                     setMode(m);
                   }}
-                  className={`relative px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer z-10 ${
+                  className={`relative px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer z-10 ${
                     isSelected 
                       ? 'bg-[var(--accent-primary)] text-[#ffffff] font-bold shadow-sm' 
                       : 'tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -332,7 +269,8 @@ export default function Dashboard({
                       setShowSuggestions(true);
                     }}
                     onFocus={() => setShowSuggestions(true)}
-                    placeholder="Type to create task OR search active tasks..."
+                    aria-label="Choose or create a focus task"
+                    placeholder="Choose or create a task"
                     className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -411,13 +349,7 @@ export default function Dashboard({
           {/* Circular Timer Ring with Subtle Breathing Animation */}
           <div className="my-2 sm:my-3 flex items-center justify-center relative w-full">
             <motion.div 
-              className="relative flex items-center justify-center w-44 h-44 sm:w-56 sm:h-56 lg:w-60 lg:h-60 rounded-full tactile-card"
-              animate={isRunning ? { scale: [1, 1.02, 1] } : { scale: 1 }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
+              className="relative flex items-center justify-center w-52 h-52 sm:w-64 sm:h-64 lg:w-72 lg:h-72 rounded-full"
             >
               {/* SVG Radial Progress Ring */}
               <svg className="absolute w-full h-full -rotate-90 transform p-3 sm:p-4" viewBox="0 0 200 200">
@@ -455,18 +387,14 @@ export default function Dashboard({
                   >
                     <span 
                       id="digital-clock-display"
-                      className={`text-3xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight tabular-nums block transition-all font-sans leading-none ${
-                        isRunning 
-                          ? 'text-[var(--text-primary)] scale-102 animate-pulse' 
-                          : 'text-[var(--text-primary)]'
-                      }`}
+                      className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
                     >
                       {formatTime(timeLeft)}
                     </span>
                     <span 
                       className="mt-1 sm:mt-1.5 block text-[9px] sm:text-[10px] tracking-widest uppercase font-mono text-[var(--text-secondary)] font-bold"
                     >
-                      {mode === 'pomodoro' ? 'Stay Bound' : 'Rest Well'}
+                      {mode === 'pomodoro' ? 'TIME REMAINING' : 'BREAK TIME'}
                     </span>
                   </motion.div>
                 </AnimatePresence>
@@ -480,6 +408,8 @@ export default function Dashboard({
               id="btn-timer-reset"
               onClick={resetTimer}
               className="p-2.5 sm:p-3 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              type="button"
+              aria-label="Reset timer"
               title="Reset timer"
             >
               <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -490,18 +420,24 @@ export default function Dashboard({
                 id="btn-timer-pause"
                 onClick={pauseTimer}
                 className="p-3.5 sm:p-4 tactile-btn-primary cursor-pointer"
+                type="button"
+                aria-label="Pause timer"
                 title="Pause"
               >
-                <Pause className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
+                <Pause className="w-5 h-5 fill-current" />
+                <span>Pause</span>
               </button>
             ) : (
               <button
                 id="btn-timer-start"
                 onClick={startTimer}
                 className="p-3.5 sm:p-4 tactile-btn-primary cursor-pointer"
+                type="button"
+                aria-label="Start focus session"
                 title="Start focus"
               >
-                <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
+                <Play className="w-5 h-5 fill-current" />
+                <span>Start focus</span>
               </button>
             )}
 
@@ -509,6 +445,8 @@ export default function Dashboard({
               id="btn-timer-skip"
               onClick={skipTimer}
               className="p-2.5 sm:p-3 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              type="button"
+              aria-label="Skip this interval"
               title="Skip this interval"
             >
               <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -516,7 +454,7 @@ export default function Dashboard({
           </div>
 
           {/* Quick Sound alert test feedback for users */}
-          <div className="mt-2.5 sm:mt-3 flex items-center gap-2 text-[10px] sm:text-[11px] font-mono text-[var(--text-secondary)] border-t border-[var(--card-border)] pt-2.5 sm:pt-3 w-full justify-center">
+          <div className="mt-4 flex items-center gap-2 text-xs text-[var(--text-secondary)] border-t border-[var(--card-border)] pt-3 w-full justify-center">
             <BellRing className="w-3.5 h-3.5" />
             <span>Alarm chime preset:</span>
             <button 
@@ -529,47 +467,19 @@ export default function Dashboard({
           </div>
         </div>
 
-        {/* QUOTES PANEL */}
-        <div id="motivation-quote-card" className="p-3.5 sm:p-4 tactile-card relative overflow-hidden flex flex-col justify-center group">
-          <Quote className="w-10 h-10 absolute -top-2 -right-2 text-[var(--text-secondary)] opacity-10 rotate-180" />
-          <div className="flex items-start gap-2.5">
-            <Quote className="w-4 h-4 text-[var(--text-primary)] shrink-0 mt-0.5" />
-            <div className="flex-1 pr-12">
-              <p className="text-xs sm:text-sm italic font-medium leading-relaxed text-[var(--text-primary)]">
-                "{quote.text}"
-              </p>
-              <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] font-mono mt-1 block">— {quote.author}</span>
-            </div>
-          </div>
-          
-          {/* Controls */}
-          <div className="absolute right-3 bottom-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button
-              onClick={prevQuote}
-              className="p-1 rounded-full tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={nextQuote}
-              className="p-1 rounded-full tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+
 
       </div>
 
       {/* RIGHT COLUMN: Sound Mixer & Today's Stats (size 5/12) */}
-      <div className="lg:col-span-5 space-y-3 sm:space-y-4">
+      <div className="lg:col-span-4 space-y-3 sm:space-y-4">
         
         {/* STATS PREVIEW */}
         <div id="dashboard-mini-stats" className="grid grid-cols-2 gap-2.5 sm:gap-3">
           
           <div className="p-3.5 sm:p-4 tactile-card flex items-center gap-3 w-full">
             <div className="p-2 sm:p-2.5 rounded-xl bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-              <Flame className="w-5 h-5 animate-pulse" />
+              <Flame className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] block font-mono truncate">Streak Count</span>
