@@ -10,7 +10,7 @@ export type HabitFrequency = 'daily' | 'weekly' | 'monthly';
 export type ProjectStatus = 'active' | 'archived' | 'completed';
 export type AppTheme = 'slate' | 'emerald' | 'indigo' | 'sand' | 'dark' | 'light' | 'amoled';
 export type ThemePreference = AppTheme | 'system';
-export type FontSelection = 'plus-jakarta' | 'inter' | 'system' | 'playfair' | 'mono';
+export type FontSelection = 'geist' | 'plus-jakarta' | 'inter' | 'system' | 'playfair' | 'mono';
 
 export interface Subtask {
   id: string;
