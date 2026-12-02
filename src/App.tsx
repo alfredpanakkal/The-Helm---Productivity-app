@@ -830,13 +830,13 @@ export default function App() {
   };
 
   // Grab active theme & font styles safely according to Helm UI guidelines
-  const activeTheme: AppTheme = (
-    settings.activeTheme === 'system' 
-      ? systemTheme 
-      : (settings.activeTheme || 'slate')
-  ) as AppTheme;
+  const activeTheme: AppTheme = settings.activeTheme === 'system'
+    ? (systemTheme === 'dark' ? 'dark' : 'slate')
+    : settings.activeTheme === 'dark' || settings.activeTheme === 'amoled'
+      ? 'dark'
+      : 'slate';
 
-  const activeFont = settings.activeFont || 'plus-jakarta';
+  const activeFont = 'geist';
 
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', activeTheme);
