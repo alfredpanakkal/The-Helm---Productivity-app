@@ -7,6 +7,13 @@ import React from 'react';
 import { BarChart3, CalendarDays, Clock3, Target, Zap } from 'lucide-react';
 import { FocusSession, Habit, Task, AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
+import {
+  buildDailyFocusSeconds,
+  buildHeatmapData,
+  buildLast7DaysTrend,
+  getCompletedFocusSessions,
+  getFocusStartWindow
+} from '../utils/analytics';
 
 interface AnalyticsViewProps {
   theme: AppTheme;
@@ -15,53 +22,12 @@ interface AnalyticsViewProps {
   habits: Habit[];
 }
 
-interface DailyFocus {
-  date: string;
-  label: string;
-  minutes: number;
-}
-
-interface HeatmapDay {
-  date: string;
-  minutes: number;
-  tier: number;
-}
-
-const getLocalDateKey = (value: string | Date): string | null => {
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const getPastDateString = (daysAgo: number): string => {
-  const date = new Date();
-  date.setHours(12, 0, 0, 0);
-  date.setDate(date.getDate() - daysAgo);
-  return getLocalDateKey(date) ?? '';
-};
-
-const formatHour = (hour: number): string => {
-  const period = hour >= 12 ? 'PM' : 'AM';
-  const displayHour = hour % 12 || 12;
-  return `${String(displayHour).padStart(2, '0')}:00 ${period}`;
-};
-
 export default function AnalyticsView({ theme, sessions, tasks, habits }: AnalyticsViewProps) {
   const styles = THEME_MAP[theme];
 
   // Only completed Pomodoro focus sessions contribute to focus-time analytics.
   const completedFocusSessions = React.useMemo(
-    () => sessions.filter(session =>
-      session.type === 'pomodoro' &&
-      !session.abandoned &&
-      Number.isFinite(session.durationSeconds) &&
-      session.durationSeconds > 0 &&
-      !Number.isNaN(Date.parse(session.startedAt))
-    ),
+    () => getCompletedFocusSessions(sessions),
     [sessions]
   );
 
@@ -77,41 +43,16 @@ export default function AnalyticsView({ theme, sessions, tasks, habits }: Analyt
 
   // Aggregate once by the user's local calendar date; charts share this source.
   const dailyFocusSeconds = React.useMemo(() => {
-    const totals = new Map<string, number>();
-
-    completedFocusSessions.forEach(session => {
-      const dateKey = getLocalDateKey(session.startedAt);
-      if (!dateKey) return;
-      totals.set(dateKey, (totals.get(dateKey) ?? 0) + session.durationSeconds);
-    });
-
-    return totals;
-  }, [completedFocusSessions]);
+    () => buildDailyFocusSeconds(completedFocusSessions),
+    [completedFocusSessions]
+  );
 
   const last7DaysTrend = React.useMemo<DailyFocus[]>(() => {
-    return Array.from({ length: 7 }, (_, index) => {
-      const date = getPastDateString(6 - index);
-      const label = new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short' });
-      return {
-        date,
-        label,
-        minutes: Math.round((dailyFocusSeconds.get(date) ?? 0) / 60)
-      };
-    });
+    return buildLast7DaysTrend(dailyFocusSeconds);
   }, [dailyFocusSeconds]);
 
   const heatmapData = React.useMemo<HeatmapDay[]>(() => {
-    return Array.from({ length: 28 }, (_, index) => {
-      const date = getPastDateString(27 - index);
-      const minutes = Math.round((dailyFocusSeconds.get(date) ?? 0) / 60);
-      const tier = minutes === 0 ? 0
-        : minutes <= 25 ? 1
-        : minutes <= 50 ? 2
-        : minutes <= 100 ? 3
-        : 4;
-
-      return { date, minutes, tier };
-    });
+    return buildHeatmapData(dailyFocusSeconds);
   }, [dailyFocusSeconds]);
 
   const weeklyFocusMinutes = last7DaysTrend.reduce((total, day) => total + day.minutes, 0);
@@ -123,42 +64,7 @@ export default function AnalyticsView({ theme, sessions, tasks, habits }: Analyt
   // A descriptive start-time pattern is shown only with a useful sample:
   // at least five completed sessions across at least three separate days.
   const focusStartWindow = React.useMemo(() => {
-    const earliestDate = getPastDateString(27);
-    const recentSessions = completedFocusSessions.filter(session => {
-      const dateKey = getLocalDateKey(session.startedAt);
-      return dateKey !== null && dateKey >= earliestDate;
-    });
-    const distinctDays = new Set(
-      recentSessions.map(session => getLocalDateKey(session.startedAt)).filter(Boolean)
-    );
-
-    if (recentSessions.length < 5 || distinctDays.size < 3) return null;
-
-    const hourlyCounts = Array.from({ length: 24 }, () => 0);
-    recentSessions.forEach(session => {
-      const hour = new Date(session.startedAt).getHours();
-      hourlyCounts[hour] += 1;
-    });
-
-    let startHour = 0;
-    let peakCount = 0;
-    for (let hour = 0; hour < 24; hour += 1) {
-      const count = hourlyCounts[hour] +
-        hourlyCounts[(hour + 1) % 24] +
-        hourlyCounts[(hour + 2) % 24];
-
-      if (count > peakCount) {
-        peakCount = count;
-        startHour = hour;
-      }
-    }
-
-    return {
-      start: formatHour(startHour),
-      end: formatHour((startHour + 3) % 24),
-      count: peakCount,
-      days: distinctDays.size
-    };
+    return getFocusStartWindow(completedFocusSessions);
   }, [completedFocusSessions]);
 
   const completedTasks = tasks.filter(task => task.status === 'done').length;
