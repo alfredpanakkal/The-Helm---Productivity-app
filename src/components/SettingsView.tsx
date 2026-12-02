@@ -7,16 +7,12 @@ import React from 'react';
 import { 
   Settings, 
   Palette, 
-  Volume2, 
   Sliders, 
   Download, 
   Upload, 
   BellRing,
-  HelpCircle,
   AlertCircle,
-  FileText,
   Import,
-  RefreshCw,
   Eye,
   EyeOff,
   LayoutDashboard
