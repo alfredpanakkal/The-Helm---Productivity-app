@@ -319,7 +319,7 @@ export default function ProjectsTasks({
                   placeholder="Optional context..."
                   value={newProjDesc}
                   onChange={(e) => setNewProjDesc(e.target.value)}
-                  className="w-full p-2 bg-black/20 border border-neutral-500/20 rounded-lg text-xs h-16 resize-none focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]"
+                  className="w-full p-2 bg-black/20 border border-neutral-500/20 rounded-lg text-xs h-16 resize-none  focus:ring-1 focus:ring-[var(--accent-primary)]"
                 />
               </div>
 
@@ -513,7 +513,7 @@ export default function ProjectsTasks({
                     placeholder="e.g. Audit security logs"
                     value={new_taskName}
                     onChange={(e) => setNewTaskName(e.target.value)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs  focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
                   />
                 </div>
 
@@ -523,7 +523,7 @@ export default function ProjectsTasks({
                     id="input-task-project-id"
                     value={new_taskProjId}
                     onChange={(e) => setNewTaskProjId(e.target.value)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs  focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
                   >
                     <option value="">No project</option>
                     {projects.map(p => (
@@ -540,7 +540,7 @@ export default function ProjectsTasks({
                   placeholder="Task goals and context..."
                   value={new_taskDesc}
                   onChange={(e) => setNewTaskDesc(e.target.value)}
-                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs h-20 resize-none focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
+                  className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs h-20 resize-none  focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
                 />
               </div>
 
@@ -551,7 +551,7 @@ export default function ProjectsTasks({
                     id="input-task-priority"
                     value={new_taskPriority}
                     onChange={(e) => setNewTaskPriority(e.target.value as Priority)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs  focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
                   >
                     <option value="low">☕ Low</option>
                     <option value="medium">⚡ Medium</option>
@@ -569,7 +569,7 @@ export default function ProjectsTasks({
                     max="15"
                     value={new_taskEst}
                     onChange={(e) => setNewTaskEst(Math.max(1, Math.min(15, Number.parseInt(e.target.value, 10) || 1)))}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs  focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-white"
                   />
                 </div>
 
@@ -580,7 +580,7 @@ export default function ProjectsTasks({
                     type="date"
                     value={new_taskDueDate}
                     onChange={(e) => setNewTaskDueDate(e.target.value)}
-                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
+                    className="w-full p-2.5 bg-neutral-100 dark:bg-black/20 border border-neutral-200 dark:border-neutral-500/20 rounded-xl text-xs  focus:ring-1 focus:ring-[var(--accent-primary)] text-neutral-800 dark:text-neutral-300"
                   />
                 </div>
               </div>
@@ -595,7 +595,7 @@ export default function ProjectsTasks({
                     placeholder="e.g. Test edge cases"
                     value={newSubtaskText}
                     onChange={(e) => setNewSubtaskText(e.target.value)}
-                    className="flex-1 p-2 bg-neutral-100 dark:bg-black/25 border border-neutral-200 dark:border-neutral-500/20 rounded-lg text-xs focus:outline-none text-neutral-800 dark:text-white"
+                    className="flex-1 p-2 bg-neutral-100 dark:bg-black/25 border border-neutral-200 dark:border-neutral-500/20 rounded-lg text-xs  text-neutral-800 dark:text-white"
                   />
                   <button
                     id="btn-add-form-subtask"
