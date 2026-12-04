@@ -4,11 +4,14 @@
  */
 
 import React from 'react';
-import { Volume2, VolumeX, CloudRain, Trees, Waves, Radio, Square } from 'lucide-react';
+import { Volume2, VolumeX, CloudRain, Trees, Waves, Radio, Square, X } from 'lucide-react';
+import { AppTheme } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import { Button } from './ui/button';
 
 interface MusicPlayerProps {
+  theme: AppTheme;
+  onClose: () => void;
   volumeSettings: {
     master: number;
     rain: number;
@@ -25,7 +28,7 @@ interface MusicPlayerProps {
   }>>;
 }
 
-export default function MusicPlayer({ volumeSettings, setVolumeSettings }: MusicPlayerProps) {
+export default function MusicPlayer({ theme, onClose, volumeSettings, setVolumeSettings }: MusicPlayerProps) {
   const [isPlaying, setIsPlaying] = React.useState(false);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -180,7 +183,7 @@ export default function MusicPlayer({ volumeSettings, setVolumeSettings }: Music
       window.removeEventListener('resize', resizeCanvas);
       resizeObserver.disconnect();
     };
-  }, [isPlaying]);
+  }, [isPlaying, theme]);
 
   const handleVolumeChange = (type: 'master' | 'rain' | 'forest' | 'waves' | 'noise', val: number) => {
     setVolumeSettings(prev => ({ ...prev, [type]: val }));
@@ -260,22 +263,34 @@ export default function MusicPlayer({ volumeSettings, setVolumeSettings }: Music
           <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">Focus soundscape</h2>
           <p className="text-sm text-[var(--text-secondary)]">Mix rain, forest, waves and brown noise.</p>
         </div>
-        {isPlaying ? (
+        <div className="flex items-center gap-2">
+          {isPlaying ? (
+            <Button
+              id="music-stop-btn"
+              variant="ghost"
+              size="default"
+              onClick={stopAllAmbient}
+              className="min-h-11 text-sm"
+            >
+              <Square className="w-3 h-3 fill-current" />
+              Stop sounds
+            </Button>
+          ) : (
+            <span className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)]"></span> Stopped
+            </span>
+          )}
           <Button
-            id="music-stop-btn"
             variant="ghost"
-            size="default"
-            onClick={stopAllAmbient}
-            className="min-h-11 text-sm"
+            size="icon"
+            onClick={onClose}
+            className="min-h-11 min-w-11"
+            aria-label="Close soundscape"
+            title="Close soundscape"
           >
-            <Square className="w-3 h-3 fill-current" />
-            Stop sounds
+            <X className="w-4 h-4" aria-hidden="true" />
           </Button>
-        ) : (
-          <span className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-            <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)]"></span> Stopped
-          </span>
-        )}
+        </div>
       </div>
 
       {/* Real-time Web Audio Synthesizer Visualizer */}
