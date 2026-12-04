@@ -170,7 +170,7 @@ export default function Dashboard({
       {announcement && (
         <div className="w-full p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
           <span className="flex h-2 w-2 rounded-full bg-zinc-500 animate-pulse shrink-0"></span>
-          <span className="font-mono text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-zinc-500/20 text-[var(--text-primary)] rounded shrink-0">BROADCAST</span>
+          <span className="shrink-0 rounded-md bg-zinc-500/10 px-2 py-1 text-[13px] font-medium text-[var(--text-primary)]">Notice</span>
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
@@ -203,7 +203,7 @@ export default function Dashboard({
               {mode === 'pomodoro' ? 'Focus session' : mode === 'shortBreak' ? 'Short break' : 'Long break'}
             </span>
             <div className="flex items-center gap-2">
-              <label htmlFor="timer-mode-select" className="text-xs font-medium text-[var(--text-secondary)]">Session type</label>
+              <label htmlFor="timer-mode-select" className="text-sm font-medium text-[var(--text-secondary)]">Session type</label>
               <Select
                 id="timer-mode-select"
                 value={mode}
@@ -222,25 +222,25 @@ export default function Dashboard({
 
           {/* Inline Select & Type Focus Target Widget */}
           <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10">
-            <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
+            <label htmlFor="focus-task-select" className="mb-2 block text-sm font-medium text-[var(--text-primary)] text-left">Focus task</label>
             {activeTask ? (
               <Card className="flex w-full items-center justify-between gap-3 px-4 py-2.5 bg-[var(--input-bg)]">
                 <div className="flex items-center gap-2 truncate text-left">
                   <Briefcase className="w-4 h-4 shrink-0 text-[var(--text-primary)]" />
                   <div className="truncate">
-                    <span className="text-[10px] uppercase tracking-wider font-mono text-[var(--text-secondary)] block font-bold leading-none mb-0.5">
+                    <span className="mb-1 block text-[13px] font-medium leading-tight text-[var(--text-secondary)]">
                       {activeProject?.name || 'Quick Task'}
                     </span>
-                    <span className="text-xs font-semibold text-[var(--text-primary)] block truncate leading-tight">
+                    <span className="block truncate text-sm font-semibold leading-tight text-[var(--text-primary)]">
                       {activeTask.name}
                     </span>
                   </div>
                 </div>
                 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-mono bg-[var(--card-bg)] px-2 py-0.5 rounded-full text-[var(--text-primary)] font-bold flex items-center gap-0.5 shrink-0 border border-[var(--input-border)]">
+                  <span className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--input-border)] bg-[var(--card-bg)] px-2 py-1 text-[13px] font-medium text-[var(--text-primary)]">
                     <span>{activeTask.actualPomodoros}/{activeTask.estimatedPomodoros}</span>
-                    <span className="text-[10px]">•</span>
+                    <span className="text-[13px]">sessions</span>
                   </span>
                   <button 
                     onClick={() => setSelectedTaskId('')} 
@@ -268,7 +268,7 @@ export default function Dashboard({
                     onFocus={() => setShowSuggestions(true)}
                     aria-label="Choose or create a focus task"
                     placeholder="Choose or create a task"
-                    className="min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:outline-0"
+                    className="min-w-0 border-0 bg-transparent px-0 shadow-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         handleCreateQuickTask();
@@ -290,7 +290,7 @@ export default function Dashboard({
                     aria-label={showSuggestions ? "Hide task suggestions" : "Show task suggestions"}
                     aria-expanded={showSuggestions}
                     onClick={() => setShowSuggestions(!showSuggestions)}
-                    className="p-1 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
+                    className="size-11 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
@@ -302,7 +302,7 @@ export default function Dashboard({
                     {taskInputText.trim() && (
                       <button
                         onClick={handleCreateQuickTask}
-                        className="w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-[var(--text-primary)] font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
+                        className="min-h-11 w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-sm text-[var(--text-primary)] font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
                       >
                         <Plus className="w-4 h-4" />
                         <span>Create & select task: <strong className="text-[var(--text-primary)]">"{taskInputText.trim()}"</strong></span>
@@ -322,13 +322,13 @@ export default function Dashboard({
                                 setTaskInputText('');
                                 setShowSuggestions(false);
                               }}
-                              className="w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-[var(--text-primary)] transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
+                              className="min-h-11 w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-sm text-[var(--text-primary)] transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
                             >
                               <div className="flex items-center gap-2 truncate">
                                 <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[var(--text-secondary)]" />
                                 <span className="truncate font-medium">{task.name}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 shrink-0 text-[var(--text-secondary)] text-[10px] font-mono">
+                              <div className="flex items-center gap-1.5 shrink-0 text-[var(--text-secondary)] text-[13px]">
                                 {proj && <span className="px-1.5 py-0.5 rounded-full bg-[var(--input-bg)] text-[var(--text-primary)] truncate max-w-24">{proj.name}</span>}
                                 <span>{task.actualPomodoros}/{task.estimatedPomodoros}</span>
                               </div>
@@ -437,7 +437,7 @@ export default function Dashboard({
                 className="min-w-36 text-sm"
                 type="button"
                 aria-label="Start focus session"
-                title="Start focus"
+                title="Start focus session"
               >
                 <Play className="w-5 h-5 fill-current" />
                 <span>Start focus</span>
