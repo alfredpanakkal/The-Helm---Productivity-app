@@ -383,7 +383,7 @@ export default function Dashboard({
                   >
                     <span 
                       id="digital-clock-display"
-                      className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
+                      className="text-xl font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
                     >
                       {formatTime(timeLeft)}
                     </span>
