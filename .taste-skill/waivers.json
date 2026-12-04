@@ -20,8 +20,8 @@
     "reason": "The timer readout is intentionally centred inside its circular progress dial, not aligned as a text column."
   },
   {
-    "check": "heading-scale",
-    "target": "span#digital-clock-display",
-    "reason": "The timer is the primary instrument readout; its prominence is functional and distinct from a section heading or statistic."
+    "check": "container-edges",
+    "target": "span.w-full.text-center",
+    "reason": "The session label is centred on narrow screens to balance the adjacent session selector; its full-width row is intentional."
   }
 ]
