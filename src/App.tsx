@@ -911,6 +911,7 @@ export default function App() {
           <main id="top" className="app-main relative min-h-screen">
             {currentTab === 'timer' && (
               <Dashboard
+                theme={activeTheme}
                 tasks={tasks}
                 projects={projects}
                 setTasks={setTasks}
