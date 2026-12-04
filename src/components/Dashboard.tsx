@@ -522,7 +522,6 @@ export default function Dashboard({
 
 
           <MusicPlayer
-            theme={theme}
             volumeSettings={volumeSettings}
             setVolumeSettings={setVolumeSettings}
           />
@@ -541,8 +540,8 @@ export default function Dashboard({
               onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
               className="min-h-11 text-sm"
             >
-              Test sound
-            </button>
+              Play test sound
+            </Button>
           </div>
         </div>
       </section>
