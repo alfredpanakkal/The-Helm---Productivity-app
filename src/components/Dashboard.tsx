@@ -17,7 +17,7 @@ import {
   Plus,
   Target,
 } from 'lucide-react';
-import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
+import { Task, Project, TimerMode, UserStats } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -534,7 +534,7 @@ export default function Dashboard({
               variant="ghost"
               size="default"
               type="button"
-              aria-label="Test completion sound"
+              aria-label="Play test completion sound"
               onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
               className="min-h-11 text-sm"
             >
