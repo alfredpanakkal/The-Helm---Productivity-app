@@ -388,7 +388,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         </div>
 
         {/* 4 Procedural Channels */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-2 gap-2">
           {/* Channel 1: Rain */}
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
