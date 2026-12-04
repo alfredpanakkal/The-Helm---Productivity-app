@@ -416,7 +416,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* Preserve the visible keyboard indicator on controls using Tailwind's
    focus:outline-none utility; it must never remove keyboard focus feedback. */
-[class~="focus:outline-none"]:focus {
+.focus\\:outline-none:focus {
   outline: 2px solid var(--accent-primary) !important;
   outline-offset: 3px !important;
 }
@@ -427,7 +427,12 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .app-main {
-    padding-bottom: calc(180px + env(safe-area-inset-bottom));
+    padding-bottom: calc(220px + env(safe-area-inset-bottom));
+  }
+
+  .focus-session-ground,
+  .focus-soundscape-ground {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
   }
 }
 
