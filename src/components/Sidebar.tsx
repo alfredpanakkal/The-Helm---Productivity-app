@@ -76,7 +76,7 @@ export default function Sidebar({
       <nav
         id="bottom-dock-nav"
         aria-label="Mobile navigation"
-        className="actionbar fixed bottom-3 left-1/2 z-50 flex w-[calc(100%-16px)] max-w-[420px] -translate-x-1/2 items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--nav-bg)] p-1 md:hidden"
+        className="actionbar fixed bottom-3 left-1/2 z-50 flex w-[calc(100%-30px)] max-w-[420px] -translate-x-1/2 items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--nav-bg)] p-0 md:hidden"
       >
         <div className="flex w-full items-center justify-between gap-0">
           {visibleItems.map(item => {
