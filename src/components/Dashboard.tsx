@@ -16,8 +16,9 @@ import {
   ChevronDown,
   Plus,
   Target,
+  Volume2,
 } from 'lucide-react';
-import { Task, Project, TimerMode, UserStats } from '../types';
+import { Task, Project, TimerMode, UserStats, AppTheme } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -25,12 +26,14 @@ import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Input } from './ui/input';
 import { Select } from './ui/select';
+import { Sheet } from './ui/sheet';
 
 interface DashboardProps {
   tasks: Task[];
   projects: Project[];
   setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
   stats: UserStats;
+  theme: AppTheme;
   settings: any;
   onSessionComplete: (type: TimerMode, durationSeconds: number, taskId: string | null, projectId: string | null) => void;
   volumeSettings: {
@@ -62,6 +65,7 @@ export default function Dashboard({
   projects,
   setTasks,
   stats,
+  theme,
   settings,
   onSessionComplete,
   volumeSettings,
@@ -81,6 +85,7 @@ export default function Dashboard({
   setTimerMode: setMode
 }: DashboardProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [soundscapeOpen, setSoundscapeOpen] = React.useState(false);
 
   // Selected Task
   const activeTask = tasks.find(t => t.id === selectedTaskId);
@@ -162,7 +167,7 @@ export default function Dashboard({
 
   return (
     <>
-      <section id="focus-session-section" className="app-page-section focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
+      <section id="focus-session-section" className="focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
         <div className="wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
@@ -174,7 +179,20 @@ export default function Dashboard({
       )}
           <div className="hero-text">
           <div className="mb-5">
-            <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-[28px] sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
+              <Button
+                variant="ghost"
+                size="default"
+                onClick={() => setSoundscapeOpen(true)}
+                className="min-h-11 shrink-0 gap-2 px-3 text-sm"
+                aria-label="Open soundscape"
+                title="Open soundscape"
+              >
+                <Volume2 className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden min-[360px]:inline">Open soundscape</span>
+              </Button>
+            </div>
             <p className="text-sm text-[var(--text-secondary)] mt-2">Set a session, choose a task, and begin.</p>
           </div>
           <div className="space-y-4">
@@ -494,13 +512,6 @@ export default function Dashboard({
           </div>
         </motion.div>
           </div>
-        </div>
-        </div>
-
-      </section>
-
-      <section id="focus-soundscape-section" className="app-page-section focus-soundscape-ground min-h-[100svh] pt-10 pb-8 sm:pt-12 sm:pb-10">
-        <div className="wrap w-full">
           <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 py-4">
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm text-[var(--text-secondary)]">
               <span className="inline-flex items-baseline gap-2">
@@ -517,32 +528,12 @@ export default function Dashboard({
               </span>
             </div>
           </div>
-
-
-          <MusicPlayer
-            volumeSettings={volumeSettings}
-            setVolumeSettings={setVolumeSettings}
-          />
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 tactile-card p-4">
-            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-              <BellRing className="w-4 h-4" aria-hidden="true" />
-              <span>Completion sound: <span className="font-medium text-[var(--text-primary)] capitalize">{settings.activeSoundPreset}</span></span>
-            </div>
-            <Button
-              id="btn-test-alert"
-              variant="ghost"
-              size="default"
-              type="button"
-              aria-label="Play test completion sound"
-              onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
-              className="min-h-11 text-sm"
-            >
-              Play test sound
-            </Button>
-          </div>
         </div>
+        </div>
+
       </section>
+
+
 
     </>
   );
