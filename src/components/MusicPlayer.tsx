@@ -428,7 +428,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           {/* Channel 3: Ocean */}
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.waves > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+              <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]">
                 <Waves className={`w-3.5 h-3.5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-waves" className="cursor-pointer">Ocean</label>
               </div>
