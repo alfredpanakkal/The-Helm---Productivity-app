@@ -4,26 +4,11 @@
  */
 
 import React from 'react';
-import { 
-  Volume2, 
-  VolumeX, 
-  CloudRain, 
-  Trees, 
-  Waves, 
-  Radio, 
-  Play, 
-  Square,
-  Sparkles,
-  Music4
-} from 'lucide-react';
-import { AppTheme } from '../types';
-import { THEME_MAP } from '../utils/themeUtils';
+import { Volume2, VolumeX, CloudRain, Trees, Waves, Radio, Play, Square, Sparkles } from 'lucide-react';
 import { audioEngine } from '../utils/AudioEngine';
 import { Button } from './ui/button';
-import { Card } from './ui/card';
 
 interface MusicPlayerProps {
-  theme: AppTheme;
   volumeSettings: {
     master: number;
     rain: number;
@@ -413,7 +398,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.forest}
               onChange={(e) => handleVolumeChange('forest', parseInt(e.target.value))}
-              className="w-full cursor-pointer"
+              className="mixer-range w-full cursor-pointer"
             />
           </div>
 
