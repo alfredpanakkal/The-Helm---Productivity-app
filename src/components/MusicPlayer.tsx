@@ -297,7 +297,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </Button>
         ) : (
           <span className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-            <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)]"></span> IDLE
+            <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)]"></span> Stopped
           </span>
         )}
       </div>
@@ -448,7 +448,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           {/* Channel 4: Brown Noise */}
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.noise > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+              <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]">
                 <Radio className={`w-3.5 h-3.5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-noise" className="cursor-pointer">Brown noise</label>
               </div>
