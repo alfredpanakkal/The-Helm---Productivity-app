@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+    <link rel="modulepreload" href="/assets/moments/moments.js" />
+    <link rel="modulepreload" href="/assets/moments/lib.js" />
+    <link rel="modulepreload" href="/assets/moments/counter-rolls/moment.js" />
     <title>The Helm: Pomodoro timer and task manager</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     
@@ -36,6 +40,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <script type="module" src="/assets/moments/moments.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
