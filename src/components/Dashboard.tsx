@@ -168,10 +168,10 @@ export default function Dashboard({
         <div className="wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
-        <div className="w-full p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
+        <div className="w-full p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-sm flex items-center gap-2.5">
           <span className="flex h-2 w-2 rounded-full bg-zinc-500 animate-pulse shrink-0"></span>
           <span className="shrink-0 rounded-md bg-zinc-500/10 px-2 py-1 text-[13px] font-medium text-[var(--text-primary)]">Notice</span>
-          <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
+          <span className="font-medium text-[var(--text-primary)] text-sm">{announcement}</span>
         </div>
       )}
           <div className="mb-5">
