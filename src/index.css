@@ -467,6 +467,7 @@ input[type="range"]::-moz-range-thumb {
     inset: 0 auto 0 0;
     width: 64px;
     height: 100vh;
+    z-index: 40;
     translate: none;
     transform: none;
     align-items: flex-start;
