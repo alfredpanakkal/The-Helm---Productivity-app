@@ -39,16 +39,15 @@
     <meta name="color-scheme" content="light dark" />
   </head>
   <body>
-    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      const appRoot = document.getElementById('root');
+      const appRoot = document.body;
       const loadMoments = () => {
         if (!appRoot?.querySelector('[data-moment]')) return false;
         const loader = document.createElement('script');
         loader.type = 'module';
         loader.src = '/assets/moments/moments.js';
-        document.body.append(loader);
+        document.head.append(loader);
         return true;
       };
       if (!loadMoments()) {
