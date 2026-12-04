@@ -382,8 +382,8 @@ input[type="range"]::-moz-range-thumb {
 
 /* Shared layout and interaction primitives */
 .wrap {
-  width: calc(100% - 48px);
-  max-width: 1152px;
+  width: calc(100% - 128px);
+  max-width: 1056px;
   margin-inline: auto;
 }
 
@@ -416,7 +416,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* Preserve the visible keyboard indicator on controls using Tailwind's
    focus:outline-none utility; it must never remove keyboard focus feedback. */
-.focus\\:outline-none:focus {
+[class~="focus:outline-none"]:focus {
   outline: 2px solid var(--accent-primary) !important;
   outline-offset: 3px !important;
 }
@@ -427,7 +427,17 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .app-main {
-    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    padding-bottom: calc(180px + env(safe-area-inset-bottom));
   }
 }
 
+
+
+/* Quiet grounds give each timer workspace a distinct visual anchor. */
+.focus-session-ground {
+  background-image: radial-gradient(ellipse at 50% 42%, var(--card-bg) 0%, transparent 68%);
+}
+
+.focus-soundscape-ground {
+  background-image: radial-gradient(ellipse at 50% 38%, var(--card-bg) 0%, transparent 72%);
+}
