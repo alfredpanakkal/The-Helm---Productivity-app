@@ -542,6 +542,7 @@ header .wrap > div:first-child > div:first-child > svg {
     border-top: 1px solid var(--card-border);
     border-radius: 0;
     background: var(--app-bg);
+    box-shadow: none;
   }
 
   #bottom-dock-nav > div {

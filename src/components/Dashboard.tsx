@@ -456,9 +456,9 @@ export default function Dashboard({
           <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 py-4">
             <p className="text-sm text-[var(--text-secondary)]">
               <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span> sessions
-              <span aria-hidden="true"> · </span>
+              · 
               <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span> level
-              <span aria-hidden="true"> · </span>
+              · 
               <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.streakDays}</span> day streak
             </p>
           </div>

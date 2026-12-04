@@ -89,9 +89,8 @@ jobs:
             --out .taste-skill/consistency
           consistency_status=$?
           if [ "$consistency_status" -ne 0 ]; then
-            # The full-page checker treats the React mount and the centred timer readout
-            # as page-container failures. Both are documented, exact waivers in waivers.json;
-            # all other failures (including the 320px collision check) remain blocking.
+            # Exact waivers cover the React mount, centred timer readout, functional timer-screen
+            # wrapper, and intentionally inset soundscape channel grid; all other findings remain blocking.
             node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
 
