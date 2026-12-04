@@ -120,7 +120,11 @@ jobs:
             process.exit(1);
           }
 
-          const exceptions = findings.filter(isDocumentedAppException).length;
+          const exceptions = new Set(
+            findings
+              .filter(isDocumentedAppException)
+              .map(finding => `${finding.check}|${finding.sel}`)
+          ).size;
           console.log(
             `Consistency checks passed with ${exceptions} documented SPA layout exception(s).`
           );
