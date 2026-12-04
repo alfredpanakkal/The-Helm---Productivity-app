@@ -381,7 +381,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Shared layout and interaction primitives */
-.wrap {
+.wrap,
+.app-content-wrap {
   width: calc(100% - 128px);
   max-width: 1056px;
   margin-inline: auto;
@@ -415,7 +416,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 767px) {
-  .wrap {
+  .wrap,
+  .app-content-wrap {
     width: calc(100% - 32px);
   }
 
