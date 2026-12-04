@@ -425,8 +425,7 @@ input[type="range"]::-moz-range-thumb {
     padding-bottom: calc(220px + env(safe-area-inset-bottom));
   }
 
-  .focus-session-ground,
-  .focus-soundscape-ground {
+  .focus-session-ground {
     padding-bottom: calc(112px + env(safe-area-inset-bottom));
   }
 }
