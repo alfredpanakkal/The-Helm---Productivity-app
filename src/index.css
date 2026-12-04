@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../.agents";
+@source not "../.taste-skill";
 
 @theme {
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -422,7 +424,11 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .app-main {
-    padding-bottom: calc(220px + env(safe-area-inset-bottom));
+    padding-bottom: 0;
+  }
+
+  .app-main > section:last-of-type {
+    margin-bottom: calc(128px + env(safe-area-inset-bottom));
   }
 
   .focus-session-ground {
