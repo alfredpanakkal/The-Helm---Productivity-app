@@ -455,7 +455,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Keep the focus utility accessible even when a component uses focus:outline-none. */
-.focus\\:outline-none:focus {
+.focus\:outline-none:focus {
   outline: 2px solid var(--accent-primary) !important;
   outline-offset: 3px !important;
 }
