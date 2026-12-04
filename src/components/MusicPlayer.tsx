@@ -290,7 +290,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             variant="outline"
             size="sm"
             onClick={stopAllAmbient}
-            className="flex items-center gap-1.5 px-3 py-1 tactile-btn text-[var(--text-primary)] text-xs font-semibold cursor-pointer border border-[var(--input-border)]"
+            className="min-h-11 text-sm"
           >
             <Square className="w-3 h-3 fill-current" />
             Stop sounds
