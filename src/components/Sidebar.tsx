@@ -64,7 +64,7 @@ export default function Sidebar({
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               onClick={() => setCurrentTab(item.id)}
-              className={`min-h-11 gap-2 whitespace-nowrap rounded-md px-2.5 text-xs ${active ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+              className={`min-h-11 gap-2 whitespace-nowrap rounded-md px-2.5 text-sm ${active ? 'font-semibold text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" />
               <span className="hidden xl:inline">{item.label}</span>
