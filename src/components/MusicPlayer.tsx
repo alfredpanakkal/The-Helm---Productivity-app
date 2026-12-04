@@ -408,11 +408,11 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           {/* Channel 2: Forest */}
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.forest > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+              <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]">
                 <Trees className={`w-3.5 h-3.5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-forest" className="cursor-pointer">Forest</label>
               </div>
-              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
+              <span className="text-[13px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
             </div>
             <input
               id="slider-volume-forest"
@@ -432,7 +432,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
                 <Waves className={`w-3.5 h-3.5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-waves" className="cursor-pointer">Ocean</label>
               </div>
-              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
+              <span className="text-[13px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
             </div>
             <input
               id="slider-volume-waves"
@@ -452,7 +452,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
                 <Radio className={`w-3.5 h-3.5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-noise" className="cursor-pointer">Brown noise</label>
               </div>
-              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>
+              <span className="text-[13px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>
             </div>
             <input
               id="slider-volume-noise"
