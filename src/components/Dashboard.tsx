@@ -27,7 +27,6 @@ import { Input } from './ui/input';
 import { Select } from './ui/select';
 
 interface DashboardProps {
-  theme: AppTheme;
   tasks: Task[];
   projects: Project[];
   setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
@@ -59,8 +58,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({
-  theme,
-  tasks,
+    tasks,
   projects,
   setTasks,
   stats,
