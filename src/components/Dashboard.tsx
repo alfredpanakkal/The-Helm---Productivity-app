@@ -161,7 +161,7 @@ export default function Dashboard({
   return (
     <>
       <section id="focus-session-section" className="focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
-        <div className="wrap w-full">
+        <div className="app-content-wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
         <div className="w-full p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
@@ -193,7 +193,7 @@ export default function Dashboard({
 
           {/* Current interval */}
           <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-full">
-            <span className="w-full text-center sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
+            <span className="w-full text-left sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
               {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
             </span>
             <div className="flex items-center gap-2">
