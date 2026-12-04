@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Volume2, VolumeX, CloudRain, Trees, Waves, Radio, Play, Square, Sparkles } from 'lucide-react';
+import { Volume2, VolumeX, CloudRain, Trees, Waves, Radio, Square } from 'lucide-react';
 import { audioEngine } from '../utils/AudioEngine';
 import { Button } from './ui/button';
 
@@ -180,7 +180,7 @@ export default function MusicPlayer({ volumeSettings, setVolumeSettings }: Music
       window.removeEventListener('resize', resizeCanvas);
       resizeObserver.disconnect();
     };
-  }, [isPlaying, theme]);
+  }, [isPlaying]);
 
   const handleVolumeChange = (type: 'master' | 'rain' | 'forest' | 'waves' | 'noise', val: number) => {
     setVolumeSettings(prev => ({ ...prev, [type]: val }));
