@@ -100,7 +100,15 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       ctx.clearRect(0, 0, w, h);
       if (!isPlaying || prefersReducedMotion || document.hidden) {
         ctx.fillStyle = primaryColor;
-        ctx.fillRect(0, h * 0.58, w, Math.max(1, dpr));
+        const baseline = h * 0.58;
+        const gap = 2.5 * dpr;
+        const barWidth = (w / barCount) - gap;
+        for (let i = 0; i < barCount; i++) {
+          const envelope = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(i * 0.48));
+          const barHeight = Math.max(2 * dpr, h * envelope);
+          const x = i * (barWidth + gap) + gap / 2;
+          ctx.fillRect(x, baseline - barHeight, barWidth, barHeight);
+        }
         return;
       }
 
