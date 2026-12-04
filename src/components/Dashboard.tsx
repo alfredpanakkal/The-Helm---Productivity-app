@@ -160,7 +160,7 @@ export default function Dashboard({
 
   return (
     <>
-      <section id="focus-session-section" className="min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
+      <section id="focus-session-section" className="focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
         <div className="wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
@@ -193,7 +193,7 @@ export default function Dashboard({
 
           {/* Current interval */}
           <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-full">
-            <span className="text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
+            <span className="w-full text-center sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
               {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
             </span>
             <div className="flex items-center gap-2">
@@ -215,7 +215,7 @@ export default function Dashboard({
           </div>
 
           {/* Inline Select & Type Focus Target Widget */}
-          <div ref={containerRef} className="w-full max-w-md mx-auto mb-3 relative z-10">
+          <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10">
             <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
             {activeTask ? (
               <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
@@ -383,7 +383,7 @@ export default function Dashboard({
                   >
                     <span 
                       id="digital-clock-display"
-                      className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
+                      className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
                     >
                       {formatTime(timeLeft)}
                     </span>
@@ -450,25 +450,36 @@ export default function Dashboard({
         </div>
       </section>
 
-      <section id="focus-soundscape-section" className="min-h-[100svh] py-16 sm:py-20">
+      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[calc(var(--h,1)*100svh)] py-12 sm:py-16" style={{ "--h": 2 } as React.CSSProperties}>
         <div className="wrap w-full">
-          <div id="dashboard-mini-stats" className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-            <article className="tactile-card p-4 flex items-center gap-3">
-              <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-                <Target className="w-5 h-5" aria-hidden="true" />
+          <div id="dashboard-mini-stats" className="mb-5">
+            <article className="tactile-card p-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
+                  <Target className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs text-[var(--text-secondary)] block">Completed focus sessions</span>
+                  <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
+                </div>
               </div>
-              <div>
-                <span className="text-xs text-[var(--text-secondary)] block">Completed focus sessions</span>
-                <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
+                  <Timer className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs text-[var(--text-secondary)] block">Current level</span>
+                  <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
+                </div>
               </div>
-            </article>
-            <article className="tactile-card p-4 flex items-center gap-3">
-              <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-                <Timer className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <div>
-                <span className="text-xs text-[var(--text-secondary)] block">Current level</span>
-                <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
+              <div className="col-span-2 sm:col-span-1 flex items-center gap-3 min-w-0">
+                <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
+                  <Timer className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs text-[var(--text-secondary)] block">Session length</span>
+                  <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{formatTime(initialDuration)}</span>
+                </div>
               </div>
             </article>
           </div>
