@@ -3,7 +3,7 @@ import React from 'react';
 const base = 'rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--text-primary)]';
 
 export function Card({ className = '', ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <section className={`${base} ${className}`} {...props} />;
+  return <div className={`${base} ${className}`} {...props} />;
 }
 
 export function CardHeader({ className = '', ...props }: React.HTMLAttributes<HTMLDivElement>) {
