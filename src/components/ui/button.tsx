@@ -4,7 +4,7 @@ export type ButtonVariant = 'default' | 'secondary' | 'outline' | 'ghost' | 'des
 export type ButtonSize = 'default' | 'sm' | 'icon';
 
 const variants: Record<ButtonVariant, string> = {
-  default: 'bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)]',
+  default: 'bg-[var(--accent-primary)] text-white hover:brightness-95',
   secondary: 'bg-[var(--card-bg)] text-[var(--text-primary)] hover:bg-[var(--card-bg-hover)]',
   outline: 'border border-[var(--input-border)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--card-bg)]',
   ghost: 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--card-bg)] hover:text-[var(--text-primary)]',
