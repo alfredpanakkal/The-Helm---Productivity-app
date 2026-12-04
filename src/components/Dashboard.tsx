@@ -453,19 +453,17 @@ export default function Dashboard({
 
       <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-12 sm:py-16">
         <div className="wrap w-full">
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 grid grid-cols-2 sm:grid-cols-3 gap-4 border-y border-[var(--card-border)] py-4">
-            <div className="min-w-0">
-              <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
-              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Sessions</span>
-            </div>
-            <div className="min-w-0">
-              <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
-              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Level</span>
-            </div>
-            <div className="col-span-2 sm:col-span-1 min-w-0">
-              <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{formatTime(initialDuration)}</span>
-              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Duration</span>
-            </div>
+          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 border-y border-[var(--card-border)] py-4">
+            <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-[var(--text-secondary)]">
+              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
+              <span>sessions</span>
+              <span aria-hidden="true">·</span>
+              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
+              <span>level</span>
+              <span aria-hidden="true">·</span>
+              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{formatTime(initialDuration)}</span>
+              <span>session length</span>
+            </p>
           </div>
 
 
