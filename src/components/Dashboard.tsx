@@ -461,8 +461,8 @@ export default function Dashboard({
               <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
               <span>level</span>
               <span aria-hidden="true">·</span>
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{formatTime(initialDuration)}</span>
-              <span>session length</span>
+              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.streakDays}</span>
+              <span>day streak</span>
             </p>
           </div>
 
