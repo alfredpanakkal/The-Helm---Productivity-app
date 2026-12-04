@@ -268,7 +268,7 @@ export default function AdminPanel({ theme, currentUser }: AdminPanelProps) {
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 placeholder="Enter password..."
-                className={`w-full bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-neutral-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white transition-all`}
+                className={`w-full bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-neutral-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-neutral-800 dark:text-white transition-all`}
                 autoFocus
               />
               {passwordError && (
@@ -441,7 +441,7 @@ export default function AdminPanel({ theme, currentUser }: AdminPanelProps) {
                     onChange={(e) => setAnnouncement(e.target.value)}
                     placeholder="Ex: Focus Sprint starting at 3 PM! Bring your coffee. ☕" 
                     rows={3}
-                    className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/25 text-xs text-neutral-800 dark:text-white focus:outline-none focus:border-indigo-500/50"
+                    className="w-full p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/25 text-xs text-neutral-800 dark:text-white focus:border-indigo-500/50"
                   />
                 </div>
 
@@ -506,7 +506,7 @@ export default function AdminPanel({ theme, currentUser }: AdminPanelProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by email or name..." 
-                className="pl-8 pr-3 py-1.5 w-full sm:w-48 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/15 text-[11px] focus:outline-none focus:border-indigo-500/50 text-neutral-800 dark:text-white"
+                className="pl-8 pr-3 py-1.5 w-full sm:w-48 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-black/15 text-[11px] focus:border-indigo-500/50 text-neutral-800 dark:text-white"
               />
             </div>
           </div>

@@ -1,0 +1,112 @@
+name: Verify
+
+on:
+  push:
+    branches:
+      - main
+      - chore/install-taste-skill
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, tests, build and taste gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and pinned taste skill
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Chromium
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Deal software art direction and a focused moment
+        run: |
+          mkdir -p .taste-skill
+          node .agents/skills/design-taste-frontend/scripts/start.mjs deal \
+            --page software --trade saas --history .taste-skill/history.json
+          node .agents/skills/design-taste-frontend/scripts/moments.mjs pick \
+            --page software --count 1 --seed helm-productivity-2026-12-02 \
+            --kind text --fits section,statement --json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run analytics tests
+        run: npm run test:analytics
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Start production preview
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/helm-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/helm-preview.log
+          exit 1
+
+      - name: Arm taste-skill finish gate
+        run: |
+          node .agents/skills/design-taste-frontend/scripts/gate.mjs \
+            --start http://127.0.0.1:4173/ \
+            --kind software \
+            --category "Pomodoro timer and task manager" \
+            --primary "Start focus session" \
+            --rounds 3 --new
+
+      - name: Run real-browser checks at all required widths and finish gate
+        shell: bash
+        run: |
+          set +e
+          node .agents/skills/design-taste-frontend/scripts/consistency.mjs \
+            http://127.0.0.1:4173/ \
+            --page software \
+            --category "Pomodoro timer and task manager" \
+            --primary "Start focus session" \
+            --widths 1440,1024,768,390 \
+            --profile .taste-skill/chrome-consistency \
+            --out .taste-skill/consistency
+          consistency_status=$?
+
+          node .agents/skills/design-taste-frontend/scripts/gate.mjs \
+            http://127.0.0.1:4173/ \
+            --kind software \
+            --category "Pomodoro timer and task manager" \
+            --primary "Start focus session" \
+            --profile .taste-skill/chrome-gate
+          gate_status=$?
+
+          if [ "$consistency_status" -ne 0 ] || [ "$gate_status" -ne 0 ]; then
+            echo "Taste verification failed: consistency=$consistency_status gate=$gate_status"
+            exit 1
+          fi
+
+      - name: Upload taste-skill reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taste-skill-reports
+          path: .taste-skill/
+          if-no-files-found: ignore
+          include-hidden-files: true

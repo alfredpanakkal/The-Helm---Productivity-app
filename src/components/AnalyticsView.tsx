@@ -4,499 +4,269 @@
  */
 
 import React from 'react';
-import { 
-  BarChart3, 
-  TrendingUp, 
-  Calendar, 
-  Activity, 
-  Brain, 
-  Clock, 
-  Zap,
-  Sparkles,
-  Info
-} from 'lucide-react';
-import { FocusSession, Task, Project, AppTheme } from '../types';
+import { BarChart3, CalendarDays, Clock3, Target, Zap } from 'lucide-react';
+import { FocusSession, Habit, Task, AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
+import {
+  buildDailyFocusSeconds,
+  buildHeatmapData,
+  buildLast7DaysTrend,
+  DailyFocus,
+  getCompletedFocusSessions,
+  HeatmapDay,
+  getFocusStartWindow
+} from '../utils/analytics';
 
 interface AnalyticsViewProps {
   theme: AppTheme;
   sessions: FocusSession[];
   tasks: Task[];
-  projects: Project[];
+  habits: Habit[];
 }
 
-// Helper to get past date string
-const getPastDateString = (daysAgo: number): string => {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return d.toISOString().split('T')[0];
-};
-
-export default function AnalyticsView({
-  theme,
-  sessions,
-  tasks,
-  projects
-}: AnalyticsViewProps) {
+export default function AnalyticsView({ theme, sessions, tasks, habits }: AnalyticsViewProps) {
   const styles = THEME_MAP[theme];
 
-  // 1. Calculations & Metrics
-  const totalMinutes = React.useMemo(() => {
-    const totalSeconds = sessions
-      .filter(s => !s.abandoned)
-      .reduce((acc, curr) => acc + curr.durationSeconds, 0);
-    return Math.round(totalSeconds / 60);
-  }, [sessions]);
+  // Only completed Pomodoro focus sessions contribute to focus-time analytics.
+  const completedFocusSessions = React.useMemo(
+    () => getCompletedFocusSessions(sessions),
+    [sessions]
+  );
 
-  const completedPomodoros = React.useMemo(() => {
-    return sessions.filter(s => s.type === 'pomodoro' && !s.abandoned).length;
-  }, [sessions]);
+  const totalFocusSeconds = React.useMemo(
+    () => completedFocusSessions.reduce((total, session) => total + session.durationSeconds, 0),
+    [completedFocusSessions]
+  );
 
-  const avgSessionLength = React.useMemo(() => {
-    const completed = sessions.filter(s => !s.abandoned);
-    if (completed.length === 0) return 0;
-    const totalSec = completed.reduce((acc, curr) => acc + curr.durationSeconds, 0);
-    return Math.round((totalSec / completed.length) / 60);
-  }, [sessions]);
+  const totalMinutes = Math.round(totalFocusSeconds / 60);
+  const averageSessionMinutes = completedFocusSessions.length > 0
+    ? Math.round(totalFocusSeconds / completedFocusSessions.length / 60)
+    : null;
 
-  // Daily focus trend for the last 7 days
-  const last7DaysTrend = React.useMemo(() => {
-    const trend = [];
-    for (let i = 6; i >= 0; i--) {
-      const dateStr = getPastDateString(i);
-      const label = new Date(dateStr).toLocaleDateString(undefined, { weekday: 'short' });
-      
-      // Sum up duration in minutes for this day
-      const daySeconds = sessions
-        .filter(s => !s.abandoned && s.startedAt.startsWith(dateStr))
-        .reduce((acc, curr) => acc + curr.durationSeconds, 0);
-      
-      trend.push({
-        label,
-        date: dateStr,
-        minutes: Math.round(daySeconds / 60)
-      });
-    }
-    return trend;
-  }, [sessions]);
+  // Aggregate once by the user's local calendar date; charts share this source.
+  const dailyFocusSeconds = React.useMemo(
+    () => buildDailyFocusSeconds(completedFocusSessions),
+    [completedFocusSessions]
+  );
 
-  // Max minutes in last 7 days for graph scaling
-  const maxTrendMinutes = React.useMemo(() => {
-    const maxVal = Math.max(...last7DaysTrend.map(d => d.minutes));
-    return maxVal > 0 ? maxVal : 50; // default scale
-  }, [last7DaysTrend]);
+  const last7DaysTrend = React.useMemo<DailyFocus[]>(() => {
+    return buildLast7DaysTrend(dailyFocusSeconds);
+  }, [dailyFocusSeconds]);
 
-  // GitHub-style 28-day Activity Heatmap (4 columns of 7 rows)
-  const heatmapData = React.useMemo(() => {
-    const data = [];
-    // 28 days back
-    for (let i = 27; i >= 0; i--) {
-      const dateStr = getPastDateString(i);
-      const daySeconds = sessions
-        .filter(s => !s.abandoned && s.startedAt.startsWith(dateStr))
-        .reduce((acc, curr) => acc + curr.durationSeconds, 0);
-      const mins = Math.round(daySeconds / 60);
-      
-      // Assign density tier: 0, 1, 2, 3, 4
-      let tier = 0;
-      if (mins > 0 && mins <= 25) tier = 1;
-      else if (mins > 25 && mins <= 50) tier = 2;
-      else if (mins > 50 && mins <= 100) tier = 3;
-      else if (mins > 100) tier = 4;
+  const heatmapData = React.useMemo<HeatmapDay[]>(() => {
+    return buildHeatmapData(dailyFocusSeconds);
+  }, [dailyFocusSeconds]);
 
-      data.push({
-        date: dateStr,
-        minutes: mins,
-        tier
-      });
-    }
-    return data;
-  }, [sessions]);
+  const weeklyFocusMinutes = last7DaysTrend.reduce((total, day) => total + day.minutes, 0);
+  const activeFocusDays = last7DaysTrend.filter(day => day.minutes > 0).length;
+  const maxTrendMinutes = Math.max(30, ...last7DaysTrend.map(day => day.minutes));
+  const hasWeeklyActivity = weeklyFocusMinutes > 0;
+  const hasFourWeekActivity = heatmapData.some(day => day.minutes > 0);
 
-  // Focus Score Algorithm (based on user state)
-  const focusScore = React.useMemo(() => {
-    // 1. Completion rate (completed vs total tasks)
-    const completedTasks = tasks.filter(t => t.status === 'done').length;
-    const total = tasks.length;
-    const completionRate = total > 0 ? (completedTasks / total) * 100 : 70; // fallback default
+  // A descriptive start-time pattern is shown only with a useful sample:
+  // at least five completed sessions across at least three separate days.
+  const focusStartWindow = React.useMemo(() => {
+    return getFocusStartWindow(completedFocusSessions);
+  }, [completedFocusSessions]);
 
-    // 2. Average session lengths (target optimal 25m)
-    const lenScore = avgSessionLength > 0 ? Math.min(100, (avgSessionLength / 25) * 100) : 80;
+  const completedTasks = tasks.filter(task => task.status === 'done').length;
+  const tasksBelowEstimate = tasks.filter(task =>
+    task.status === 'done' &&
+    task.estimatedPomodoros > 0 &&
+    task.actualPomodoros < task.estimatedPomodoros
+  ).length;
 
-    // 3. Consistency (how many of the last 7 days had focus)
-    const activeDays = last7DaysTrend.filter(d => d.minutes > 0).length;
-    const consistencyScore = (activeDays / 7) * 100;
+  const insights = [
+    {
+      title: 'Last seven days',
+      text: hasWeeklyActivity
+        ? `You recorded ${weeklyFocusMinutes} focus minutes across ${activeFocusDays} of the last seven days.`
+        : 'No completed focus sessions were recorded in the past seven days.'
+    },
+    {
+      title: 'Most common start window',
+      text: focusStartWindow
+        ? `${focusStartWindow.count} completed sessions started between ${focusStartWindow.start} and ${focusStartWindow.end} across the past four weeks.`
+        : 'A start-time pattern will appear after at least five completed focus sessions across three different days in the past four weeks.'
+    },
+    ...(completedTasks > 0 ? [{
+      title: 'Tasks completed',
+      text: `You have marked ${completedTasks} tasks as done.`
+    }] : []),
+    ...(tasksBelowEstimate > 0 ? [{
+      title: 'Task estimates',
+      text: `${tasksBelowEstimate} completed tasks used fewer focus sessions than estimated. Review those estimates if the difference is useful.`
+    }] : [])
+  ];
 
-    // 4. Distraction Resistance (completed vs abandoned sessions)
-    const totalLogged = sessions.length;
-    const abandoned = sessions.filter(s => s.abandoned).length;
-    const distractionResistance = totalLogged > 0 ? ((totalLogged - abandoned) / totalLogged) * 100 : 90;
+  const chartPoints = last7DaysTrend.map((day, index) => {
+    const x = (index / 6) * 480 + 10;
+    const y = 160 - (day.minutes / maxTrendMinutes) * 120;
+    return { x, y, ...day };
+  });
+  const areaPath = `M ${chartPoints[0].x} 160 ` +
+    chartPoints.map(point => `L ${point.x} ${point.y}`).join(' ') +
+    ` L ${chartPoints[chartPoints.length - 1].x} 160 Z`;
+  const linePath = chartPoints
+    .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
+    .join(' ');
 
-    // Weights: completion×0.35 + sessionLength×0.25 + consistency×0.25 + distractionResistance×0.15
-    const score = Math.round(
-      (completionRate * 0.35) + 
-      (lenScore * 0.25) + 
-      (consistencyScore * 0.25) + 
-      (distractionResistance * 0.15)
-    );
-    
-    return Math.max(10, Math.min(100, score || 70));
-  }, [tasks, sessions, avgSessionLength, last7DaysTrend]);
-
-  // Generate automated Smart Recommendations / Insights
-  const smartInsights = React.useMemo(() => {
-    const list = [];
-
-    // Trend insight
-    const focusWeekTotal = last7DaysTrend.reduce((acc, curr) => acc + curr.minutes, 0);
-    if (focusWeekTotal > 120) {
-      list.push({
-        type: 'success',
-        title: 'Deep Focus Velocity',
-        text: `Outstanding! You focused for ${focusWeekTotal} minutes this past week. Your discipline is high.`
-      });
-    } else {
-      list.push({
-        type: 'info',
-        title: 'Incubate Concentration',
-        text: 'Consider blocking out an undisturbed 25-minute Pomodoro block early tomorrow morning to jump-start momentum.'
-      });
-    }
-
-    // Task completion ratios
-    const completedTasks = tasks.filter(t => t.status === 'done').length;
-    if (completedTasks >= 3) {
-      list.push({
-        type: 'success',
-        title: 'Kanban Mastery',
-        text: `You have successfully shipped ${completedTasks} key objectives. Your task velocity matches peak performance standards.`
-      });
-    }
-
-    // Peak focus interval estimate: Dynamic Circadian Window estimation based on focus session pattern
-    const validSessions = sessions.filter(s => s.type === 'pomodoro' && !s.abandoned);
-    let circadianMessage = 'Based on focus densities, your prime concentration window is identified between 09:00 AM and 11:30 AM.';
-    
-    if (validSessions.length > 0) {
-      // Group sessions by hour of day (0-23)
-      const hourCounts: { [key: number]: number } = {};
-      validSessions.forEach(s => {
-        try {
-          const date = new Date(s.startedAt);
-          if (!isNaN(date.getTime())) {
-            const hour = date.getHours();
-            hourCounts[hour] = (hourCounts[hour] || 0) + 1;
-          }
-        } catch (e) {
-          // ignore parsing error
-        }
-      });
-      
-      // Find peak 3-hour sliding window
-      let peakHourStart = 9; // default starting at 9 AM
-      let maxCountInWindow = 0;
-      
-      for (let h = 0; h < 24; h++) {
-        // sum count for h, (h+1)%24, (h+2)%24
-        const count = (hourCounts[h] || 0) + (hourCounts[(h + 1) % 24] || 0) + (hourCounts[(h + 2) % 24] || 0);
-        if (count > maxCountInWindow) {
-          maxCountInWindow = count;
-          peakHourStart = h;
-        }
-      }
-      
-      if (maxCountInWindow > 0) {
-        const peakHourEnd = (peakHourStart + 3) % 24;
-        
-        const formatHour = (h: number) => {
-          const ampm = h >= 12 ? 'PM' : 'AM';
-          const displayH = h % 12 === 0 ? 12 : h % 12;
-          return `${displayH < 10 ? '0' : ''}${displayH}:00 ${ampm}`;
-        };
-        
-        const startStr = formatHour(peakHourStart);
-        const endStr = formatHour(peakHourEnd);
-        
-        circadianMessage = `Based on focus densities from your successful sessions, your peak circadian energy occurs between ${startStr} and ${endStr}.`;
-      }
-    }
-
-    list.push({
-      type: 'sparkle',
-      title: 'Optimal Circadian window',
-      text: circadianMessage
-    });
-
-    // Estimation check
-    const overEstimatedTasks = tasks.filter(t => t.status === 'done' && t.actualPomodoros < t.estimatedPomodoros);
-    if (overEstimatedTasks.length > 0) {
-      list.push({
-        type: 'warning',
-        title: 'Estimation Offset Alert',
-        text: 'Some completed tasks took fewer intervals than planned. Adjust estimations downward to maintain accuracy.'
-      });
-    }
-
-    return list;
-  }, [tasks, last7DaysTrend, sessions]);
-
-  // Focus score SVG gauge properties
-  const radius = 50;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (focusScore / 100) * circumference;
+  const tierClasses = [
+    'bg-neutral-200 dark:bg-neutral-800',
+    'bg-blue-100 dark:bg-blue-950',
+    'bg-blue-200 dark:bg-blue-900',
+    'bg-blue-400 dark:bg-blue-700',
+    'bg-blue-700 dark:bg-blue-500'
+  ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-32 md:pb-6">
-      
-      {/* LEFT COLUMN: Focus Score & Stats Grid (size 5/12) */}
-      <div className="lg:col-span-5 space-y-6">
-        
-        {/* FOCUS SCORE WIDGET */}
-        <div id="focus-score-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect} flex flex-col items-center text-center`}>
-          <div className="flex items-center gap-2 mb-4">
-            <Brain className="w-5 h-5 text-indigo-400" />
-            <h3 className="font-bold text-sm">Focus Index Rating</h3>
-          </div>
-
-          {/* Glowing Radial Progress Arc */}
-          <div className="relative w-40 h-40 flex items-center justify-center mb-4">
-            <svg className="w-full h-full transform -rotate-90">
-              {/* Back circle */}
-              <circle
-                cx="80"
-                cy="80"
-                r={radius}
-                className="stroke-neutral-500/10 fill-none"
-                strokeWidth="10"
-              />
-              {/* Arc tracker */}
-              <circle
-                cx="80"
-                cy="80"
-                r={radius}
-                className="stroke-indigo-500 fill-none transition-all duration-1000 ease-out"
-                strokeWidth="10"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-                strokeLinecap="round"
-              />
-            </svg>
-            <div className="absolute flex flex-col items-center">
-              <span className="text-4xl font-bold font-mono tracking-tight text-neutral-800 dark:text-white tabular-nums">{focusScore}</span>
-              <span className="text-[10px] uppercase font-mono tracking-widest text-neutral-500 font-semibold mt-0.5">Rating Score</span>
-            </div>
-          </div>
-
-          <div className="space-y-1.5 border-t border-neutral-500/5 pt-4 w-full">
-            <div className="flex justify-between text-xs text-neutral-400">
-              <span>Goal completions:</span>
-              <span className="font-mono font-bold text-neutral-800 dark:text-white tabular-nums">35% weight</span>
-            </div>
-            <div className="flex justify-between text-xs text-neutral-400">
-              <span>Circadian alignment:</span>
-              <span className="font-mono font-bold text-neutral-800 dark:text-white tabular-nums">25% weight</span>
-            </div>
-            <div className="flex justify-between text-xs text-neutral-400">
-              <span>Consistency rating:</span>
-              <span className="font-mono font-bold text-neutral-800 dark:text-white tabular-nums">25% weight</span>
-            </div>
-          </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 pb-24 md:pb-6">
+      <section className="lg:col-span-5 space-y-4" aria-labelledby="analytics-overview-title">
+        <div>
+          <h2 id="analytics-overview-title" className="text-xl font-semibold tracking-tight">Focus overview</h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">Totals are calculated from completed Pomodoro sessions.</p>
         </div>
 
-        {/* METRICS METERS */}
-        <div id="analytics-grid-metrics" className="grid grid-cols-2 gap-4">
-          <div className={`p-4 rounded-xl ${styles.cardBg} flex items-center gap-3`}>
-            <Clock className="w-5 h-5 text-indigo-400 shrink-0" />
-            <div>
-              <span className="text-[10px] text-neutral-500 font-mono uppercase block">Total Time</span>
-              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">{totalMinutes} Mins</span>
+        <div id="analytics-grid-metrics" className="grid grid-cols-2 gap-3">
+          <article className={`tactile-card p-4 flex items-center gap-3 ${styles.cardBg}`}>
+            <Clock3 className="w-5 h-5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <span className="text-xs text-[var(--text-secondary)] block">Focus time</span>
+              <span className="text-lg font-semibold text-[var(--text-primary)] block tabular-nums">{totalMinutes} min</span>
             </div>
-          </div>
+          </article>
 
-          <div className={`p-4 rounded-xl ${styles.cardBg} flex items-center gap-3`}>
-            <Zap className="w-5 h-5 text-amber-500 shrink-0" />
-            <div>
-              <span className="text-[10px] text-neutral-500 font-mono uppercase block">Focus Sessions</span>
-              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">{completedPomodoros} Done</span>
+          <article className={`tactile-card p-4 flex items-center gap-3 ${styles.cardBg}`}>
+            <Zap className="w-5 h-5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <span className="text-xs text-[var(--text-secondary)] block">Completed sessions</span>
+              <span className="text-lg font-semibold text-[var(--text-primary)] block tabular-nums">{completedFocusSessions.length}</span>
             </div>
-          </div>
+          </article>
 
-          <div className={`p-4 rounded-xl ${styles.cardBg} flex items-center gap-3`}>
-            <Activity className="w-5 h-5 text-pink-400 shrink-0" />
-            <div>
-              <span className="text-[10px] text-neutral-500 font-mono uppercase block">Avg Length</span>
-              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">{avgSessionLength} Mins</span>
+          <article className={`tactile-card p-4 flex items-center gap-3 ${styles.cardBg}`}>
+            <Target className="w-5 h-5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <span className="text-xs text-[var(--text-secondary)] block">Average session</span>
+              <span className="text-lg font-semibold text-[var(--text-primary)] block tabular-nums">
+                {averageSessionMinutes === null ? '—' : `${averageSessionMinutes} min`}
+              </span>
             </div>
-          </div>
+          </article>
 
-          <div className={`p-4 rounded-xl ${styles.cardBg} flex items-center gap-3`}>
-            <Calendar className="w-5 h-5 text-emerald-400 shrink-0" />
-            <div>
-              <span className="text-[10px] text-neutral-500 font-mono uppercase block">Active habits</span>
-              <span className="text-md font-bold text-neutral-800 dark:text-white block tabular-nums">3 Systems</span>
+          <article className={`tactile-card p-4 flex items-center gap-3 ${styles.cardBg}`}>
+            <CalendarDays className="w-5 h-5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <span className="text-xs text-[var(--text-secondary)] block">Habits tracked</span>
+              <span className="text-lg font-semibold text-[var(--text-primary)] block tabular-nums">{habits.length}</span>
             </div>
-          </div>
+          </article>
         </div>
 
-      </div>
+        <div className={`tactile-card p-5 ${styles.cardBg}`}>
+          <div className="flex items-center gap-2 mb-2">
+            <BarChart3 className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
+            <h3 className="font-semibold text-sm">How to read these numbers</h3>
+          </div>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Breaks, abandoned sessions and invalid durations are excluded from focus totals. An average is shown only after a completed focus session exists.
+          </p>
+        </div>
+      </section>
 
-      {/* RIGHT COLUMN: Focus Trends, Heatmap & Insights (size 7/12) */}
-      <div className="lg:col-span-7 space-y-6">
-        
-        {/* FOCUS MINUTES TREND (HIGH-FIDELITY HANDCRAFTED RESPONSIVE SVG AREA CHART) */}
-        <div id="focus-trend-panel" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
-          <div className="flex items-center justify-between mb-4 border-b border-neutral-500/5 pb-2">
-            <h3 className="font-bold text-sm flex items-center gap-2">
-              <TrendingUp className="w-4.5 h-4.5 text-indigo-400" />
-              <span>Weekly Focus Minutes</span>
-            </h3>
-            <span className="text-[10px] text-neutral-500 font-mono font-bold">Past 7 Days</span>
+      <section className="lg:col-span-7 space-y-5" aria-label="Focus activity details">
+        <div id="focus-trend-panel" className={`tactile-card p-5 sm:p-6 ${styles.cardBg}`}>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 className="font-semibold text-base">Weekly focus minutes</h3>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">Completed Pomodoro sessions · past seven days</p>
+            </div>
+            <span className="text-sm font-mono tabular-nums text-[var(--text-secondary)]">{weeklyFocusMinutes} min</span>
           </div>
 
-          {/* SVG Area Line Chart */}
-          <div className="w-full h-48 mt-2 relative select-none">
-            <svg viewBox="0 0 500 180" className="w-full h-full overflow-visible">
-              {/* Back grid horizontal lines */}
-              <line x1="0" y1="30" x2="500" y2="30" className="stroke-neutral-500/5" strokeWidth="1" strokeDasharray="3" />
-              <line x1="0" y1="80" x2="500" y2="80" className="stroke-neutral-500/5" strokeWidth="1" strokeDasharray="3" />
-              <line x1="0" y1="130" x2="500" y2="130" className="stroke-neutral-500/5" strokeWidth="1" strokeDasharray="3" />
-              <line x1="0" y1="160" x2="500" y2="160" className="stroke-neutral-500/10" strokeWidth="1" />
-
-              {/* Dynamic Coordinate mapper logic */}
-              {(() => {
-                const points = last7DaysTrend.map((d, idx) => {
-                  const x = (idx / 6) * 480 + 10;
-                  // Map minutes to height (invert coordinate plane: 0 min -> y=160, max -> y=30)
-                  const heightFraction = d.minutes / maxTrendMinutes;
-                  const y = 160 - (heightFraction * 120);
-                  return { x, y, minutes: d.minutes, label: d.label };
-                });
-
-                // Area path string
-                const areaPath = `M ${points[0].x} 160 ` + 
-                                 points.map(p => `L ${p.x} ${p.y}`).join(' ') + 
-                                 ` L ${points[points.length - 1].x} 160 Z`;
-                
-                // Stroke path string
-                const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
-
-                return (
-                  <>
-                    {/* Shadow Area under line */}
-                    <path d={areaPath} className="fill-indigo-500/10 fill-opacity-80" />
-                    
-                    {/* Glowing Accent line */}
-                    <path d={linePath} className="stroke-indigo-500 fill-none" strokeWidth="2.5" strokeLinecap="round" />
-
-                    {/* Node points & labels */}
-                    {points.map((p, idx) => (
-                      <g key={idx}>
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r="4"
-                          className="fill-indigo-500 stroke-[#fafaf8] dark:stroke-[#18181c]"
-                          strokeWidth="2"
-                        />
-                        {/* Data values displayed above nodes */}
-                        {p.minutes > 0 && (
-                          <text
-                            x={p.x}
-                            y={p.y - 10}
-                            textAnchor="middle"
-                            className="fill-indigo-600 dark:fill-indigo-300 font-mono text-[9px] font-bold"
-                          >
-                            {p.minutes}m
-                          </text>
-                        )}
-                        {/* X-axis Weekday labels */}
-                        <text
-                          x={p.x}
-                          y="176"
-                          textAnchor="middle"
-                          className="fill-neutral-500 font-mono text-[9px] font-bold uppercase"
-                        >
-                          {p.label}
-                        </text>
-                      </g>
-                    ))}
-                  </>
-                );
-              })()}
-            </svg>
-          </div>
+          {hasWeeklyActivity ? (
+            <div className="w-full h-48 relative select-none">
+              <svg viewBox="0 0 500 180" className="w-full h-full" role="img" aria-label="Line chart showing daily completed focus minutes for the past seven days">
+                <line x1="0" y1="30" x2="500" y2="30" className="stroke-neutral-200 dark:stroke-neutral-700" strokeWidth="1" />
+                <line x1="0" y1="80" x2="500" y2="80" className="stroke-neutral-200 dark:stroke-neutral-700" strokeWidth="1" />
+                <line x1="0" y1="130" x2="500" y2="130" className="stroke-neutral-200 dark:stroke-neutral-700" strokeWidth="1" />
+                <line x1="0" y1="160" x2="500" y2="160" className="stroke-neutral-300 dark:stroke-neutral-600" strokeWidth="1" />
+                <path d={areaPath} className="fill-blue-500/10" />
+                <path d={linePath} className="stroke-blue-700 dark:stroke-blue-400 fill-none" strokeWidth="2.5" strokeLinecap="round" />
+                {chartPoints.map(point => (
+                  <g key={point.date}>
+                    <circle cx={point.x} cy={point.y} r="4" className="fill-blue-700 dark:fill-blue-400" />
+                    {point.minutes > 0 && (
+                      <text x={point.x} y={point.y - 10} textAnchor="middle" className="fill-[var(--text-primary)] font-mono text-[9px]">
+                        {point.minutes}m
+                      </text>
+                    )}
+                    <text x={point.x} y="176" textAnchor="middle" className="fill-neutral-500 font-mono text-[9px]">
+                      {point.label}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            </div>
+          ) : (
+            <div className="min-h-40 flex flex-col items-center justify-center text-center px-4">
+              <p className="text-sm font-medium text-[var(--text-primary)]">No focus sessions this week</p>
+              <p className="text-sm text-[var(--text-secondary)] mt-1">Complete a Pomodoro session to add activity to this chart.</p>
+            </div>
+          )}
         </div>
 
-        {/* GITHUB STYLE ACTIVITY HEATMAP (28 days back) */}
-        <div id="activity-heatmap-panel" className={`p-6 rounded-2xl ${styles.cardBg}`}>
-          <div className="flex items-center justify-between mb-4 border-b border-neutral-500/5 pb-2">
-            <h3 className="font-bold text-sm flex items-center gap-2">
-              <Calendar className="w-4.5 h-4.5 text-emerald-400" />
-              <span>4-Week Activity Heatmap</span>
-            </h3>
-            <span className="text-[10px] text-neutral-500 font-mono font-bold">28 Days Matrix</span>
-          </div>
-
-          <div className="flex flex-col items-center justify-center p-2.5">
-            {/* Grid of 28 boxes: 4 columns of 7 days (representing weeks) */}
-            <div className="grid grid-flow-col grid-rows-7 gap-2">
-              {heatmapData.map((day, idx) => {
-                // Tier colors
-                const tierColors = [
-                  'bg-neutral-500/5 hover:bg-neutral-500/10',                       // Tier 0
-                  'bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/40', // Tier 1
-                  'bg-indigo-100 dark:bg-indigo-800/40 border border-indigo-200 dark:border-indigo-700/30 hover:bg-indigo-200 dark:hover:bg-indigo-700/40', // Tier 2
-                  'bg-indigo-400 dark:bg-indigo-600/70 border border-indigo-300 dark:border-indigo-500/30 hover:bg-indigo-500 dark:hover:bg-indigo-500/70', // Tier 3
-                  'bg-indigo-600 dark:bg-indigo-500 border border-indigo-500 dark:border-indigo-400/30 shadow-[0_0_10px_rgba(99,102,241,0.2)] dark:shadow-[0_0_10px_rgba(99,102,241,0.4)]' // Tier 4
-                ];
-
-                return (
-                  <div
-                    id={`heatmap-node-${idx}`}
-                    key={day.date}
-                    className={`w-5.5 h-5.5 rounded-md transition-transform duration-200 hover:scale-110 cursor-help ${tierColors[day.tier]}`}
-                    title={`${day.date}: ${day.minutes} Focus Minutes`}
-                  />
-                );
-              })}
+        <div id="activity-heatmap-panel" className={`tactile-card p-5 sm:p-6 ${styles.cardBg}`}>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 className="font-semibold text-base">Four-week activity</h3>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">Daily completed focus minutes</p>
             </div>
-
-            {/* Legend footer */}
-            <div className="flex items-center gap-2.5 mt-5 text-[10px] font-mono text-neutral-500">
-              <span>Less</span>
-              <div className="w-3 h-3 rounded-sm bg-neutral-500/10"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-50 dark:bg-indigo-950/40"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-100 dark:bg-indigo-800/40"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-400 dark:bg-indigo-600/70"></div>
-              <div className="w-3 h-3 rounded-sm bg-indigo-600 dark:bg-indigo-500"></div>
-              <span>More</span>
-            </div>
-          </div>
-        </div>
-
-        {/* SMART COGNITIVE INSIGHTS */}
-        <div id="smart-insights-panel" className={`p-6 rounded-2xl ${styles.cardBg}`}>
-          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
-            <Sparkles className="w-4.5 h-4.5 text-pink-400" />
-            <h3 className="font-bold text-sm">Circadian Insights</h3>
+            <span className="text-sm font-mono text-[var(--text-secondary)]">28 days</span>
           </div>
 
-          <div className="space-y-3.5">
-            {smartInsights.map((ins, idx) => (
-              <div key={idx} className="flex gap-3.5 items-start p-3 bg-neutral-100/60 dark:bg-black/10 rounded-xl border border-neutral-200 dark:border-neutral-500/5">
-                <div className="mt-0.5 shrink-0">
-                  <Info className="w-4.5 h-4.5 text-indigo-400" />
+          {hasFourWeekActivity ? (
+            <>
+              <div className="flex justify-center py-2">
+                <div className="grid grid-flow-col grid-rows-7 gap-2" role="group" aria-label="Daily focus activity for the past 28 days">
+                  {heatmapData.map(day => (
+                    <div
+                      key={day.date}
+                      className={`w-5 h-5 rounded-sm ${tierClasses[day.tier]}`}
+                      title={`${day.date}: ${day.minutes} focus minutes`}
+                      aria-label={`${day.date}: ${day.minutes} focus minutes`}
+                    />
+                  ))}
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">{ins.title}</h4>
-                  <p className="text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400 mt-0.5">{ins.text}</p>
-                </div>
+              </div>
+              <div className="flex items-center justify-center gap-2 mt-4 text-xs text-[var(--text-secondary)]">
+                <span>Less</span>
+                {tierClasses.map((tierClass, index) => (
+                  <span key={index} className={`w-3 h-3 rounded-sm ${tierClass}`} aria-hidden="true" />
+                ))}
+                <span>More</span>
+              </div>
+            </>
+          ) : (
+            <div className="min-h-32 flex flex-col items-center justify-center text-center px-4">
+              <p className="text-sm font-medium text-[var(--text-primary)]">No activity in the past four weeks</p>
+              <p className="text-sm text-[var(--text-secondary)] mt-1">Your daily history will appear here after completed focus sessions.</p>
+            </div>
+          )}
+        </div>
+
+        <div id="smart-insights-panel" className={`tactile-card p-5 sm:p-6 ${styles.cardBg}`}>
+          <h3 className="font-semibold text-base mb-4">Activity notes</h3>
+          <div className="space-y-4">
+            {insights.map(insight => (
+              <div key={insight.title} className="border-l-2 border-[var(--accent-primary)] pl-3">
+                <h4 className="text-sm font-semibold text-[var(--text-primary)]">{insight.title}</h4>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)] mt-1">{insight.text}</p>
               </div>
             ))}
           </div>
         </div>
-
-      </div>
+      </section>
     </div>
   );
 }
