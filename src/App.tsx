@@ -25,7 +25,6 @@ import {
 
 import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode, AppTheme } from './types';
 import { loadState, saveState, getCleanState } from './utils/appState';
-import { THEME_MAP } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
 
 // Firebase imports
@@ -843,7 +842,6 @@ export default function App() {
     document.documentElement.setAttribute('data-font', activeFont);
   }, [activeTheme, activeFont]);
 
-  const styles = THEME_MAP[activeTheme] || THEME_MAP['slate'];
 
   // Define if the user is classified as Admin
   const isAdmin = currentUser && currentUser.email === 'yoursalfred@gmail.com';
