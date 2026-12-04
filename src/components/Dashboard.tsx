@@ -21,6 +21,10 @@ import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { Input } from './ui/input';
+import { Select } from './ui/select';
 
 interface DashboardProps {
   theme: AppTheme;
@@ -161,7 +165,7 @@ export default function Dashboard({
   return (
     <>
       <section id="focus-session-section" className="focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
-        <div className="app-content-wrap w-full">
+        <div className="wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
         <div className="w-full p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
@@ -181,7 +185,7 @@ export default function Dashboard({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
-          className="tactile-card w-full p-5 sm:p-7 lg:p-8 flex flex-col items-center text-center relative overflow-hidden"
+          className="relative w-full overflow-hidden"
         >
           {/* Dynamic Progress indicator bar in background header */}
           <div className="absolute top-0 left-0 right-0 h-1 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
@@ -191,26 +195,28 @@ export default function Dashboard({
             ></div>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-4 lg:gap-8">
+            <div className="min-w-0 flex flex-col gap-6">
           {/* Current interval */}
-          <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-full">
-            <span className="w-full text-left sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
-              {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
+          <div className="mt-2 flex w-full flex-col items-start gap-3">
+            <span className="w-full text-left text-sm font-medium text-[var(--text-primary)]">
+              {mode === 'pomodoro' ? 'Focus session' : mode === 'shortBreak' ? 'Short break' : 'Long break'}
             </span>
             <div className="flex items-center gap-2">
               <label htmlFor="timer-mode-select" className="text-xs font-medium text-[var(--text-secondary)]">Session type</label>
-              <select
+              <Select
                 id="timer-mode-select"
                 value={mode}
                 onChange={(event) => {
                   pauseTimer();
                   setMode(event.target.value as TimerMode);
                 }}
-                className="tactile-input min-h-[44px] w-40 px-3 text-sm text-[var(--text-primary)]"
+                className="w-44"
               >
                 <option value="pomodoro">Focus</option>
                 <option value="shortBreak">Short break</option>
                 <option value="longBreak">Long break</option>
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -218,7 +224,7 @@ export default function Dashboard({
           <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10">
             <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
             {activeTask ? (
-              <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
+              <Card className="flex w-full items-center justify-between gap-3 px-4 py-2.5 bg-[var(--input-bg)]">
                 <div className="flex items-center gap-2 truncate text-left">
                   <Briefcase className="w-4 h-4 shrink-0 text-[var(--text-primary)]" />
                   <div className="truncate">
@@ -238,7 +244,7 @@ export default function Dashboard({
                   </span>
                   <button 
                     onClick={() => setSelectedTaskId('')} 
-                    className="p-1 rounded-full tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="size-11 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     type="button"
                     aria-label="Clear selected task"
                     title="Clear selected task"
@@ -246,12 +252,12 @@ export default function Dashboard({
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </div>
+              </Card>
             ) : (
               <div className="relative w-full">
                 <div className="flex items-center gap-2 px-3 py-1.5 min-h-[44px] tactile-input">
                   <Target className="w-3.5 h-3.5 text-[var(--text-secondary)] ml-1 shrink-0" />
-                  <input
+                  <Input
                     id="focus-task-select"
                     type="text"
                     value={taskInputText}
@@ -262,7 +268,7 @@ export default function Dashboard({
                     onFocus={() => setShowSuggestions(true)}
                     aria-label="Choose or create a focus task"
                     placeholder="Choose or create a task"
-                    className="w-full min-h-[44px] bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
+                    className="min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:outline-0"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         handleCreateQuickTask();
@@ -274,7 +280,7 @@ export default function Dashboard({
                       type="button"
                       aria-label="Clear task search"
                       onClick={() => setTaskInputText('')} 
-                      className="p-1 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
+                      className="size-11 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -292,7 +298,7 @@ export default function Dashboard({
                 
                 {/* Dropdown suggestions */}
                 {showSuggestions && (
-                  <div className="absolute z-30 left-0 right-0 mt-2 max-h-52 overflow-y-auto tactile-card bg-[var(--card-bg)] text-left text-xs divide-y divide-[var(--input-border)]">
+                  <div className="absolute z-30 left-0 right-0 mt-2 max-h-52 overflow-y-auto rounded-md border border-[var(--card-border)] bg-[var(--card-bg)] text-left text-sm">
                     {taskInputText.trim() && (
                       <button
                         onClick={handleCreateQuickTask}
@@ -331,7 +337,7 @@ export default function Dashboard({
                         })
                     ) : (
                       !taskInputText.trim() && (
-                        <div className="px-4 py-3 text-[var(--text-secondary)] italic text-center font-mono">
+                        <div className="px-4 py-3 text-[var(--text-secondary)] text-center">
                           No active tasks found. Type to start a new one!
                         </div>
                       )
@@ -341,9 +347,10 @@ export default function Dashboard({
               </div>
             )}
           </div>
-
+            </div>
+            <div className="flex min-w-0 flex-col items-center justify-center gap-4 md:items-start">
           {/* Circular Timer Ring with Subtle Breathing Animation */}
-          <div className="my-2 sm:my-3 flex items-center justify-center relative w-full">
+          <div className="my-2 sm:my-3 flex w-full items-center justify-center md:justify-start relative">
             <motion.div 
               className="relative flex items-center justify-center w-52 h-52 sm:w-64 sm:h-64 lg:w-72 lg:h-72 rounded-full"
             >
@@ -383,7 +390,7 @@ export default function Dashboard({
                   >
                     <span 
                       id="digital-clock-display"
-                      className="text-xl font-semibold tracking-tight tabular-nums block font-mono leading-none text-[var(--text-primary)]"
+                      className="block font-mono text-4xl sm:text-5xl font-semibold leading-none tracking-tight tabular-nums text-[var(--text-primary)]"
                     >
                       {formatTime(timeLeft)}
                     </span>
@@ -395,56 +402,63 @@ export default function Dashboard({
           </div>
 
           {/* Timer Controls */}
-          <div className="flex items-center gap-3 sm:gap-4 mt-2 sm:mt-3 mb-1">
-            <button
+          <div className="mt-2 mb-1 flex w-full items-center justify-center gap-3 sm:gap-4 md:justify-start">
+            <Button
               id="btn-timer-reset"
               onClick={resetTimer}
-              className="min-h-[44px] min-w-[44px] p-2.5 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              variant="outline"
+              size="icon"
+              className="text-[var(--text-secondary)]"
               type="button"
               aria-label="Reset timer"
               title="Reset timer"
             >
               <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
+            </Button>
 
             {isRunning ? (
-              <button
+              <Button
                 id="btn-timer-pause"
                 onClick={pauseTimer}
-                className="h-11 min-h-[44px] px-5 py-0 tactile-btn-primary text-sm cursor-pointer"
+                size="default"
+                className="min-w-36 text-sm"
                 type="button"
                 aria-label="Pause timer"
                 title="Pause"
               >
                 <Pause className="w-5 h-5 fill-current" />
                 <span>Pause</span>
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 id="btn-timer-start"
                 onClick={startTimer}
-                className="p-3.5 sm:p-4 tactile-btn-primary cursor-pointer"
+                size="default"
+                className="min-w-36 text-sm"
                 type="button"
                 aria-label="Start focus session"
                 title="Start focus"
               >
                 <Play className="w-5 h-5 fill-current" />
                 <span>Start focus</span>
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               id="btn-timer-skip"
               onClick={skipTimer}
-              className="p-2.5 sm:p-3 tactile-btn text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              variant="outline"
+              size="icon"
+              className="text-[var(--text-secondary)]"
               type="button"
               aria-label="Skip this interval"
               title="Skip this interval"
             >
               <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
+            </Button>
           </div>
-
+            </div>
+          </div>
         </motion.div>
           </div>
         </div>
