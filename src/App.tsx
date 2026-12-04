@@ -1034,6 +1034,8 @@ export default function App() {
                 </div>
               </section>
             )}
+
+            <div className="h-28 md:hidden" aria-hidden="true" />
           </main>
 
         </div>
