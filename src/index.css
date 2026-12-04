@@ -438,7 +438,13 @@ input[type="range"]::-moz-range-thumb {
 }
 
 html {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
 }
 
 .app-page-section {
