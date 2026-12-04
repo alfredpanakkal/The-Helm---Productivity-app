@@ -19,6 +19,8 @@ import {
 import { AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import { audioEngine } from '../utils/AudioEngine';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
 
 interface MusicPlayerProps {
   theme: AppTheme;
@@ -271,28 +273,30 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
   };
 
   return (
-    <section id="music-player-panel" className="tactile-card p-4 sm:p-5">
+    <Card id="music-player-panel" className="p-5 sm:p-6">
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-full tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
             <Music4 className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus Soundscape</h2>
-            <p className="text-[10px] text-[var(--text-secondary)]">Procedural synthesizer — 100% offline</p>
+            <h2 className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus soundscape</h2>
+            <p className="text-[10px] text-[var(--text-secondary)]">Mix rain, forest, waves and brown noise.</p>
           </div>
         </div>
         {isPlaying ? (
-          <button
+          <Button
             id="music-stop-btn"
+            variant="outline"
+            size="sm"
             onClick={stopAllAmbient}
             className="flex items-center gap-1.5 px-3 py-1 tactile-btn text-[var(--text-primary)] text-xs font-semibold cursor-pointer border border-[var(--input-border)]"
           >
             <Square className="w-3 h-3 fill-current" />
-            Stop Synth
-          </button>
+            Stop sounds
+          </Button>
         ) : (
-          <span className="text-[10px] sm:text-xs text-[var(--text-secondary)] flex items-center gap-1.5 font-mono">
+          <span className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
             <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)]"></span> IDLE
           </span>
         )}
@@ -374,7 +378,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-[var(--text-primary)]" /> : <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
               <label htmlFor="slider-volume-master" className="cursor-pointer">Master volume</label>
             </div>
-            <span className="text-[11px] font-mono font-bold text-[var(--text-primary)] tabular-nums">{volumeSettings.master}%</span>
+            <span className="text-[13px] font-medium text-[var(--text-primary)] tabular-nums">{volumeSettings.master}%</span>
           </div>
           <input
             id="slider-volume-master"
@@ -383,7 +387,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             max="100"
             value={volumeSettings.master}
             onChange={(e) => handleVolumeChange('master', parseInt(e.target.value))}
-            className="w-full cursor-pointer"
+            className="mixer-range w-full cursor-pointer"
           />
         </div>
 
@@ -396,7 +400,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
                 <CloudRain className={`w-3.5 h-3.5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-rain" className="cursor-pointer">Rain</label>
               </div>
-              <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
+              <span className="text-[13px] text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
             </div>
             <input
               id="slider-volume-rain"
@@ -470,6 +474,6 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
         </div>
       </div>
-    </section>
+    </Card>
   );
 }
