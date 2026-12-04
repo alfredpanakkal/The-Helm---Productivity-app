@@ -164,7 +164,7 @@ export default function Dashboard({
 
   return (
     <>
-      <section id="focus-session-section" className="focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
+      <section id="focus-session-section" className="app-page-section focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
         <div className="wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
@@ -174,6 +174,7 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-sm">{announcement}</span>
         </div>
       )}
+          <div className="hero-text">
           <div className="mb-5">
             <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
             <p className="text-sm text-[var(--text-secondary)] mt-2">Set a session, choose a task, and begin.</p>
@@ -195,10 +196,44 @@ export default function Dashboard({
             ></div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-4 lg:gap-8">
+          <div
+            role="group"
+            aria-label="Timer mode"
+            className="mb-6 hidden min-h-28 grid-cols-3 overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] md:grid"
+          >
+            <Button
+              variant="ghost"
+              aria-pressed={mode === 'pomodoro'}
+              onClick={() => { pauseTimer(); setMode('pomodoro'); }}
+              className={`min-h-28 w-full flex-col gap-2 rounded-none border-r border-[var(--card-border)] text-center ${mode === 'pomodoro' ? 'font-semibold text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
+            >
+              <span className="text-lg">Focus</span>
+              <span className="text-sm font-normal">Work interval</span>
+            </Button>
+            <Button
+              variant="ghost"
+              aria-pressed={mode === 'shortBreak'}
+              onClick={() => { pauseTimer(); setMode('shortBreak'); }}
+              className={`min-h-28 w-full flex-col gap-2 rounded-none border-r border-[var(--card-border)] text-center ${mode === 'shortBreak' ? 'font-semibold text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
+            >
+              <span className="text-lg">Short break</span>
+              <span className="text-sm font-normal">Recovery</span>
+            </Button>
+            <Button
+              variant="ghost"
+              aria-pressed={mode === 'longBreak'}
+              onClick={() => { pauseTimer(); setMode('longBreak'); }}
+              className={`min-h-28 w-full flex-col gap-2 rounded-none text-center ${mode === 'longBreak' ? 'font-semibold text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
+            >
+              <span className="text-lg">Long break</span>
+              <span className="text-sm font-normal">Extended recovery</span>
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="min-w-0 flex flex-col gap-6">
           {/* Current interval */}
-          <div className="mt-2 flex w-full flex-col items-start gap-3">
+          <div className="mt-2 flex w-full flex-col items-start gap-3 md:hidden">
             <span className="w-full text-left text-sm font-medium text-[var(--text-primary)]">
               {mode === 'pomodoro' ? 'Focus session' : mode === 'shortBreak' ? 'Short break' : 'Long break'}
             </span>
@@ -352,7 +387,7 @@ export default function Dashboard({
           {/* Circular Timer Ring with Subtle Breathing Animation */}
           <div className="my-2 sm:my-3 flex w-full items-center justify-center md:justify-start relative">
             <motion.div 
-              className="relative flex items-center justify-center w-52 h-52 sm:w-64 sm:h-64 lg:w-72 lg:h-72 rounded-full"
+              className="relative flex items-center justify-center w-72 h-72 sm:w-80 sm:h-80 md:w-64 md:h-64 lg:w-[336px] lg:h-[336px] rounded-full min-[360px]:translate-x-1.5 md:translate-x-0 lg:-translate-x-6"
             >
               {/* SVG Radial Progress Ring */}
               <svg className="absolute w-full h-full -rotate-90 transform p-3 sm:p-4" viewBox="0 0 200 200">
@@ -390,7 +425,7 @@ export default function Dashboard({
                   >
                     <span 
                       id="digital-clock-display"
-                      className="block font-mono text-4xl sm:text-5xl font-semibold leading-none tracking-tight tabular-nums text-[var(--text-primary)]"
+                      className="block font-mono text-lg md:text-2xl font-semibold leading-none tracking-tight tabular-nums text-[var(--text-primary)]"
                     >
                       {formatTime(timeLeft)}
                     </span>
@@ -406,7 +441,7 @@ export default function Dashboard({
             <Button
               id="btn-timer-reset"
               onClick={resetTimer}
-              variant="outline"
+              variant="ghost"
               size="icon"
               className="text-[var(--text-secondary)]"
               type="button"
@@ -440,7 +475,7 @@ export default function Dashboard({
                 title="Start focus session"
               >
                 <Play className="w-5 h-5 fill-current" />
-                <span>Start focus</span>
+                <span>Start focus session</span>
               </Button>
             )}
 
@@ -465,19 +500,23 @@ export default function Dashboard({
 
       </section>
 
-      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-12 sm:py-16">
+      <section id="focus-soundscape-section" className="app-page-section focus-soundscape-ground min-h-[100svh] pt-10 pb-8 sm:pt-12 sm:pb-10">
         <div className="wrap w-full">
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 border-y border-[var(--card-border)] py-4">
-            <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-[var(--text-secondary)]">
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
-              <span>sessions</span>
-              <span aria-hidden="true">·</span>
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
-              <span>level</span>
-              <span aria-hidden="true">·</span>
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.streakDays}</span>
-              <span>day streak</span>
-            </p>
+          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 py-4">
+            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm text-[var(--text-secondary)]">
+              <span className="inline-flex items-baseline gap-2">
+                <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
+                <span>sessions</span>
+              </span>
+              <span className="inline-flex items-baseline gap-2">
+                <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
+                <span>level</span>
+              </span>
+              <span className="inline-flex items-baseline gap-2">
+                <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.streakDays}</span>
+                <span>day streak</span>
+              </span>
+            </div>
           </div>
 
 
@@ -492,12 +531,14 @@ export default function Dashboard({
               <BellRing className="w-4 h-4" aria-hidden="true" />
               <span>Completion sound: <span className="font-medium text-[var(--text-primary)] capitalize">{settings.activeSoundPreset}</span></span>
             </div>
-            <button
+            <Button
               id="btn-test-alert"
+              variant="ghost"
+              size="default"
               type="button"
               aria-label="Test completion sound"
               onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
-              className="min-h-[44px] px-4 tactile-btn text-sm cursor-pointer"
+              className="min-h-11 text-sm"
             >
               Test sound
             </button>
