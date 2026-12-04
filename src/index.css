@@ -520,6 +520,10 @@ header .wrap > div:first-child > div:first-child > svg {
     overflow-x: hidden;
     overflow-y: auto;
   }
+
+  header {
+    position: fixed;
+  }
 }
 
 /* A full-width mobile bar keeps all six controls inside the page gutter. */
