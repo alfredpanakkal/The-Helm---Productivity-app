@@ -66,6 +66,7 @@ export default function Sidebar({
               key={item.id}
               type="button"
               aria-label={item.label}
+              title={item.label}
               aria-current={isActive ? 'page' : undefined}
               onClick={() => setCurrentTab(item.id)}
               className={`flex min-h-[44px] min-w-[44px] justify-center items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold transition-all cursor-pointer md:w-full md:min-w-0 md:justify-start md:rounded-lg md:px-3 md:py-2.5 md:text-sm ${

@@ -446,3 +446,133 @@ input[type="range"]::-moz-range-thumb {
 .focus-soundscape-ground {
   background-image: radial-gradient(ellipse at 50% 38%, var(--card-bg) 0%, transparent 72%);
 }
+
+
+/* Responsive shell corrections for the HELM app workspace. */
+.wrap,
+.app-content-wrap {
+  max-width: 1280px;
+}
+
+/* Keep the focus utility accessible even when a component uses focus:outline-none. */
+.focus\\:outline-none:focus {
+  outline: 2px solid var(--accent-primary) !important;
+  outline-offset: 3px !important;
+}
+
+/* The desktop navigation is an icon rail; the workspace remains centred on the viewport. */
+@media (min-width: 768px) {
+  #bottom-dock-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 64px;
+    height: 100vh;
+    translate: none;
+    transform: none;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 24px 8px;
+    border-right: 1px solid var(--card-border);
+    background: var(--app-bg);
+  }
+
+  #bottom-dock-nav > div {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #bottom-dock-nav button {
+    display: inline-flex;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  #bottom-dock-nav button span {
+    display: none;
+  }
+
+  #bottom-dock-nav button[aria-current="page"] {
+    box-shadow: none;
+  }
+}
+
+/* A full-width mobile bar keeps all six controls inside the page gutter. */
+@media (max-width: 767px) {
+  #bottom-dock-nav {
+    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 16px;
+    width: auto;
+    translate: none;
+    transform: none;
+    padding: 0;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    background: var(--card-bg);
+  }
+
+  #bottom-dock-nav > div {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #bottom-dock-nav button {
+    display: inline-flex;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+  }
+
+  #pomodoro-timer-card button[aria-label="Clear selected task"],
+  #pomodoro-timer-card button[aria-label="Clear task search"],
+  #pomodoro-timer-card button[aria-label="Hide task suggestions"],
+  #pomodoro-timer-card button[aria-label="Show task suggestions"] {
+    display: inline-flex;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app-main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .app-main > section:last-of-type {
+    margin-bottom: 0;
+  }
+}
