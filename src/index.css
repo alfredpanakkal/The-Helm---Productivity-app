@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @source not "../.agents";
 @source not "../.taste-skill";
+@source not "../about.txt";
 
 @theme {
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -426,6 +427,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* Shared layout and interaction primitives */
 .wrap {
+  position: relative;
   width: calc(100% - 128px);
   max-width: 1280px;
   margin-inline: auto;
@@ -435,8 +437,14 @@ input[type="range"]::-moz-range-thumb {
   padding-bottom: 24px;
 }
 
+html {
+  scroll-snap-type: y mandatory;
+}
+
 .app-page-section {
   scroll-margin-top: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .skip-link {
@@ -498,4 +506,14 @@ input[type="range"]::-moz-range-thumb {
 .focus-session-ground,
 .focus-soundscape-ground {
   background-image: none;
+}
+
+/* Keep the copied counter-roll moment legible at the app's 20px stat scale. */
+.mo-cr__col {
+  height: 1.5em !important;
+  min-height: 1.5em !important;
+  line-height: 1.5em !important;
+}
+.mo-cr__col > span {
+  line-height: 1.5em !important;
 }
