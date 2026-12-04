@@ -313,6 +313,9 @@ input[type="range"]::-moz-range-thumb {
 
 @layer base {
   body {
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -383,10 +386,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Shared layout and interaction primitives */
-.wrap,
-.app-content-wrap {
+.wrap {
   width: calc(100% - 128px);
-  max-width: 1056px;
+  max-width: 1280px;
   margin-inline: auto;
 }
 
@@ -418,17 +420,13 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (max-width: 767px) {
-  .wrap,
-  .app-content-wrap {
+  .wrap {
     width: calc(100% - 32px);
   }
 
   .app-main {
-    padding-bottom: 0;
-  }
-
-  .app-main > section:last-of-type {
-    margin-bottom: calc(128px + env(safe-area-inset-bottom));
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    overflow: visible;
   }
 
   .focus-session-ground {
