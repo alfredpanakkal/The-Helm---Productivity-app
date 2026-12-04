@@ -448,24 +448,25 @@ export default function Dashboard({
         </motion.div>
           </div>
         </div>
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--card-border)] pt-4">
+
+      </section>
+
+      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-12 sm:py-16">
+        <div className="wrap w-full">
+          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 grid grid-cols-2 sm:grid-cols-3 gap-4 border-y border-[var(--card-border)] py-4">
             <div className="min-w-0">
               <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
-              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Completed focus sessions</span>
+              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Sessions</span>
             </div>
             <div className="min-w-0">
               <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
-              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Current level</span>
+              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Level</span>
             </div>
-            <div className="min-w-0">
+            <div className="col-span-2 sm:col-span-1 min-w-0">
               <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{formatTime(initialDuration)}</span>
-              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Session length</span>
+              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Duration</span>
             </div>
           </div>
-      </section>
-
-      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[calc(var(--h,1)*100svh)] py-12 sm:py-16" style={{ "--h": 2 } as React.CSSProperties}>
-        <div className="wrap w-full">
 
 
           <MusicPlayer
