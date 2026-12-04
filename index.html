@@ -40,7 +40,10 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/assets/moments/moments.js"></script>
     <script type="module" src="/src/main.tsx"></script>
+    <script type="module">
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await import('/assets/moments/moments.js');
+    </script>
   </body>
 </html>
