@@ -192,7 +192,7 @@ export default function Dashboard({
           </div>
 
           {/* Current interval */}
-          <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-[calc(100%+2.5rem)] -ml-5 sm:w-[calc(100%+3.5rem)] sm:-ml-7 lg:w-[calc(100%+4rem)] lg:-ml-8">
+          <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-[calc(100%+2.5rem)] -ml-5 mr-auto sm:w-[calc(100%+3.5rem)] sm:-ml-7 lg:w-[calc(100%+4rem)] lg:-ml-8">
             <span className="w-full text-left sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
               {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
             </span>

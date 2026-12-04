@@ -385,8 +385,8 @@ input[type="range"]::-moz-range-thumb {
 /* Shared layout and interaction primitives */
 .wrap,
 .app-content-wrap {
-  width: calc(100% - 128px);
-  max-width: 1056px;
+  width: calc(100% - 144px);
+  max-width: 1280px;
   margin-inline: auto;
 }
 
@@ -449,16 +449,8 @@ input[type="range"]::-moz-range-thumb {
 
 
 /* Responsive shell corrections for the HELM app workspace. */
-.wrap,
-.app-content-wrap {
-  max-width: 1280px;
-}
 
-/* Keep the focus utility accessible even when a component uses focus:outline-none. */
-.focus\:outline-none:focus {
-  outline: 2px solid var(--accent-primary) !important;
-  outline-offset: 3px !important;
-}
+
 
 /* The desktop navigation is an icon rail; the workspace remains centred on the viewport. */
 @media (min-width: 768px) {
@@ -513,6 +505,23 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+/* The wordmark is the header mark; the adjacent SVG is redundant. */
+header .wrap > div:first-child > div:first-child > svg {
+  display: none;
+}
+
+/* Mobile uses document scrolling so the fixed dock never traps the timer controls. */
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
 /* A full-width mobile bar keeps all six controls inside the page gutter. */
 @media (max-width: 767px) {
   #bottom-dock-nav {
@@ -556,10 +565,8 @@ input[type="range"]::-moz-range-thumb {
     box-shadow: none;
   }
 
-  #pomodoro-timer-card button[aria-label="Clear selected task"],
-  #pomodoro-timer-card button[aria-label="Clear task search"],
-  #pomodoro-timer-card button[aria-label="Hide task suggestions"],
-  #pomodoro-timer-card button[aria-label="Show task suggestions"] {
+  #btn-timer-reset,
+  #btn-timer-skip {
     display: inline-flex;
     width: 44px;
     min-width: 44px;
@@ -569,8 +576,42 @@ input[type="range"]::-moz-range-thumb {
     justify-content: center;
   }
 
-  .app-main {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  #root > .min-h-screen {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  #root > .min-h-screen > .flex.h-screen {
+    display: block;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  #root > .min-h-screen > .flex.h-screen > .relative.flex-1 {
+    width: 100%;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  #app-main {
+    position: relative;
+    inset: auto;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+
+  #focus-session-section {
+    justify-content: flex-start;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+
+  #focus-soundscape-section {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
   }
 
   .app-main > section:last-of-type {

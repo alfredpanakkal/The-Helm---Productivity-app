@@ -8,5 +8,10 @@
     "check": "container-edges",
     "target": "span#digital-clock-display",
     "reason": "The timer digits are deliberately centred inside the circular timer dial."
+  },
+  {
+    "check": "container-edges",
+    "target": "section#focus-session-section > div.wrap.app-content-wrap",
+    "reason": "This is a functional timer screen with multiple in-flow controls, not a marketing hero with a single text block."
   }
 ]
