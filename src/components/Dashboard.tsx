@@ -448,41 +448,25 @@ export default function Dashboard({
         </motion.div>
           </div>
         </div>
+          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--card-border)] pt-4">
+            <div className="min-w-0">
+              <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
+              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Completed focus sessions</span>
+            </div>
+            <div className="min-w-0">
+              <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
+              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Current level</span>
+            </div>
+            <div className="min-w-0">
+              <span className="t-stat block text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)]">{formatTime(initialDuration)}</span>
+              <span className="mt-1 block text-xs text-[var(--text-secondary)]">Session length</span>
+            </div>
+          </div>
       </section>
 
       <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[calc(var(--h,1)*100svh)] py-12 sm:py-16" style={{ "--h": 2 } as React.CSSProperties}>
         <div className="wrap w-full">
-          <div id="dashboard-mini-stats" className="mb-5">
-            <article className="tactile-card p-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-                  <Target className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs text-[var(--text-secondary)] block">Completed focus sessions</span>
-                  <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-                  <Timer className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs text-[var(--text-secondary)] block">Current level</span>
-                  <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
-                </div>
-              </div>
-              <div className="col-span-2 sm:col-span-1 flex items-center gap-3 min-w-0">
-                <div className="p-2 rounded-md bg-[var(--input-bg)] text-[var(--text-primary)] border border-[var(--input-border)] shrink-0">
-                  <Timer className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs text-[var(--text-secondary)] block">Session length</span>
-                  <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">{formatTime(initialDuration)}</span>
-                </div>
-              </div>
-            </article>
-          </div>
+
 
           <MusicPlayer
             theme={theme}
