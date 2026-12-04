@@ -62,14 +62,9 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     const barCount = 32;
     const smoothedHeights = new Float32Array(barCount).fill(2);
 
-    // Pick visualizer colors according to the active user theme
-    let primaryColor = '#18181b';
-    let reflectionColor = 'rgba(24, 24, 27, 0.15)';
-
-    if (theme === 'dark' || theme === 'amoled' || theme === 'indigo') {
-      primaryColor = '#fafafa';
-      reflectionColor = 'rgba(250, 250, 250, 0.15)';
-    }
+    // Use the actual active text token so the visualizer remains visible in every theme.
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim() || '#111111';
+    const reflectionColor = primaryColor;
 
     const resizeCanvas = () => {
       const rect = canvas.parentElement?.getBoundingClientRect();
@@ -172,6 +167,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         ctx.fill();
 
         // 2. Draw Faded Symmetrical Mirror Reflection Bar
+        ctx.globalAlpha = 0.15;
         ctx.fillStyle = reflectionColor;
         ctx.beginPath();
         const reflectionHeight = mainBarHeight * 0.5; // Reflection is 50% scale
@@ -181,6 +177,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           ctx.rect(x, midY + (2.5 * dpr), barWidth, reflectionHeight);
         }
         ctx.fill();
+        ctx.globalAlpha = 1;
       }
     };
 
@@ -273,22 +270,17 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
   };
 
   return (
-    <Card id="music-player-panel" className="p-5 sm:p-6">
-      <div className="flex items-center justify-between mb-3 sm:mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-full tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
-            <Music4 className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus soundscape</h2>
-            <p className="text-sm text-[var(--text-secondary)]">Mix rain, forest, waves and brown noise.</p>
-          </div>
+    <div id="music-player-panel" className="w-full">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">Focus soundscape</h2>
+          <p className="text-sm text-[var(--text-secondary)]">Mix rain, forest, waves and brown noise.</p>
         </div>
         {isPlaying ? (
           <Button
             id="music-stop-btn"
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="default"
             onClick={stopAllAmbient}
             className="min-h-11 text-sm"
           >
@@ -401,7 +393,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.rain}
               onChange={(e) => handleVolumeChange('rain', parseInt(e.target.value))}
-              className="w-full cursor-pointer"
+              className="mixer-range w-full cursor-pointer"
             />
           </div>
 
@@ -466,6 +458,6 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
