@@ -281,7 +281,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
           <div>
             <h2 className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus soundscape</h2>
-            <p className="text-[10px] text-[var(--text-secondary)]">Mix rain, forest, waves and brown noise.</p>
+            <p className="text-sm text-[var(--text-secondary)]">Mix rain, forest, waves and brown noise.</p>
           </div>
         </div>
         {isPlaying ? (
@@ -315,58 +315,50 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
 
       {/* Preset Buttons */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4">
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           id="music-preset-rain"
           type="button"
           aria-pressed={volumeSettings.rain > 0 && volumeSettings.noise > 0}
           onClick={() => applyPreset('rainyStudy')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.rain > 0 && volumeSettings.noise > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
+          className={`min-h-11 w-full text-sm ${volumeSettings.rain > 0 && volumeSettings.noise > 0 ? 'bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
         >
           <CloudRain className="w-4 h-4" aria-hidden="true" /> Rain
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           id="music-preset-forest"
           type="button"
           aria-pressed={volumeSettings.forest > 0}
           onClick={() => applyPreset('forestCabin')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.forest > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
+          className={`min-h-11 w-full text-sm ${volumeSettings.forest > 0 ? 'bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
         >
           <Trees className="w-4 h-4" aria-hidden="true" /> Forest
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           id="music-preset-ocean"
           type="button"
           aria-pressed={volumeSettings.waves > 0}
           onClick={() => applyPreset('oceanFocus')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.waves > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
+          className={`min-h-11 w-full text-sm ${volumeSettings.waves > 0 ? 'bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
         >
           <Waves className="w-4 h-4" aria-hidden="true" /> Ocean
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="default"
           id="music-preset-brown"
           type="button"
           aria-pressed={volumeSettings.noise > 0 && volumeSettings.rain === 0}
           onClick={() => applyPreset('whiteOut')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.noise > 0 && volumeSettings.rain === 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
+          className={`min-h-11 w-full text-sm ${volumeSettings.noise > 0 && volumeSettings.rain === 0 ? 'bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
         >
           <Radio className="w-4 h-4" aria-hidden="true" /> Brown noise
-        </button>
+        </Button>
       </div>
 
       {/* Main Mixers */}
@@ -374,7 +366,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         {/* Master Volume */}
         <div className="p-2.5 sm:p-3 tactile-card bg-[var(--input-bg)]">
           <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
               {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-[var(--text-primary)]" /> : <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
               <label htmlFor="slider-volume-master" className="cursor-pointer">Master volume</label>
             </div>
@@ -396,7 +388,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           {/* Channel 1: Rain */}
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+              <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]">
                 <CloudRain className={`w-3.5 h-3.5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-rain" className="cursor-pointer">Rain</label>
               </div>
