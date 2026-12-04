@@ -533,7 +533,33 @@ export default function Dashboard({
 
       </section>
 
-
+      <Sheet open={soundscapeOpen} onOpenChange={setSoundscapeOpen} label="Focus soundscape">
+        <div className="sheet-panel">
+          <MusicPlayer
+            theme={theme}
+            volumeSettings={volumeSettings}
+            setVolumeSettings={setVolumeSettings}
+            onClose={() => setSoundscapeOpen(false)}
+          />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 tactile-card p-4">
+            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+              <BellRing className="w-4 h-4" aria-hidden="true" />
+              <span>Completion sound: <span className="font-medium text-[var(--text-primary)] capitalize">{settings.activeSoundPreset}</span></span>
+            </div>
+            <Button
+              id="btn-test-alert"
+              variant="ghost"
+              size="default"
+              type="button"
+              aria-label="Play test completion sound"
+              onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
+              className="min-h-11 text-sm"
+            >
+              Play test sound
+            </Button>
+          </div>
+        </div>
+      </Sheet>
 
     </>
   );
