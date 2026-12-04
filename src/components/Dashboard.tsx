@@ -451,9 +451,9 @@ export default function Dashboard({
 
       </section>
 
-      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-12 sm:py-16">
+      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-8 sm:py-16">
         <div className="wrap w-full">
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 py-4">
+          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-4 sm:mb-5 py-2 sm:py-4">
             <p className="text-sm text-[var(--text-secondary)]">
               <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span> sessions
               · 

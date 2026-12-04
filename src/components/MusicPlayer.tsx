@@ -90,12 +90,10 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     };
 
     const resizeCanvas = () => {
-      const rect = canvas.parentElement?.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = (rect?.width || 300) * dpr;
-      canvas.height = 70 * dpr;
-      canvas.style.width = '100%';
-      canvas.style.height = '70px';
+      canvas.width = (rect.width || 300) * dpr;
+      canvas.height = (rect.height || 70) * dpr;
 
       if (!isPlaying || prefersReducedMotion || document.hidden) {
         drawStaticFallback();
@@ -313,8 +311,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <canvas
             ref={canvasRef}
             aria-hidden="true"
-            className="w-full block"
-            style={{ height: '70px' }}
+            className="music-visualizer w-full block h-[70px]"
           />
         </div>
       </div>
@@ -403,7 +400,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <CloudRain className={`w-3.5 h-3.5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <CloudRain className={`w-5 h-5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-rain" className="cursor-pointer">Rain</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
@@ -423,7 +420,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.forest > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Trees className={`w-3.5 h-3.5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <Trees className={`w-5 h-5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-forest" className="cursor-pointer">Forest</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
@@ -443,7 +440,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.waves > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Waves className={`w-3.5 h-3.5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <Waves className={`w-5 h-5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-waves" className="cursor-pointer">Ocean</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
@@ -463,7 +460,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.noise > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Radio className={`w-3.5 h-3.5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <Radio className={`w-5 h-5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-noise" className="cursor-pointer">Brown noise</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>

@@ -592,6 +592,11 @@ header .wrap > div:first-child > div:first-child > svg {
     touch-action: pan-y;
   }
 
+  /* The synthesizer visualizer keeps the soundscape screen inside one phone screen. */
+  #music-player-panel .music-visualizer {
+    height: 48px;
+  }
+
   #root > .min-h-screen {
     height: auto;
     min-height: 100svh;
