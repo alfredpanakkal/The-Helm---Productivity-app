@@ -602,16 +602,12 @@ header .wrap > div:first-child > div:first-child > svg {
     height: auto;
     min-height: 100svh;
     overflow: visible;
-    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 
   #focus-session-section {
     justify-content: flex-start;
-    padding-bottom: calc(112px + env(safe-area-inset-bottom));
-  }
-
-  #focus-soundscape-section {
-    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 
   .app-main > section:last-of-type {
