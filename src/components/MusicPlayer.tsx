@@ -25,8 +25,7 @@ interface MusicPlayerProps {
   }>>;
 }
 
-export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }: MusicPlayerProps) {
-  const styles = THEME_MAP[theme];
+export default function MusicPlayer({ volumeSettings, setVolumeSettings }: MusicPlayerProps) {
   const [isPlaying, setIsPlaying] = React.useState(false);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
@@ -418,7 +417,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.waves}
               onChange={(e) => handleVolumeChange('waves', parseInt(e.target.value))}
-              className="w-full cursor-pointer"
+              className="mixer-range w-full cursor-pointer"
             />
           </div>
 
@@ -438,7 +437,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
               max="100"
               value={volumeSettings.noise}
               onChange={(e) => handleVolumeChange('noise', parseInt(e.target.value))}
-              className="w-full cursor-pointer"
+              className="mixer-range w-full cursor-pointer"
             />
           </div>
         </div>
