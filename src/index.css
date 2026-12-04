@@ -416,7 +416,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* Preserve the visible keyboard indicator on controls using Tailwind's
    focus:outline-none utility; it must never remove keyboard focus feedback. */
-.focus\\:outline-none:focus {
+.focus\:outline-none:focus {
   outline: 2px solid var(--accent-primary) !important;
   outline-offset: 3px !important;
 }
