@@ -41,9 +41,13 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script type="module">
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      await import('/assets/moments/moments.js');
+    <script>
+      requestAnimationFrame(() => {
+        const momentLoader = document.createElement('script');
+        momentLoader.type = 'module';
+        momentLoader.src = '/assets/moments/moments.js';
+        document.body.append(momentLoader);
+      });
     </script>
   </body>
 </html>
