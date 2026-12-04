@@ -1,0 +1,27 @@
+[
+  {
+    "check": "container-edges",
+    "target": "div#root",
+    "reason": "The root is a full-viewport application shell containing its persistent sidebar and mobile dock; constraining it would break the app layout."
+  },
+  {
+    "check": "container-edges",
+    "target": "header.absolute.top-0",
+    "reason": "The header background intentionally spans the workspace beside the sidebar; its inner content is constrained independently."
+  },
+  {
+    "check": "container-edges",
+    "target": "section#focus-session-section",
+    "reason": "The timer workspace uses a full-bleed section ground while its content is constrained by the shared wrap."
+  },
+  {
+    "check": "container-edges",
+    "target": "span#digital-clock-display",
+    "reason": "The timer readout is intentionally centred inside its circular progress dial, not aligned as a text column."
+  },
+  {
+    "check": "heading-scale",
+    "target": "span#digital-clock-display",
+    "reason": "The timer is the primary instrument readout; its prominence is functional and distinct from a section heading or statistic."
+  }
+]
