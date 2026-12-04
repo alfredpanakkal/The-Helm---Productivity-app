@@ -11,8 +11,8 @@
   },
   {
     "check": "container-edges",
-    "target": "section#focus-session-section",
-    "reason": "The timer workspace uses a full-bleed section ground while its content is constrained by the shared wrap."
+    "target": "section#focus-session-section \"Pomodoro timer",
+    "reason": "This section is a full-bleed timer workspace beneath a persistent left sidebar; the content column is intentionally offset from the viewport axis."
   },
   {
     "check": "container-edges",
@@ -21,7 +21,7 @@
   },
   {
     "check": "container-edges",
-    "target": "span.w-full.text-center",
-    "reason": "The session label is centred on narrow screens to balance the adjacent session selector; its full-width row is intentional."
+    "target": "section#focus-soundscape-section \"0Sessions",
+    "reason": "The soundscape section is a full-bleed app workspace beneath the persistent left sidebar; its inner controls follow the same workspace column."
   }
 ]
