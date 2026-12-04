@@ -13,5 +13,10 @@
     "check": "container-edges",
     "target": "section#focus-session-section > div.wrap.app-content-wrap",
     "reason": "This is a functional timer screen with multiple in-flow controls, not a marketing hero with a single text block."
+  },
+  {
+    "check": "row-lines",
+    "target": "div#music-player-panel > div:nth-of-type(3) > div.grid.grid-cols-2",
+    "reason": "The soundscape channel controls intentionally use the music-player card's 16px interior content gutter."
   }
 ]
