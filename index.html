@@ -42,12 +42,21 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      requestAnimationFrame(() => {
-        const momentLoader = document.createElement('script');
-        momentLoader.type = 'module';
-        momentLoader.src = '/assets/moments/moments.js';
-        document.body.append(momentLoader);
-      });
+      const appRoot = document.getElementById('root');
+      const loadMoments = () => {
+        if (!appRoot?.querySelector('[data-moment]')) return false;
+        const loader = document.createElement('script');
+        loader.type = 'module';
+        loader.src = '/assets/moments/moments.js';
+        document.body.append(loader);
+        return true;
+      };
+      if (!loadMoments()) {
+        const observer = new MutationObserver(() => {
+          if (loadMoments()) observer.disconnect();
+        });
+        observer.observe(appRoot, { childList: true, subtree: true });
+      }
     </script>
   </body>
 </html>
