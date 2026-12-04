@@ -459,10 +459,10 @@ export default function Dashboard({
                 className="min-w-36 text-sm"
                 type="button"
                 aria-label="Pause timer"
-                title="Pause"
+                title="Pause focus session"
               >
                 <Pause className="w-5 h-5 fill-current" />
-                <span>Pause</span>
+                <span>Pause focus session</span>
               </Button>
             ) : (
               <Button
@@ -482,7 +482,7 @@ export default function Dashboard({
             <Button
               id="btn-timer-skip"
               onClick={skipTimer}
-              variant="outline"
+              variant="ghost"
               size="icon"
               className="text-[var(--text-secondary)]"
               type="button"
@@ -496,6 +496,7 @@ export default function Dashboard({
           </div>
         </motion.div>
           </div>
+        </div>
         </div>
 
       </section>
