@@ -252,7 +252,7 @@
                     @input="showSuggestions = true"
                     @keydown.enter="createQuickTask()"
                     placeholder="Type to create task OR select focus target..."
-                    class="w-full bg-transparent text-xs text-neutral-200 placeholder-neutral-500 focus:outline-none"
+                    class="w-full bg-transparent text-xs text-neutral-200 placeholder-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
                   />
                   
                   <button 
@@ -404,7 +404,7 @@
         <div id="new-task-card" class="p-6 rounded-3xl border border-neutral-500/10 bg-neutral-900/45 shadow-lg" x-data="{ expanded: false }">
           <button 
             @click="expanded = !expanded" 
-            class="flex items-center justify-between w-full text-sm font-semibold text-white focus:outline-none"
+            class="flex items-center justify-between w-full text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
           >
             <div class="flex items-center gap-2">
               <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-400"></i>
@@ -421,7 +421,7 @@
                 type="text" 
                 x-model="formTaskName"
                 placeholder="What are you working on?" 
-                class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 text-white"
+                class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 text-white"
               />
             </div>
 
@@ -431,7 +431,7 @@
                 <label class="block text-[10px] uppercase tracking-wider font-mono text-neutral-400 font-bold mb-1.5">Project</label>
                 <select 
                   x-model="formProjectId"
-                  class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/20 text-xs focus:outline-none focus:border-indigo-500/50 text-neutral-300"
+                  class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/20 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 focus:border-indigo-500/50 text-neutral-300"
                 >
                   <template x-for="proj in projects" :key="proj.id">
                     <option :value="proj.id" x-text="proj.name"></option>
@@ -447,7 +447,7 @@
                     min="1" 
                     max="10" 
                     x-model="formEstimatedPomos"
-                    class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs text-center focus:outline-none focus:border-indigo-500/50 text-white"
+                    class="w-full p-2.5 rounded-xl border border-neutral-800 bg-black/15 text-xs text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 focus:border-indigo-500/50 text-white"
                   />
                   <span class="text-sm">🍅</span>
                 </div>

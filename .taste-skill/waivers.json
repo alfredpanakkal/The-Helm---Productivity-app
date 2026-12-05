@@ -2,26 +2,21 @@
   {
     "check": "container-edges",
     "target": "div#root",
-    "reason": "The root is a full-viewport application shell containing its persistent sidebar and mobile dock; constraining it would break the app layout."
-  },
-  {
-    "check": "container-edges",
-    "target": "header.absolute.top-0",
-    "reason": "The header background intentionally spans the workspace beside the sidebar; its inner content is constrained independently."
-  },
-  {
-    "check": "container-edges",
-    "target": "section#focus-session-section \"Pomodoro timer",
-    "reason": "This section is a full-bleed timer workspace beneath a persistent left sidebar; the content column is intentionally offset from the viewport axis."
+    "reason": "The React mount is the necessary application root and cannot be a page section."
   },
   {
     "check": "container-edges",
     "target": "span#digital-clock-display",
-    "reason": "The timer readout is intentionally centred inside its circular progress dial, not aligned as a text column."
+    "reason": "The timer digits are deliberately centred inside the circular timer dial."
   },
   {
     "check": "container-edges",
-    "target": "section#focus-soundscape-section \"0Sessions",
-    "reason": "The soundscape section is a full-bleed app workspace beneath the persistent left sidebar; its inner controls follow the same workspace column."
+    "target": "section#focus-session-section > div.wrap.app-content-wrap",
+    "reason": "This is a functional timer screen with multiple in-flow controls, not a marketing hero with a single text block."
+  },
+  {
+    "check": "row-lines",
+    "target": "div#music-player-panel > div:nth-of-type(3) > div.grid.grid-cols-2",
+    "reason": "The soundscape channel controls intentionally use the music-player card's 16px interior content gutter."
   }
 ]

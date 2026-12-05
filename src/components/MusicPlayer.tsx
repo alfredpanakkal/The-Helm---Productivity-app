@@ -13,8 +13,7 @@ import {
   Radio, 
   Play, 
   Square,
-  Sparkles,
-  Music4
+  Sparkles
 } from 'lucide-react';
 import { AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -69,13 +68,36 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       reflectionColor = 'rgba(250, 250, 250, 0.15)';
     }
 
-    const resizeCanvas = () => {
-      const rect = canvas.parentElement?.getBoundingClientRect();
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const drawStaticFallback = () => {
+      const w = canvas.width;
+      const h = canvas.height;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = (rect?.width || 300) * dpr;
-      canvas.height = 70 * dpr;
-      canvas.style.width = '100%';
-      canvas.style.height = '70px';
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = primaryColor;
+      const baseline = h * 0.58;
+      const gap = 2.5 * dpr;
+      const barWidth = (w / barCount) - gap;
+
+      for (let i = 0; i < barCount; i++) {
+        const envelope = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(i * 0.48));
+        const barHeight = Math.max(2 * dpr, h * envelope);
+        const x = i * (barWidth + gap) + gap / 2;
+        ctx.fillRect(x, baseline - barHeight, barWidth, barHeight);
+      }
+    };
+
+    const resizeCanvas = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = (rect.width || 300) * dpr;
+      canvas.height = (rect.height || 70) * dpr;
+
+      if (!isPlaying || prefersReducedMotion || document.hidden) {
+        drawStaticFallback();
+      }
     };
 
     resizeCanvas();
@@ -90,28 +112,17 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
 
     let time = 0;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const render = () => {
       const w = canvas.width;
       const h = canvas.height;
       const dpr = window.devicePixelRatio || 1;
 
-      ctx.clearRect(0, 0, w, h);
       if (!isPlaying || prefersReducedMotion || document.hidden) {
-        ctx.fillStyle = primaryColor;
-        const baseline = h * 0.58;
-        const gap = 2.5 * dpr;
-        const barWidth = (w / barCount) - gap;
-        for (let i = 0; i < barCount; i++) {
-          const envelope = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(i * 0.48));
-          const barHeight = Math.max(2 * dpr, h * envelope);
-          const x = i * (barWidth + gap) + gap / 2;
-          ctx.fillRect(x, baseline - barHeight, barWidth, barHeight);
-        }
+        drawStaticFallback();
         return;
       }
 
+      ctx.clearRect(0, 0, w, h);
       animationFrameId = requestAnimationFrame(render);
       time += 0.03;
 
@@ -271,22 +282,17 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
   };
 
   return (
-    <section id="music-player-panel" className="tactile-card p-4 sm:p-5">
-      <div className="flex items-center justify-between mb-3 sm:mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-full tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
-            <Music4 className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus Soundscape</h2>
-            <p className="text-[10px] text-[var(--text-secondary)]">Procedural synthesizer — 100% offline</p>
-          </div>
+    <>
+      <div className="mb-3 sm:mb-4 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="music-player-heading" className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus Soundscape</h2>
+          <p className="text-[10px] text-[var(--text-secondary)]">Procedural synthesizer — 100% offline</p>
         </div>
         {isPlaying ? (
           <button
             id="music-stop-btn"
             onClick={stopAllAmbient}
-            className="flex items-center gap-1.5 px-3 py-1 tactile-btn text-[var(--text-primary)] text-xs font-semibold cursor-pointer border border-[var(--input-border)]"
+            className="flex min-h-[44px] items-center gap-1.5 px-3 py-1 tactile-btn text-[var(--text-primary)] text-xs font-semibold cursor-pointer border border-[var(--input-border)]"
           >
             <Square className="w-3 h-3 fill-current" />
             Stop Synth
@@ -297,14 +303,15 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </span>
         )}
       </div>
+      <div id="music-player-panel" role="region" aria-labelledby="music-player-heading" className="tactile-card p-4 sm:p-5">
 
       {/* Real-time Web Audio Synthesizer Visualizer */}
       <div className="mb-3 sm:mb-4">
         <div className="relative rounded-xl overflow-hidden tactile-progress-track p-1 border-0">
           <canvas
             ref={canvasRef}
-            className="w-full block"
-            style={{ height: '48px' }}
+            aria-hidden="true"
+            className="music-visualizer w-full block h-[70px]"
           />
         </div>
       </div>
@@ -393,7 +400,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <CloudRain className={`w-3.5 h-3.5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <CloudRain className={`w-5 h-5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-rain" className="cursor-pointer">Rain</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
@@ -413,7 +420,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.forest > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Trees className={`w-3.5 h-3.5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <Trees className={`w-5 h-5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-forest" className="cursor-pointer">Forest</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
@@ -433,7 +440,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.waves > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Waves className={`w-3.5 h-3.5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <Waves className={`w-5 h-5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-waves" className="cursor-pointer">Ocean</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
@@ -453,7 +460,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.noise > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <Radio className={`w-3.5 h-3.5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
+                <Radio className={`w-5 h-5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
                 <label htmlFor="slider-volume-noise" className="cursor-pointer">Brown noise</label>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>
@@ -470,6 +477,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </div>
         </div>
       </div>
-    </section>
+      </div>
+    </>
   );
 }

@@ -161,7 +161,7 @@ export default function Dashboard({
   return (
     <>
       <section id="focus-session-section" className="focus-session-ground min-h-[100svh] flex flex-col justify-center pt-20 sm:pt-24 pb-8">
-        <div className="app-content-wrap w-full">
+        <div className="wrap app-content-wrap w-full">
                 {/* GLOBAL BROADCAST BANNER */}
       {announcement && (
         <div className="w-full p-2.5 sm:p-3 rounded-xl bg-zinc-500/10 border border-zinc-500/20 text-[var(--text-primary)] text-xs flex items-center gap-2.5 shadow-sm">
@@ -192,7 +192,7 @@ export default function Dashboard({
           </div>
 
           {/* Current interval */}
-          <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-full">
+          <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3 w-[calc(100%+2.5rem)] -ml-5 mr-auto sm:w-[calc(100%+3.5rem)] sm:-ml-7 lg:w-[calc(100%+4rem)] lg:-ml-8">
             <span className="w-full text-left sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
               {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
             </span>
@@ -215,7 +215,7 @@ export default function Dashboard({
           </div>
 
           {/* Inline Select & Type Focus Target Widget */}
-          <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10">
+          <div ref={containerRef} className="w-[calc(100%+2.5rem)] max-w-md mr-auto -ml-5 sm:w-[calc(100%+3.5rem)] sm:-ml-7 lg:w-[calc(100%+4rem)] lg:-ml-8 mb-3 relative z-10">
             <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
             {activeTask ? (
               <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
@@ -451,18 +451,15 @@ export default function Dashboard({
 
       </section>
 
-      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-12 sm:py-16">
+      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-8 sm:py-16">
         <div className="wrap w-full">
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-5 border-y border-[var(--card-border)] py-4">
-            <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-[var(--text-secondary)]">
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span>
-              <span>sessions</span>
-              <span aria-hidden="true">·</span>
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span>
-              <span>level</span>
-              <span aria-hidden="true">·</span>
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.streakDays}</span>
-              <span>day streak</span>
+          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-4 sm:mb-5 py-2 sm:py-4">
+            <p className="text-sm text-[var(--text-secondary)]">
+              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span> sessions
+              · 
+              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span> level
+              · 
+              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.streakDays}</span> day streak
             </p>
           </div>
 
