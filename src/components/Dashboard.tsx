@@ -110,7 +110,7 @@ export default function Dashboard({
   const handleCreateQuickTask = () => {
     if (!taskInputText.trim()) return;
     const newTaskId = 't_' + Date.now();
-    const defaultProject = projects[0]?.id || 'p1';
+    const defaultProject = projects[0]?.id || '';
     const newTask: Task = {
       id: newTaskId,
       name: taskInputText.trim(),
@@ -133,7 +133,7 @@ export default function Dashboard({
 
   const handleCreatePresetTask = (name: string, estimatedPomodoros: number = 2) => {
     const newTaskId = 't_' + Date.now();
-    const defaultProject = projects[0]?.id || 'p1';
+    const defaultProject = projects[0]?.id || '';
     const newTask: Task = {
       id: newTaskId,
       name,
