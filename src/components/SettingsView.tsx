@@ -224,8 +224,8 @@ export default function SettingsView({
               <input
                 id="setting-duration-focus"
                 type="range"
-                min="5"
-                max="90"
+                min="1"
+                max="120"
                 value={settings.pomodoroMinutes}
                 onChange={(e) => updateSetting('pomodoroMinutes', parseInt(e.target.value))}
                 className="min-h-[44px] w-full accent-[var(--accent-primary)] cursor-pointer"
@@ -259,7 +259,7 @@ export default function SettingsView({
                 id="setting-duration-long"
                 type="range"
                 min="1"
-                max="45"
+                max="60"
                 value={settings.longBreakMinutes}
                 onChange={(e) => updateSetting('longBreakMinutes', parseInt(e.target.value))}
                 className="min-h-[44px] w-full accent-sky-400 cursor-pointer"
