@@ -27,6 +27,7 @@ import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings,
 import { loadState, saveState, getCleanState } from './utils/appState';
 import { THEME_MAP } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
+import { getNextFocusRound } from './utils/timerCycle';
 
 // Firebase imports
 import { auth, db, doc, setDoc, getDoc, updateDoc, onSnapshot, onAuthStateChanged, signOut } from './utils/firebase';
@@ -702,11 +703,10 @@ export default function App() {
 
     // Auto transition logic
     if (timerMode === 'pomodoro') {
-      const roundsTarget = Math.max(2, settings.roundsBeforeLongBreak || 4);
-      const nextRound = completedFocusRounds + 1;
-      const takeLongBreak = nextRound >= roundsTarget;
-      const nextMode: TimerMode = takeLongBreak ? 'longBreak' : 'shortBreak';
-      const nextCompletedRounds = takeLongBreak ? 0 : nextRound;
+      const transition = getNextFocusRound(completedFocusRounds, settings.roundsBeforeLongBreak || 4);
+      const nextMode: TimerMode = transition.mode;
+      const nextCompletedRounds = transition.completedRounds;
+      const takeLongBreak = nextMode === 'longBreak';
       setCompletedFocusRounds(nextCompletedRounds);
       localStorage.setItem('completed_focus_rounds', String(nextCompletedRounds));
       setTimerMode(nextMode);
