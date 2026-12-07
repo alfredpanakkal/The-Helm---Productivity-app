@@ -918,7 +918,7 @@ export default function App() {
             {/* Offline and state sync indicators */}
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Connection status indicator */}
-              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 tactile-btn text-[11px] sm:text-xs font-mono">
+              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-mono">
                 <div 
                   className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${
                     connectionState === 'online' ? 'bg-zinc-900 dark:bg-zinc-100' : 
