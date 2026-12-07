@@ -96,7 +96,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   roundsBeforeLongBreak: 4,
   autoStartBreaks: false,
   autoStartPomodoros: false,
-  activeTheme: 'slate',
+  activeTheme: 'system',
   activeFont: 'geist',
   volumeMaster: 80,
   volumeRain: 0,
