@@ -11,7 +11,7 @@ interface ProjectsTasksProps {
   setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
 }
 
-const PROJECT_COLORS = ['#1A4BE0', '#0F9F78', '#D97706', '#7C3AED', '#DB2777'];
+const PROJECT_COLORS = ['#1A4BE0', '#0F9F78', '#D97706', '#0F766E', '#DB2777'];
 
 export default function ProjectsTasks({ theme, projects, tasks, setProjects, setTasks }: ProjectsTasksProps) {
   const styles = THEME_MAP[theme];
