@@ -52,6 +52,9 @@ interface DashboardProps {
   resetTimer: () => void;
   skipTimer: () => void;
   setTimerMode: (mode: TimerMode) => void;
+  completedFocusRounds: number;
+  roundsBeforeLongBreak: number;
+  onApplyPreset: (focus: number, shortBreak: number, longBreak: number) => void;
 }
 
 export default function Dashboard({
@@ -76,7 +79,10 @@ export default function Dashboard({
   pauseTimer,
   resetTimer,
   skipTimer,
-  setTimerMode: setMode
+  setTimerMode: setMode,
+  completedFocusRounds,
+  roundsBeforeLongBreak,
+  onApplyPreset
 }: DashboardProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -86,6 +92,7 @@ export default function Dashboard({
 
   // Quick task input states
   const [taskInputText, setTaskInputText] = React.useState<string>('');
+  const [selectedPreset, setSelectedPreset] = React.useState('custom');
   const [showSuggestions, setShowSuggestions] = React.useState<boolean>(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
@@ -104,7 +111,7 @@ export default function Dashboard({
   const handleCreateQuickTask = () => {
     if (!taskInputText.trim()) return;
     const newTaskId = 't_' + Date.now();
-    const defaultProject = projects[0]?.id || 'p1';
+    const defaultProject = projects[0]?.id || '';
     const newTask: Task = {
       id: newTaskId,
       name: taskInputText.trim(),
@@ -127,7 +134,7 @@ export default function Dashboard({
 
   const handleCreatePresetTask = (name: string, estimatedPomodoros: number = 2) => {
     const newTaskId = 't_' + Date.now();
-    const defaultProject = projects[0]?.id || 'p1';
+    const defaultProject = projects[0]?.id || '';
     const newTask: Task = {
       id: newTaskId,
       name,
@@ -224,10 +231,12 @@ export default function Dashboard({
           {/* Current interval */}
           <div className="mb-4 mt-1 flex flex-wrap items-center justify-between gap-3 w-full">
             <span className="w-full text-left sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
-              {mode === 'pomodoro' ? 'Focus session' : mode === 'shortBreak' ? 'Short break' : 'Long break'}
+              {mode === 'pomodoro'
+                ? `Focus session · Round ${Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak}`
+                : mode === 'shortBreak' ? 'Short break' : 'Long break'}
             </span>
-            <div className="flex items-center gap-2">
-              <label htmlFor="timer-mode-select" className="text-xs font-medium text-[var(--text-secondary)]">Session type</label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="timer-mode-select" className="text-xs font-medium text-[var(--text-secondary)]">Mode</label>
               <select
                 id="timer-mode-select"
                 value={mode}
@@ -235,11 +244,37 @@ export default function Dashboard({
                   pauseTimer();
                   setMode(event.target.value as TimerMode);
                 }}
-                className="tactile-input min-h-[44px] w-40 px-3 text-sm text-[var(--text-primary)]"
+                className="tactile-input min-h-[44px] w-28 px-2 text-sm text-[var(--text-primary)]"
               >
                 <option value="pomodoro">Focus</option>
                 <option value="shortBreak">Short break</option>
                 <option value="longBreak">Long break</option>
+              </select>
+              <label htmlFor="timer-preset-select" className="text-xs font-medium text-[var(--text-secondary)]">Preset</label>
+              <select
+                id="timer-preset-select"
+                value={selectedPreset}
+                disabled={isRunning}
+                onChange={(event) => {
+                  const presets = {
+                    classic: [25, 5, 15],
+                    '50-10': [50, 10, 20],
+                    '52-17': [52, 17, 25],
+                    '45-15': [45, 15, 30],
+                    study: [50, 10, 20]
+                  } as const;
+                  const preset = presets[event.target.value as keyof typeof presets];
+                  if (preset) onApplyPreset(preset[0], preset[1], preset[2]);
+                  setSelectedPreset('custom');
+                }}
+                className="tactile-input min-h-[44px] w-28 px-2 text-sm text-[var(--text-primary)] disabled:opacity-50"
+              >
+                <option value="custom">Choose</option>
+                <option value="classic">25 / 5</option>
+                <option value="50-10">50 / 10</option>
+                <option value="52-17">52 / 17</option>
+                <option value="45-15">45 / 15</option>
+                <option value="study">Study</option>
               </select>
             </div>
           </div>

@@ -27,6 +27,7 @@ import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings,
 import { loadState, saveState, getCleanState } from './utils/appState';
 import { THEME_MAP } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
+import { getNextFocusRound } from './utils/timerCycle';
 
 // Firebase imports
 import { auth, db, doc, setDoc, getDoc, updateDoc, onSnapshot, onAuthStateChanged, signOut } from './utils/firebase';
@@ -120,6 +121,10 @@ export default function App() {
   const [timerInitialDuration, setTimerInitialDuration] = React.useState(initialState.current.settings.pomodoroMinutes * 60);
   const [timerExpectedEnd, setTimerExpectedEnd] = React.useState<number | null>(null);
   const [timerSelectedTaskId, setTimerSelectedTaskId] = React.useState<string>('');
+  const [completedFocusRounds, setCompletedFocusRounds] = React.useState<number>(() => {
+    const storedRounds = Number(localStorage.getItem('completed_focus_rounds') || 0);
+    return Number.isFinite(storedRounds) ? Math.max(0, Math.floor(storedRounds)) : 0;
+  });
 
   // Update default durations when settings update (but only if NOT running and has no paused progress)
   React.useEffect(() => {
@@ -192,6 +197,7 @@ export default function App() {
           initialDuration: initial,
           expectedEnd: expected,
           selectedTaskId: taskId,
+          completedFocusRounds: Number(localStorage.getItem('completed_focus_rounds') || 0),
           lastUpdated: Date.now()
         }
       }).catch(err => console.error('Failed to sync timer state', err));
@@ -255,6 +261,22 @@ export default function App() {
     saveTimerToLocalStorage(false, newMode, duration, duration, null, timerSelectedTaskId);
   }, [settings.pomodoroMinutes, settings.shortBreakMinutes, settings.longBreakMinutes, timerSelectedTaskId, saveTimerToLocalStorage]);
 
+  const applyTimerPreset = React.useCallback((focus: number, shortBreak: number, longBreak: number) => {
+    setSettings(prev => ({
+      ...prev,
+      pomodoroMinutes: focus,
+      shortBreakMinutes: shortBreak,
+      longBreakMinutes: longBreak
+    }));
+    if (!timerIsRunning) {
+      setTimerMode('pomodoro');
+      setTimerTimeLeft(focus * 60);
+      setTimerInitialDuration(focus * 60);
+      setTimerExpectedEnd(null);
+      saveTimerToLocalStorage(false, 'pomodoro', focus * 60, focus * 60, null, timerSelectedTaskId);
+    }
+  }, [timerIsRunning, timerSelectedTaskId, saveTimerToLocalStorage]);
+
   // Listen for Auth changes and restore cloud state
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -289,11 +311,17 @@ export default function App() {
             }
             
             if (cloudData.timerState) {
-              const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated } = cloudData.timerState;
+              const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated, completedFocusRounds: cloudCompletedFocusRounds } = cloudData.timerState;
               
               setTimerMode(mode);
               setTimerInitialDuration(initialDuration);
               setTimerSelectedTaskId(selectedTaskId || '');
+              const restoredRounds = Number(cloudCompletedFocusRounds);
+              const safeRestoredRounds = Number.isFinite(restoredRounds)
+                ? Math.max(0, Math.floor(restoredRounds))
+                : Number(localStorage.getItem('completed_focus_rounds') || 0);
+              setCompletedFocusRounds(safeRestoredRounds);
+              localStorage.setItem('completed_focus_rounds', String(safeRestoredRounds));
               
               if (isRunning && expectedEnd && lastUpdated) {
                 const now = Date.now();
@@ -409,7 +437,7 @@ export default function App() {
       if (docSnap.exists()) {
         const cloudData = docSnap.data();
         if (cloudData.timerState) {
-          const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated } = cloudData.timerState;
+          const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated, completedFocusRounds: cloudCompletedFocusRounds } = cloudData.timerState;
           
           // Compare with local storage to see if we need to sync
           const localLastSaved = parseInt(localStorage.getItem('timer_last_saved') || '0', 10);
@@ -419,7 +447,13 @@ export default function App() {
             setTimerMode(mode);
             setTimerInitialDuration(initialDuration);
             setTimerSelectedTaskId(selectedTaskId || '');
-            
+            const restoredRounds = Number(cloudCompletedFocusRounds);
+            const safeRestoredRounds = Number.isFinite(restoredRounds)
+              ? Math.max(0, Math.floor(restoredRounds))
+              : Number(localStorage.getItem('completed_focus_rounds') || 0);
+            setCompletedFocusRounds(safeRestoredRounds);
+            localStorage.setItem('completed_focus_rounds', String(safeRestoredRounds));
+
             if (isRunning && expectedEnd) {
               const now = Date.now();
               const remaining = Math.max(0, Math.round((expectedEnd - now) / 1000));
@@ -645,12 +679,9 @@ export default function App() {
       updatedTasks = tasks.map(t => {
         if (t.id === taskId) {
           const newActual = t.actualPomodoros + 1;
-          // Auto-move task to "Done" if estimated is reached
-          const newStatus = newActual >= t.estimatedPomodoros ? 'done' as const : t.status;
           return {
             ...t,
-            actualPomodoros: newActual,
-            status: newStatus
+            actualPomodoros: newActual
           };
         }
         return t;
@@ -687,9 +718,14 @@ export default function App() {
 
     // Auto transition logic
     if (timerMode === 'pomodoro') {
-      const nextMode = 'shortBreak';
+      const transition = getNextFocusRound(completedFocusRounds, settings.roundsBeforeLongBreak || 4);
+      const nextMode: TimerMode = transition.mode;
+      const nextCompletedRounds = transition.completedRounds;
+      const takeLongBreak = nextMode === 'longBreak';
+      setCompletedFocusRounds(nextCompletedRounds);
+      localStorage.setItem('completed_focus_rounds', String(nextCompletedRounds));
       setTimerMode(nextMode);
-      const duration = settings.shortBreakMinutes * 60;
+      const duration = (takeLongBreak ? settings.longBreakMinutes : settings.shortBreakMinutes) * 60;
       setTimerTimeLeft(duration);
       setTimerInitialDuration(duration);
       
@@ -721,7 +757,7 @@ export default function App() {
         saveTimerToLocalStorage(false, nextMode, duration, duration, null, timerSelectedTaskId);
       }
     }
-  }, [timerMode, timerInitialDuration, timerSelectedTaskId, tasks, settings, handleSessionComplete, saveTimerToLocalStorage]);
+  }, [timerMode, timerInitialDuration, timerSelectedTaskId, tasks, settings, completedFocusRounds, handleSessionComplete, saveTimerToLocalStorage]);
 
   // Restore timer state on boot if within 15 minutes
   React.useEffect(() => {
@@ -939,6 +975,9 @@ export default function App() {
                 resetTimer={resetTimer}
                 skipTimer={skipTimer}
                 setTimerMode={changeTimerMode}
+                completedFocusRounds={completedFocusRounds}
+                roundsBeforeLongBreak={settings.roundsBeforeLongBreak || 4}
+                onApplyPreset={applyTimerPreset}
               />
             )}
 
@@ -964,6 +1003,7 @@ export default function App() {
                     sessions={sessions}
                     tasks={tasks}
                     habits={habits}
+                    projects={projects}
                   />
                 </div>
               </section>

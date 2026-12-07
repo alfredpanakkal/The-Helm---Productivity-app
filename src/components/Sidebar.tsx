@@ -6,7 +6,7 @@
 import React from 'react';
 import { 
   Timer, 
-  FolderKanban, 
+  ListTodo, 
   BarChart3, 
   Award, 
   Settings,
@@ -36,7 +36,7 @@ export default function Sidebar({
 }: SidebarProps) {
   let menuItems = [
     { id: 'timer', label: 'Timer', icon: Timer },
-    { id: 'projects', label: 'Projects', icon: FolderKanban },
+    { id: 'projects', label: 'Tasks', icon: ListTodo },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'achievements', label: 'Awards', icon: Award },
     { id: 'settings', label: 'Settings', icon: Settings },
