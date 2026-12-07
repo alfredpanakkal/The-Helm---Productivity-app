@@ -960,3 +960,18 @@ header .wrap > div:first-child > div:first-child > svg {
     overflow: visible;
   }
 }
+
+/* The primary action now lives in the focus hero rather than the control row. */
+.helm-primary-action#btn-timer-start,
+.helm-primary-action#btn-timer-pause {
+  flex: none;
+  max-width: none;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .helm-primary-action#btn-timer-start,
+  .helm-primary-action#btn-timer-pause {
+    width: calc(100% - 8px);
+    max-width: none;
+  }
+}
