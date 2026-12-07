@@ -795,9 +795,9 @@ export default function App() {
     const statusText = timerMode === 'pomodoro' ? 'Focus' : 'Break';
     
     if (timerIsRunning) {
-      document.title = `[${formatted}] ${statusText} | Pomodoro Pro`;
+      document.title = `[${formatted}] ${statusText} | The Helm`;
     } else {
-      document.title = 'Pomodoro Pro — Productivity Suite';
+      document.title = 'The Helm — Pomodoro timer';
     }
   }, [timerTimeLeft, timerIsRunning, timerMode]);
 

@@ -182,7 +182,7 @@ export default function Dashboard({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
-          data-ui="timer-workspace" className="tactile-card w-full p-4 sm:p-7 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 items-start relative overflow-hidden"
+          data-ui="timer-workspace" data-visual="timer" className="tactile-card w-full p-4 sm:p-7 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 items-start relative overflow-hidden"
         >
           {/* Dynamic Progress indicator bar in background header */}
           <div className="absolute top-0 left-0 right-0 h-1 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
@@ -347,7 +347,7 @@ export default function Dashboard({
 
           <div className="w-full min-w-0 flex items-center justify-center">
           {/* Timer instrument and controls */}
-          <div className="flex w-full flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 lg:gap-5">
+          <div className="flex w-full flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 lg:gap-3 xl:gap-5">
             <motion.div
               className="relative flex shrink-0 items-center justify-center w-44 h-44 sm:w-64 sm:h-64 lg:w-48 lg:h-48 xl:w-56 xl:h-56 rounded-full"
             >
