@@ -991,6 +991,7 @@ export default function App() {
                     sessions={sessions}
                     tasks={tasks}
                     habits={habits}
+                    projects={projects}
                   />
                 </div>
               </section>
