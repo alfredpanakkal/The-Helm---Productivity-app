@@ -33,7 +33,15 @@ interface MusicPlayerProps {
 }
 
 export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }: MusicPlayerProps) {
-  const [isPlaying, setIsPlaying] = React.useState(() => volumeSettings.rain > 0 || volumeSettings.forest > 0 || volumeSettings.waves > 0 || volumeSettings.noise > 0);
+  const hasAmbientChannel = volumeSettings.rain > 0 || volumeSettings.forest > 0 || volumeSettings.waves > 0 || volumeSettings.noise > 0;
+  const [isPlaying, setIsPlaying] = React.useState(() => volumeSettings.master > 0 && hasAmbientChannel);
+  const effectiveGain = (volumeSettings.master / 100) * Math.max(
+    volumeSettings.rain * 0.0025,
+    volumeSettings.forest * 0.002,
+    volumeSettings.waves * 0.003,
+    volumeSettings.noise * 0.0025
+  );
+  const waveScale = 0.12 + Math.min(1, effectiveGain / 0.3) * 0.78;
 
 
 
@@ -42,9 +50,11 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     audioEngine.setVolume(type, val);
     
     // Keep the visualizer and status aligned with the actual ambient channel mix.
-    if (type !== 'master') {
+    if (type === 'master') {
+      setIsPlaying(val > 0 && (volumeSettings.rain > 0 || volumeSettings.forest > 0 || volumeSettings.waves > 0 || volumeSettings.noise > 0));
+    } else {
       const next = { ...volumeSettings, [type]: val };
-      setIsPlaying(next.rain > 0 || next.forest > 0 || next.waves > 0 || next.noise > 0);
+      setIsPlaying(next.master > 0 && (next.rain > 0 || next.forest > 0 || next.waves > 0 || next.noise > 0));
     }
   };
 
@@ -136,7 +146,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       {/* Real-time Web Audio Synthesizer Visualizer */}
       <div className="mb-3 sm:mb-4 px-4 pt-4">
         <div className="relative rounded-xl overflow-hidden tactile-progress-track p-1 border-0">
-          <div className={`helm-wave-box ${isPlaying ? 'is-playing' : ''}`} aria-hidden="true">
+          <div className={`helm-wave-box ${isPlaying ? 'is-playing' : ''}`} style={{ '--helm-wave-scale': waveScale } as React.CSSProperties} aria-hidden="true">
             <svg className="helm-wave wave-back" viewBox="0 0 2400 60" preserveAspectRatio="none">
               <path d="M0 30 C150 5 150 5 300 30 S450 55 600 30 S750 5 900 30 S1050 55 1200 30 M1200 30 C1350 5 1350 5 1500 30 S1650 55 1800 30 S1950 5 2100 30 S2250 55 2400 30" />
             </svg>
