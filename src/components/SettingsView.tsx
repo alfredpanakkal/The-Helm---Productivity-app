@@ -224,8 +224,8 @@ export default function SettingsView({
               <input
                 id="setting-duration-focus"
                 type="range"
-                min="1"
-                max="120"
+                min="5"
+                max="90"
                 value={settings.pomodoroMinutes}
                 onChange={(e) => updateSetting('pomodoroMinutes', parseInt(e.target.value))}
                 className="w-full accent-[var(--accent-primary)] cursor-pointer"
@@ -259,11 +259,31 @@ export default function SettingsView({
                 id="setting-duration-long"
                 type="range"
                 min="1"
-                max="60"
+                max="45"
                 value={settings.longBreakMinutes}
                 onChange={(e) => updateSetting('longBreakMinutes', parseInt(e.target.value))}
                 className="w-full accent-sky-400 cursor-pointer"
               />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-xs mb-1.5 font-mono">
+                <label htmlFor="setting-rounds-long-break" className="text-[var(--text-secondary)] font-semibold">Focus rounds before long break</label>
+                <span className="font-semibold text-[var(--text-primary)]">{settings.roundsBeforeLongBreak || 4} rounds</span>
+              </div>
+              <input
+                id="setting-rounds-long-break"
+                type="range"
+                min="2"
+                max="15"
+                value={settings.roundsBeforeLongBreak || 4}
+                onChange={(e) => updateSetting('roundsBeforeLongBreak', parseInt(e.target.value, 10))}
+                className="w-full accent-[var(--accent-primary)] cursor-pointer"
+              />
+              <div className="flex justify-between text-xs text-[var(--text-secondary)] mt-1">
+                <span>2 rounds</span>
+                <span>15 rounds</span>
+              </div>
             </div>
 
             {/* Auto start options */}
