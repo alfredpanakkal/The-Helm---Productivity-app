@@ -130,7 +130,7 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
         </form>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2" aria-label="Task filter">
+          <div className="flex gap-2" aria-label="Task filter" role="group">
             {([
               ['open', `To do · ${openCount}`],
               ['done', `Done · ${doneCount}`],
