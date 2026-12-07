@@ -975,3 +975,101 @@ header .wrap > div:first-child > div:first-child > svg {
     max-width: none;
   }
 }
+
+/* Shared responsive content grid and compact timer identity. */
+@media (min-width: 768px) {
+  #root > .min-h-screen > .flex.h-screen > .relative.flex-1 {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+  header.nav .wrap,
+  .helm-focus-page > .wrap {
+    width: calc(100% - clamp(128px, 12.2vw, 240px));
+    max-width: 1360px;
+    margin-inline: auto;
+  }
+}
+.helm-focus-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: 0 0 .45rem;
+}
+.helm-focus-title h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.helm-focus-title p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: .75rem;
+  white-space: nowrap;
+}
+.helm-focus-page {
+  box-sizing: border-box;
+  height: 100svh;
+  min-height: 0;
+  max-height: 100svh;
+  padding-top: 5rem;
+  padding-bottom: .5rem;
+  overflow: hidden;
+}
+.helm-focus-page > .wrap { position: relative; z-index: 1; }
+.helm-timer-card { width: 100%; max-width: none; }
+.helm-timer-dial { width: 260px; height: 260px; }
+#focus-session-section .helm-task-picker {
+  width: calc(100% + 30px) !important;
+  max-width: none !important;
+  margin-left: -15px !important;
+  margin-right: -15px !important;
+}
+#focus-session-section .helm-task-picker .tactile-input { width: 100%; }
+@media (min-width: 768px) and (max-width: 899px) {
+  header.nav .wrap,
+  .helm-focus-page > .wrap {
+    width: calc(100% - 128px);
+    margin-inline: auto;
+  }
+  .helm-focus-page {
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
+    overflow: visible;
+  }
+  .helm-timer-dial { width: 224px; height: 224px; }
+}
+@media (max-width: 767px) {
+  .helm-focus-page {
+    height: calc(100dvh - 44px - env(safe-area-inset-bottom));
+    min-height: 0;
+    max-height: calc(100dvh - 44px - env(safe-area-inset-bottom));
+    padding: calc(4.25rem + env(safe-area-inset-top)) 0 .25rem;
+    overflow: visible;
+  }
+  .helm-focus-page > .wrap {
+    width: calc(100% - 32px);
+    margin-inline: auto;
+  }
+  .helm-focus-title { margin-bottom: .25rem; }
+  .helm-focus-title h1 { font-size: 1rem; }
+  .helm-focus-title p { font-size: .7rem; }
+  .helm-timer-card { gap: .5rem; padding: .65rem; }
+  .helm-timer-dial {
+    width: min(176px, calc(50% - 4px));
+    height: min(176px, calc(50% - 4px));
+  }
+  .helm-timer-dial #digital-clock-display { font-size: clamp(2rem, 9vw, 2.7rem); }
+  .helm-session-moment { margin: -.3rem 0 0; }
+  .helm-primary-action { width: calc(100% - 8px); margin-top: .25rem; }
+  #focus-session-section .helm-task-picker {
+    width: calc(100% + 30px) !important;
+    margin-left: -15px !important;
+    margin-right: -15px !important;
+  }
+}
