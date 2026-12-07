@@ -167,7 +167,7 @@ export default function Dashboard({
 
   return (
     <>
-      <section id="focus-session-section" className="focus-session-ground helm-focus-page min-h-[100svh] flex flex-col justify-start pt-24 sm:pt-30 pb-6">
+      <section id="focus-session-section" data-focus-theme={theme} className="focus-session-ground helm-focus-page min-h-[100svh] flex flex-col justify-start pt-24 sm:pt-30 pb-6">
         <div className="wrap app-content-wrap w-full">
           <div className="hero-text">
                 {/* GLOBAL BROADCAST BANNER */}
@@ -184,31 +184,6 @@ export default function Dashboard({
               <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">{settings.pomodoroMinutes || 25}-minute Pomodoro timer</h1>
               <p className="text-sm text-[var(--text-secondary)] mt-2">A focused workspace for deep work.</p>
             </div>
-            {isRunning ? (
-              <button
-                id="btn-timer-pause"
-                onClick={pauseTimer}
-                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                type="button"
-                aria-label="Pause timer"
-                title="Pause timer"
-              >
-                <Pause className="w-4 h-4 fill-current" />
-                <span>Pause</span>
-              </button>
-            ) : (
-              <button
-                id="btn-timer-start"
-                onClick={startTimer}
-                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                type="button"
-                aria-label="Start focus session"
-                title="Start focus session"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Start focus session</span>
-              </button>
-            )}
           </div>
           <div className="space-y-4">
         <motion.div
@@ -483,6 +458,31 @@ export default function Dashboard({
                 >
                   <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
+                {isRunning ? (
+                  <button
+                    id="btn-timer-pause"
+                    onClick={pauseTimer}
+                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                    type="button"
+                    aria-label="Pause timer"
+                    title="Pause timer"
+                  >
+                    <Pause className="w-4 h-4 fill-current" />
+                    <span>Pause</span>
+                  </button>
+                ) : (
+                  <button
+                    id="btn-timer-start"
+                    onClick={startTimer}
+                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                    type="button"
+                    aria-label="Start focus session"
+                    title="Start focus session"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Start focus session</span>
+                  </button>
+                )}
               </div>
           </div>
           </div>
