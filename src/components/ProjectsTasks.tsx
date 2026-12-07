@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Circle, Folder, Plus, Trash2 } from 'lucide-react';
+import { Check, Circle, Folder, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { AppTheme, Project, Task } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 
@@ -19,6 +19,8 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
   const [taskName, setTaskName] = React.useState('');
   const [taskProjectId, setTaskProjectId] = React.useState('');
   const [filter, setFilter] = React.useState<'open' | 'done' | 'all'>('open');
+  const [editingTaskId, setEditingTaskId] = React.useState<string | null>(null);
+  const [editingTaskName, setEditingTaskName] = React.useState('');
 
   const addProject = (event: React.FormEvent) => {
     event.preventDefault();
@@ -68,6 +70,14 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
 
   const deleteTask = (taskId: string) => {
     setTasks(current => current.filter(task => task.id !== taskId));
+  };
+
+  const saveTaskEdit = (taskId: string) => {
+    const name = editingTaskName.trim();
+    if (!name) return;
+    setTasks(current => current.map(task => task.id === taskId ? { ...task, name } : task));
+    setEditingTaskId(null);
+    setEditingTaskName('');
   };
 
   const deleteProject = (projectId: string) => {
@@ -155,10 +165,24 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
                   {completed ? <Check className="h-5 w-5" /> : <Circle className="h-5 w-5" />}
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p className={`truncate text-sm font-medium ${completed ? 'line-through text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}>{task.name}</p>
+                  {editingTaskId === task.id ? (
+                    <form onSubmit={event => { event.preventDefault(); saveTaskEdit(task.id); }} className="flex gap-2">
+                      <label className="sr-only" htmlFor={`edit-task-${task.id}`}>Edit task name</label>
+                      <input id={`edit-task-${task.id}`} autoFocus value={editingTaskName} onChange={event => setEditingTaskName(event.target.value)} maxLength={120} className="tactile-input min-h-10 min-w-0 flex-1 px-2 text-sm" />
+                      <button type="submit" aria-label="Save task" className="touch-target w-9 text-[var(--accent-primary)]"><Save className="mx-auto h-4 w-4" /></button>
+                      <button type="button" aria-label="Cancel edit" onClick={() => setEditingTaskId(null)} className="touch-target w-9 text-[var(--text-secondary)]"><X className="mx-auto h-4 w-4" /></button>
+                    </form>
+                  ) : (
+                    <p className={`truncate text-sm font-medium ${completed ? 'line-through text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}>{task.name}</p>
+                  )}
                   <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{project?.name || 'No project'} · {task.actualPomodoros} focus sessions</p>
                 </div>
-                <button type="button" onClick={() => deleteTask(task.id)} aria-label={`Delete ${task.name}`} className="touch-target w-11 shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                {editingTaskId !== task.id && (
+                  <button type="button" onClick={() => { setEditingTaskId(task.id); setEditingTaskName(task.name); }} aria-label={`Edit ${task.name}`} className="touch-target w-9 shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                    <Pencil className="mx-auto h-4 w-4" />
+                  </button>
+                )}
+                <button type="button" onClick={() => deleteTask(task.id)} aria-label={`Delete ${task.name}`} className="touch-target w-9 shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
                   <Trash2 className="mx-auto h-4 w-4" />
                 </button>
               </div>
