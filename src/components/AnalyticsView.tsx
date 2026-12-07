@@ -6,7 +6,7 @@
 import React from 'react';
 import FocusInsights from './FocusInsights';
 import { BarChart3, CalendarDays, Clock3, Target, Zap } from 'lucide-react';
-import { FocusSession, Habit, Task, AppTheme } from '../types';
+import { FocusSession, Habit, Task, Project, AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import {
   buildDailyFocusSeconds,
@@ -23,9 +23,10 @@ interface AnalyticsViewProps {
   sessions: FocusSession[];
   tasks: Task[];
   habits: Habit[];
+  projects: Project[];
 }
 
-export default function AnalyticsView({ theme, sessions, tasks, habits }: AnalyticsViewProps) {
+export default function AnalyticsView({ theme, sessions, tasks, habits, projects }: AnalyticsViewProps) {
   const styles = THEME_MAP[theme];
 
   // Only completed Pomodoro focus sessions contribute to focus-time analytics.
@@ -268,7 +269,7 @@ export default function AnalyticsView({ theme, sessions, tasks, habits }: Analyt
           </div>
         </div>
       </section>
-      <FocusInsights sessions={sessions} projects={[]} tasks={tasks} />
+      <FocusInsights sessions={sessions} projects={projects} tasks={tasks} />
     </div>
   );
 }
