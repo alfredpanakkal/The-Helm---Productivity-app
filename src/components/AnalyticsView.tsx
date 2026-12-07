@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import FocusInsights from './FocusInsights';
 import { BarChart3, CalendarDays, Clock3, Target, Zap } from 'lucide-react';
 import { FocusSession, Habit, Task, AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
@@ -267,6 +268,7 @@ export default function AnalyticsView({ theme, sessions, tasks, habits }: Analyt
           </div>
         </div>
       </section>
+      <FocusInsights sessions={sessions} projects={[]} tasks={tasks} />
     </div>
   );
 }
