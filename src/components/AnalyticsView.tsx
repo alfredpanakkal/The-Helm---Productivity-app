@@ -5,8 +5,8 @@
 
 import React from 'react';
 import FocusInsights from './FocusInsights';
-import { BarChart3, CalendarDays, Clock3, Target, Zap } from 'lucide-react';
-import { FocusSession, Habit, Task, Project, AppTheme } from '../types';
+import { BarChart3, CalendarDays, Clock3, Target, Zap, Timer, Briefcase } from 'lucide-react';
+import { FocusSession, Habit, Task, Project, AppTheme, UserStats } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import {
   buildDailyFocusSeconds,
@@ -24,9 +24,10 @@ interface AnalyticsViewProps {
   tasks: Task[];
   habits: Habit[];
   projects: Project[];
+  stats: UserStats;
 }
 
-export default function AnalyticsView({ theme, sessions, tasks, habits, projects }: AnalyticsViewProps) {
+export default function AnalyticsView({ theme, sessions, tasks, habits, projects, stats }: AnalyticsViewProps) {
   const styles = THEME_MAP[theme];
 
   // Only completed Pomodoro focus sessions contribute to focus-time analytics.
@@ -122,7 +123,13 @@ export default function AnalyticsView({ theme, sessions, tasks, habits, projects
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 pb-24 md:pb-6">
+    <div className="space-y-5 pb-24 md:pb-6">
+      <section aria-label="Productivity summary" className="grid grid-cols-3 gap-2 sm:gap-3">
+        <article className="tactile-card p-3 sm:p-4 text-center"><Timer className="mx-auto mb-1 h-5 w-5 text-[var(--accent-primary)]" aria-hidden="true" /><strong className="block text-xl tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</strong><span className="text-xs text-[var(--text-secondary)]">Sessions</span></article>
+        <article className="tactile-card p-3 sm:p-4 text-center"><Briefcase className="mx-auto mb-1 h-5 w-5 text-[var(--accent-primary)]" aria-hidden="true" /><strong className="block text-xl tabular-nums text-[var(--text-primary)]">{stats.level}</strong><span className="text-xs text-[var(--text-secondary)]">Level</span></article>
+        <article className="tactile-card p-3 sm:p-4 text-center"><Target className="mx-auto mb-1 h-5 w-5 text-[var(--accent-primary)]" aria-hidden="true" /><strong className="block text-xl tabular-nums text-[var(--text-primary)]">{stats.streakDays}</strong><span className="text-xs text-[var(--text-secondary)]">Day streak</span></article>
+      </section>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
       <section className="lg:col-span-5 space-y-4" aria-labelledby="analytics-overview-title">
         <div>
           <h2 id="analytics-overview-title" className="text-xl font-semibold tracking-tight">Focus overview</h2>
@@ -270,6 +277,7 @@ export default function AnalyticsView({ theme, sessions, tasks, habits, projects
         </div>
       </section>
       <FocusInsights sessions={sessions} projects={projects} tasks={tasks} />
+      </div>
     </div>
   );
 }
