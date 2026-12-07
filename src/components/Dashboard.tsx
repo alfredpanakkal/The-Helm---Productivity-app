@@ -451,13 +451,13 @@ export default function Dashboard({
                     >
                       {formatTime(timeLeft)}
                     </span>
-                    <span className="helm-timer-round">ROUND {Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} OF {roundsBeforeLongBreak}</span>
+                    <span className="helm-timer-round">ROUND {mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} OF {roundsBeforeLongBreak}</span>
                   </motion.div>
                 </AnimatePresence>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="helm-timer-controls flex items-center gap-3">
                 <button
                   id="btn-timer-reset"
                   onClick={resetTimer}
@@ -482,14 +482,14 @@ export default function Dashboard({
           </div>
           </div>
         </motion.div>
-          <div className="helm-session-progress" aria-label={`Session progress: ${Math.min(completedFocusRounds, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak} focus rounds completed`}>
+          <div className="helm-session-progress" aria-label={`Session progress: ${mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak} focus rounds completed`}>
             <div className="helm-session-progress-heading">
               <span>Session progress</span>
-              <strong>{Math.min(completedFocusRounds, roundsBeforeLongBreak)} / {roundsBeforeLongBreak}</strong>
+              <strong>{mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds, roundsBeforeLongBreak)} / {roundsBeforeLongBreak}</strong>
             </div>
             <div className="helm-session-dots" aria-hidden="true">
               {Array.from({ length: roundsBeforeLongBreak }, (_, index) => (
-                <span key={index} className={index < completedFocusRounds ? 'is-complete' : ''} />
+                <span key={index} className={index < (mode === 'longBreak' ? roundsBeforeLongBreak : completedFocusRounds) ? 'is-complete' : ''} />
               ))}
             </div>
           </div>
