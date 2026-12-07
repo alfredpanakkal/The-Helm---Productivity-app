@@ -52,6 +52,9 @@ interface DashboardProps {
   resetTimer: () => void;
   skipTimer: () => void;
   setTimerMode: (mode: TimerMode) => void;
+  completedFocusRounds: number;
+  roundsBeforeLongBreak: number;
+  onApplyPreset: (focus: number, shortBreak: number, longBreak: number) => void;
 }
 
 export default function Dashboard({
@@ -76,7 +79,10 @@ export default function Dashboard({
   pauseTimer,
   resetTimer,
   skipTimer,
-  setTimerMode: setMode
+  setTimerMode: setMode,
+  completedFocusRounds,
+  roundsBeforeLongBreak,
+  onApplyPreset
 }: DashboardProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -203,6 +209,31 @@ export default function Dashboard({
             )}
           </div>
           <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">Quick presets</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">Round {Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} of {roundsBeforeLongBreak}</p>
+              </div>
+              <div className="flex flex-wrap gap-2" aria-label="Timer presets">
+                {[
+                  { label: '25 / 5', focus: 25, short: 5, long: 15 },
+                  { label: '50 / 10', focus: 50, short: 10, long: 20 },
+                  { label: '52 / 17', focus: 52, short: 17, long: 25 },
+                  { label: '45 / 15', focus: 45, short: 15, long: 30 },
+                  { label: 'Study', focus: 50, short: 10, long: 20 }
+                ].map(preset => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    disabled={isRunning}
+                    onClick={() => onApplyPreset(preset.focus, preset.short, preset.long)}
+                    className="min-h-[40px] rounded-full border border-[var(--card-border)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
         <motion.div
           id="pomodoro-timer-card"
           data-ui="timer-workspace"
