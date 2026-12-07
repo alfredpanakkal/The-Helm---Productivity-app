@@ -17,7 +17,7 @@ import {
   Target,
   Volume2,
 } from 'lucide-react';
-import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
+import { Task, Project, TimerMode, AppTheme } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -27,7 +27,6 @@ interface DashboardProps {
   tasks: Task[];
   projects: Project[];
   setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
-  stats: UserStats;
   settings: any;
   onSessionComplete: (type: TimerMode, durationSeconds: number, taskId: string | null, projectId: string | null) => void;
   volumeSettings: {
@@ -62,7 +61,6 @@ export default function Dashboard({
   tasks,
   projects,
   setTasks,
-  stats,
   settings,
   onSessionComplete,
   volumeSettings,
