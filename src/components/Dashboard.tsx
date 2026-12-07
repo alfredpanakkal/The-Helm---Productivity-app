@@ -212,9 +212,9 @@ export default function Dashboard({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-[var(--text-secondary)]">Quick presets</p>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">{mode === 'longBreak' ? `Long break · ${roundsBeforeLongBreak} of ${roundsBeforeLongBreak} rounds complete` : `Round ${Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak}`}</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">{mode === 'longBreak' ? `Long break` : `Round ${Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak}`}</p>
               </div>
-              <div className="flex flex-wrap gap-2" aria-label="Timer presets">
+              <div className="flex flex-wrap gap-2" aria-label="Timer presets" role="group">
                 {[
                   { label: '25 / 5', focus: 25, short: 5, long: 15 },
                   { label: '50 / 10', focus: 50, short: 10, long: 20 },
