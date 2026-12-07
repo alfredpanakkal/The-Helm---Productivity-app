@@ -171,7 +171,7 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-6 flex flex-col items-start gap-4">
             <div className="min-w-0">
               <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
               <p className="text-sm text-[var(--text-secondary)] mt-2">Start with a 25-minute focus session.</p>
@@ -180,7 +180,7 @@ export default function Dashboard({
               <button
                 id="btn-timer-pause"
                 onClick={pauseTimer}
-                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto"
+                className="touch-target h-11 w-full sm:w-auto px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
                 type="button"
                 aria-label="Pause timer"
                 title="Pause"
@@ -192,7 +192,7 @@ export default function Dashboard({
               <button
                 id="btn-timer-start"
                 onClick={startTimer}
-                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto"
+                className="touch-target h-11 w-full sm:w-auto px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
                 type="button"
                 aria-label="Start focus session"
                 title="Start focus session"
