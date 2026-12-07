@@ -283,7 +283,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     <>
       <div className="mb-3 sm:mb-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="music-player-heading" className="font-bold text-base tracking-tight text-[var(--text-primary)]">Soundscape mixer</h2>
+          <h2 id="music-player-heading" className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus soundscapes</h2>
           <p className="text-[10px] text-[var(--text-secondary)]">Sound runs locally in your browser.</p>
         </div>
         {isPlaying ? (
