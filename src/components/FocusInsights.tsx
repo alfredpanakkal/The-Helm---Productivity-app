@@ -8,10 +8,10 @@ interface FocusInsightsProps {
 }
 
 const periods = [
-  { id: 'today', label: 'Today', days: 1 },
-  { id: '7d', label: '7 days', days: 7 },
-  { id: '28d', label: '28 days', days: 28 },
-  { id: '12m', label: '12 months', days: 365 }
+  { id: 'today', label: 'Today' },
+  { id: '7d', label: '7 days' },
+  { id: '28d', label: '28 days' },
+  { id: '12m', label: '12 months' }
 ] as const;
 
 const formatDuration = (seconds: number) => {
@@ -34,7 +34,8 @@ export default function FocusInsights({ sessions, projects, tasks }: FocusInsigh
 
   const now = new Date();
   const periodStart = new Date(now);
-  if (period === 'today') periodStart.setHours(0, 0, 0, 0);
+  periodStart.setHours(0, 0, 0, 0);
+  if (period === 'today') { /* current local calendar day */ }
   else if (period === '12m') periodStart.setFullYear(periodStart.getFullYear() - 1);
   else periodStart.setDate(periodStart.getDate() - (period === '7d' ? 6 : 27));
 
