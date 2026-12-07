@@ -137,10 +137,10 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       <div className="mb-3 sm:mb-4 px-4 pt-4">
         <div className="relative rounded-xl overflow-hidden tactile-progress-track p-1 border-0">
           <div className={`helm-wave-box ${isPlaying ? 'is-playing' : ''}`} aria-hidden="true">
-            <svg className="helm-wave wave-back" viewBox="0 0 1200 60" preserveAspectRatio="none">
+            <svg className="helm-wave wave-back" viewBox="0 0 2400 60" preserveAspectRatio="none">
               <path d="M0 30 C150 5 150 5 300 30 S450 55 600 30 S750 5 900 30 S1050 55 1200 30 M1200 30 C1350 5 1350 5 1500 30 S1650 55 1800 30 S1950 5 2100 30 S2250 55 2400 30" />
             </svg>
-            <svg className="helm-wave wave-front" viewBox="0 0 1200 60" preserveAspectRatio="none">
+            <svg className="helm-wave wave-front" viewBox="0 0 2400 60" preserveAspectRatio="none">
               <path d="M0 30 C150 5 150 5 300 30 S450 55 600 30 S750 5 900 30 S1050 55 1200 30 M1200 30 C1350 5 1350 5 1500 30 S1650 55 1800 30 S1950 5 2100 30 S2250 55 2400 30" />
             </svg>
           </div>
