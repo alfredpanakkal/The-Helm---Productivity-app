@@ -458,32 +458,32 @@ export default function Dashboard({
                 >
                   <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
-                          {isRunning ? (
-                            <button
-                              id="btn-timer-pause"
-                              onClick={pauseTimer}
-                              className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                              type="button"
-                              aria-label="Pause timer"
-                              title="Pause timer"
-                            >
-                              <Pause className="w-4 h-4 fill-current" />
-                              <span>Pause</span>
-                            </button>
-                          ) : (
-                            <button
-                              id="btn-timer-start"
-                              onClick={startTimer}
-                              className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                              type="button"
-                              aria-label="Start focus session"
-                              title="Start focus session"
-                            >
-                              <Play className="w-4 h-4 fill-current" />
-                              <span>Start focus session</span>
-                            </button>
-                          )}
-                            </div>
+                {isRunning ? (
+                  <button
+                    id="btn-timer-pause"
+                    onClick={pauseTimer}
+                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                    type="button"
+                    aria-label="Pause timer"
+                    title="Pause timer"
+                  >
+                    <Pause className="w-4 h-4 fill-current" />
+                    <span>Pause</span>
+                  </button>
+                ) : (
+                  <button
+                    id="btn-timer-start"
+                    onClick={startTimer}
+                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                    type="button"
+                    aria-label="Start focus session"
+                    title="Start focus session"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Start focus session</span>
+                  </button>
+                )}
+              </div>
           </div>
           </div>
         </motion.div>
