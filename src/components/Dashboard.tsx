@@ -10,12 +10,12 @@ import {
   RotateCcw, 
   SkipForward, 
   Briefcase, 
-  Timer, 
   BellRing,
   X,
   ChevronDown,
   Plus,
   Target,
+  Volume2,
 } from 'lucide-react';
 import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
@@ -85,6 +85,22 @@ export default function Dashboard({
   onApplyPreset
 }: DashboardProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [showSoundControls, setShowSoundControls] = React.useState(false);
+  const activeSound = [
+    volumeSettings.rain > 0 && 'Rain',
+    volumeSettings.forest > 0 && 'Forest',
+    volumeSettings.waves > 0 && 'Ocean',
+    volumeSettings.noise > 0 && 'Brown noise'
+  ].filter(Boolean).join(' + ');
+
+  React.useEffect(() => {
+    if (!showSoundControls) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowSoundControls(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showSoundControls]);
 
   // Selected Task
   const activeTask = tasks.find(t => t.id === selectedTaskId);
@@ -382,6 +398,18 @@ export default function Dashboard({
               </div>
             )}
           </div>
+            <button
+              type="button"
+              id="open-sound-controls"
+              aria-haspopup="dialog"
+              aria-expanded={showSoundControls}
+              onClick={() => setShowSoundControls(true)}
+              className="helm-sound-trigger inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--card-border)] px-3 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <Volume2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{activeSound || 'Focus sounds'}</span>
+              <span className="text-xs tabular-nums">{activeSound ? 'On' : 'Off'}</span>
+            </button>
           </div>
 
           <div className="w-full min-w-0 flex items-start justify-start helm-timer-main">
@@ -493,38 +521,48 @@ export default function Dashboard({
 
       </section>
 
-      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-8 sm:py-16">
-        <div className="wrap w-full">
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="helm-stat-grid" role="group" aria-label="Productivity summary">
-            <div className="helm-stat-card"><Timer aria-hidden="true" /><strong>{stats.completedPomodoros}</strong><span>Sessions</span></div>
-            <div className="helm-stat-card"><Briefcase aria-hidden="true" /><strong>{stats.level}</strong><span>Level</span></div>
-            <div className="helm-stat-card"><Target aria-hidden="true" /><strong>{stats.streakDays}</strong><span>Day streak</span></div>
-          </div>
-
-
-          <MusicPlayer
-            theme={theme}
-            volumeSettings={volumeSettings}
-            setVolumeSettings={setVolumeSettings}
-          />
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-              <span>Completion sound: <span className="font-medium text-[var(--text-primary)] capitalize">{settings.activeSoundPreset}</span></span>
-              <BellRing className="w-4 h-4" aria-hidden="true" />
+      {showSoundControls && (
+        <div className="helm-sound-overlay" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setShowSoundControls(false);
+        }}>
+          <section
+            id="focus-soundscape-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="focus-soundscape-title"
+            className="helm-sound-sheet"
+          >
+            <div className="helm-sound-sheet-handle" aria-hidden="true" />
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 id="focus-soundscape-title" className="text-lg font-semibold text-[var(--text-primary)]">Focus soundscapes</h2>
+                <p className="text-xs text-[var(--text-secondary)]">Sound runs locally in your browser.</p>
+              </div>
+              <button type="button" onClick={() => setShowSoundControls(false)} className="touch-target rounded-full tactile-btn" aria-label="Close sound controls">
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              id="btn-test-alert"
-              type="button"
-              aria-label="Test completion sound"
-              onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
-              className="touch-target px-4 tactile-btn text-sm cursor-pointer"
-            >
-              Start test sound
-            </button>
-          </div>
+            <div className="helm-sound-sheet-content">
+              <MusicPlayer theme={theme} volumeSettings={volumeSettings} setVolumeSettings={setVolumeSettings} />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--card-border)] pt-4">
+                <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                  <span>Completion sound: <span className="font-medium capitalize text-[var(--text-primary)]">{settings.activeSoundPreset}</span></span>
+                  <BellRing className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <button
+                  id="btn-test-alert"
+                  type="button"
+                  aria-label="Test completion sound"
+                  onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
+                  className="touch-target px-4 tactile-btn text-sm"
+                >
+                  Test sound
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
+      )}
 
     </>
   );
