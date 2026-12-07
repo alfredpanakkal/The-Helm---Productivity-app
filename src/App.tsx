@@ -958,7 +958,6 @@ export default function App() {
                 tasks={tasks}
                 projects={projects}
                 setTasks={setTasks}
-                stats={stats}
                 settings={settings}
                 onSessionComplete={handleSessionComplete}
                 volumeSettings={volumeSettings}
@@ -1004,6 +1003,7 @@ export default function App() {
                     tasks={tasks}
                     habits={habits}
                     projects={projects}
+                    stats={stats}
                   />
                 </div>
               </section>
