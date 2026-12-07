@@ -167,7 +167,7 @@ export default function Dashboard({
 
   return (
     <>
-      <section id="focus-session-section" className="focus-session-ground min-h-[100svh] flex flex-col justify-start pt-24 sm:pt-30 pb-6">
+      <section id="focus-session-section" className="focus-session-ground helm-focus-page min-h-[100svh] flex flex-col justify-start pt-24 sm:pt-30 pb-6">
         <div className="wrap app-content-wrap w-full">
           <div className="hero-text">
                 {/* GLOBAL BROADCAST BANNER */}
@@ -178,10 +178,11 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
-          <div className="mb-6 flex flex-col items-start gap-4">
+          <div className="helm-focus-heading mb-6 flex flex-col items-start gap-4">
             <div className="min-w-0">
-              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
-              <p className="text-sm text-[var(--text-secondary)] mt-2">Start with a 25-minute focus session.</p>
+              <p className="helm-eyebrow">FOCUS SESSION</p>
+              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Make room for deep work</h1>
+              <p className="text-sm text-[var(--text-secondary)] mt-2">Focus, be productive, achieve more.</p>
             </div>
             {isRunning ? (
               <button
@@ -217,7 +218,7 @@ export default function Dashboard({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
-          className="tactile-card w-full p-4 sm:p-7 lg:p-8 grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 items-start relative overflow-hidden"
+          className="tactile-card helm-timer-card w-full p-4 sm:p-7 lg:p-8 grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 items-start relative overflow-hidden"
         >
           {/* Dynamic Progress indicator bar in background header */}
           <div className="absolute top-0 left-0 right-0 h-1 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
@@ -227,7 +228,7 @@ export default function Dashboard({
             ></div>
           </div>
 
-          <div className="w-full min-w-0">
+          <div className="w-full min-w-0 helm-timer-details">
           {/* Current interval */}
           <div className="mb-4 mt-1 flex flex-wrap items-center justify-between gap-3 w-full">
             <span className="w-full text-left sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
@@ -408,10 +409,10 @@ export default function Dashboard({
           </div>
           </div>
 
-          <div className="w-full min-w-0 flex items-start justify-start">
+          <div className="w-full min-w-0 flex items-start justify-start helm-timer-main">
           {/* Timer instrument and controls */}
           <div className="flex w-full flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 lg:gap-3 xl:gap-5">
-            <div className="relative flex shrink-0 items-center justify-center w-44 h-44 sm:w-64 sm:h-64 xl:w-[304px] xl:h-[304px] rounded-full">
+            <div className="relative flex shrink-0 items-center justify-center w-44 h-44 sm:w-64 sm:h-64 xl:w-[304px] xl:h-[304px] rounded-full helm-timer-dial">
               <svg className="pointer-events-none absolute inset-0 w-full h-full p-3 sm:p-4" viewBox="0 0 200 200" aria-hidden="true">
                 <g transform="rotate(-90 100 100)">
                   <circle
@@ -450,6 +451,7 @@ export default function Dashboard({
                     >
                       {formatTime(timeLeft)}
                     </span>
+                    <span className="helm-timer-round">ROUND {Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} OF {roundsBeforeLongBreak}</span>
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -480,6 +482,22 @@ export default function Dashboard({
           </div>
           </div>
         </motion.div>
+          <div className="helm-session-progress" aria-label={`Session progress: ${Math.min(completedFocusRounds, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak} focus rounds completed`}>
+            <div className="helm-session-progress-heading">
+              <span>Session progress</span>
+              <strong>{Math.min(completedFocusRounds, roundsBeforeLongBreak)} / {roundsBeforeLongBreak}</strong>
+            </div>
+            <div className="helm-session-dots" aria-hidden="true">
+              {Array.from({ length: roundsBeforeLongBreak }, (_, index) => (
+                <span key={index} className={index < completedFocusRounds ? 'is-complete' : ''} />
+              ))}
+            </div>
+          </div>
+          <div className="helm-stat-grid" aria-label="Productivity summary">
+            <div className="helm-stat-card"><Timer aria-hidden="true" /><strong>{stats.completedPomodoros}</strong><span>Sessions</span></div>
+            <div className="helm-stat-card"><Briefcase aria-hidden="true" /><strong>{stats.level}</strong><span>Level</span></div>
+            <div className="helm-stat-card"><Target aria-hidden="true" /><strong>{stats.streakDays}</strong><span>Day streak</span></div>
+          </div>
           </div>
           </div>
         </div>
