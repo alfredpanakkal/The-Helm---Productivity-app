@@ -28,7 +28,7 @@
 
 
 /* Focus-screen art direction: quiet white canvas, navy typography and one blue action. */
-#focus-session-section {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) {
   --focus-ink: #10213d;
   --focus-muted: #718096;
   --focus-blue: #0871c7;
@@ -38,18 +38,18 @@
   color: var(--focus-ink);
 }
 
-#focus-session-section .helm-focus-heading {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-focus-heading {
   align-items: center;
   gap: .55rem;
   margin: 0 auto 1.5rem;
   text-align: center;
 }
 
-#focus-session-section .helm-focus-heading > div {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-focus-heading > div {
   width: 100%;
 }
 
-#focus-session-section .helm-focus-heading h1 {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-focus-heading h1 {
   max-width: none;
   color: var(--focus-ink);
   font-size: clamp(1.9rem, 4vw, 2.8rem);
@@ -58,16 +58,16 @@
   line-height: 1.08;
 }
 
-#focus-session-section .helm-focus-heading p:last-child {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-focus-heading p:last-child {
   color: var(--focus-muted);
   font-size: .95rem;
 }
 
-#focus-session-section .helm-eyebrow {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-eyebrow {
   color: var(--focus-blue);
 }
 
-#focus-session-section #pomodoro-timer-card {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #pomodoro-timer-card {
   gap: 1.25rem;
   padding: clamp(.75rem, 2vw, 1.5rem);
   border: 0;
@@ -77,7 +77,7 @@
   overflow: visible;
 }
 
-#focus-session-section .helm-timer-details > div:first-child {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details > div:first-child {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -85,7 +85,7 @@
   margin: 0;
 }
 
-#focus-session-section .helm-timer-details > div:first-child > span {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details > div:first-child > span {
   width: auto;
   color: var(--focus-muted);
   font-size: .75rem;
@@ -94,7 +94,7 @@
   text-transform: uppercase;
 }
 
-#focus-session-section .helm-timer-details > div:first-child > div {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details > div:first-child > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -102,7 +102,7 @@
   gap: .65rem;
 }
 
-#focus-session-section .helm-timer-details > div:first-child > div > label {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details > div:first-child > div > label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -114,7 +114,7 @@
   border: 0;
 }
 
-#focus-session-section .helm-timer-details select {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details select {
   width: auto;
   min-width: 112px;
   min-height: 42px;
@@ -127,38 +127,38 @@
   font-weight: 650;
 }
 
-#focus-session-section .helm-timer-details select:focus-visible,
-#focus-session-section button:focus-visible,
-#focus-session-section input:focus-visible {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details select:focus-visible,
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) button:focus-visible,
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) input:focus-visible {
   outline: 3px solid rgb(8 113 199 / 24%);
   outline-offset: 2px;
 }
 
-#focus-session-section .helm-timer-main {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-main {
   align-items: center;
 }
 
-#focus-session-section .helm-timer-main > div:first-child {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-main > div:first-child {
   flex-direction: column;
   gap: 1rem;
 }
 
-#focus-session-section .helm-timer-dial {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-dial {
   width: clamp(250px, 30vw, 340px);
   height: clamp(250px, 30vw, 340px);
   background: #fff;
   box-shadow: inset 0 0 0 1px #edf2f7;
 }
 
-#focus-session-section .helm-timer-dial > svg {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-dial > svg {
   padding: .5rem !important;
 }
 
-#focus-session-section .helm-timer-dial > svg circle:first-child {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-dial > svg circle:first-child {
   stroke: var(--focus-ring);
 }
 
-#focus-session-section #digital-clock-display {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #digital-clock-display {
   color: var(--focus-ink);
   font-family: var(--font-sans);
   font-size: clamp(3.5rem, 7vw, 5.25rem);
@@ -167,7 +167,7 @@
   line-height: 1;
 }
 
-#focus-session-section .helm-timer-round {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-round {
   margin-top: .65rem;
   color: var(--focus-muted);
   font-size: .7rem;
@@ -175,14 +175,14 @@
   letter-spacing: .12em;
 }
 
-#focus-session-section .helm-timer-controls {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-controls {
   justify-content: center;
   gap: .7rem;
   margin-top: 0;
 }
 
-#focus-session-section #btn-timer-start,
-#focus-session-section #btn-timer-pause {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-start,
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-pause {
   display: inline-flex;
   min-width: 190px;
   min-height: 50px;
@@ -199,14 +199,14 @@
   box-shadow: 0 6px 16px rgb(8 113 199 / 18%);
 }
 
-#focus-session-section #btn-timer-start:hover,
-#focus-session-section #btn-timer-pause:hover {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-start:hover,
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-pause:hover {
   background: var(--focus-blue-hover);
   border-color: var(--focus-blue-hover);
 }
 
-#focus-session-section #btn-timer-reset,
-#focus-session-section #btn-timer-skip {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-reset,
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-skip {
   width: 48px;
   min-width: 48px;
   min-height: 48px;
@@ -216,13 +216,13 @@
   color: #52647b;
 }
 
-#focus-session-section #btn-timer-reset:hover,
-#focus-session-section #btn-timer-skip:hover {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-reset:hover,
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-skip:hover {
   background: #f4f8fc;
   color: var(--focus-ink);
 }
 
-#focus-session-section .helm-task-picker > label {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-task-picker > label {
   color: var(--focus-muted);
   font-size: .75rem;
   font-weight: 700;
@@ -230,10 +230,65 @@
   text-transform: uppercase;
 }
 
-#focus-session-section .helm-task-picker .tactile-card,
-#focus-session-section .helm-task-picker .tactile-input {
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-task-picker .tactile-card,
+:is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-task-picker .tactile-input {
   border: 1px solid #e3eaf1;
   border-radius: 14px;
   background: #fff;
   box-shadow: none;
+}
+
+
+/* Compact summary panel: use active theme tokens rather than hard-coded colors. */
+#focus-soundscape-section #dashboard-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 auto 1.5rem;
+  padding: .35rem;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background: var(--card-bg);
+  overflow: hidden;
+}
+
+#focus-soundscape-section #dashboard-mini-stats .helm-stat-card {
+  min-width: 0;
+  min-height: 84px;
+  padding: .8rem .45rem;
+  border: 0;
+  background: transparent;
+}
+
+#focus-soundscape-section #dashboard-mini-stats .helm-stat-card + .helm-stat-card {
+  border-left: 1px solid var(--card-border);
+}
+
+#focus-soundscape-section #dashboard-mini-stats .helm-stat-card svg {
+  color: var(--accent-primary);
+}
+
+#focus-soundscape-section #dashboard-mini-stats .helm-stat-card strong {
+  color: var(--text-primary);
+  font-size: 1.15rem;
+}
+
+#focus-soundscape-section #dashboard-mini-stats .helm-stat-card span {
+  color: var(--text-secondary);
+  font-size: .72rem;
+}
+
+@media (max-width: 420px) {
+  #focus-soundscape-section #dashboard-mini-stats .helm-stat-card {
+    min-height: 76px;
+    padding-inline: .2rem;
+  }
+
+  #focus-soundscape-section #dashboard-mini-stats .helm-stat-card strong {
+    font-size: 1rem;
+  }
+
+  #focus-soundscape-section #dashboard-mini-stats .helm-stat-card span {
+    font-size: .66rem;
+  }
 }
