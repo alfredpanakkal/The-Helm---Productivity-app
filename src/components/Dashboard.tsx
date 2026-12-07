@@ -167,7 +167,7 @@ export default function Dashboard({
 
   return (
     <>
-      <section id="focus-session-section" className="focus-session-ground helm-focus-page min-h-[100svh] flex flex-col justify-start pt-24 sm:pt-30 pb-6">
+      <section id="focus-session-section" data-focus-theme={theme} className="focus-session-ground helm-focus-page min-h-[100svh] flex flex-col justify-start pt-24 sm:pt-30 pb-6">
         <div className="wrap app-content-wrap w-full">
           <div className="hero-text">
                 {/* GLOBAL BROADCAST BANNER */}
