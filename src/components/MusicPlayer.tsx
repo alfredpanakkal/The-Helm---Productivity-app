@@ -5,8 +5,6 @@
 
 import React from 'react';
 import { 
-  Volume2, 
-  VolumeX, 
   CloudRain, 
   Trees, 
   Waves, 
@@ -317,7 +315,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       </div>
 
       {/* Preset Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4 px-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4">
         <button
           id="music-preset-rain"
           type="button"
@@ -336,7 +334,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           type="button"
           aria-pressed={volumeSettings.forest > 0}
           onClick={() => applyPreset('forestCabin')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.forest > 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -349,7 +347,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           type="button"
           aria-pressed={volumeSettings.waves > 0}
           onClick={() => applyPreset('oceanFocus')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.waves > 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -362,7 +360,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           type="button"
           aria-pressed={volumeSettings.noise > 0 && volumeSettings.rain === 0}
           onClick={() => applyPreset('whiteOut')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.noise > 0 && volumeSettings.rain === 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -375,10 +373,9 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       {/* Main Mixers */}
       <div className="space-y-2.5">
         {/* Master Volume */}
-        <div className="px-4 py-3 border-y border-[var(--card-border)]">
+        <div className="py-3">
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-              {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-[var(--text-primary)]" /> : <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
               <label htmlFor="slider-volume-master" className="cursor-pointer">Master volume</label>
             </div>
             <span className="text-[11px] font-mono font-bold text-[var(--text-primary)] tabular-nums">{volumeSettings.master}%</span>
@@ -395,7 +392,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         </div>
 
         {/* 4 Procedural Channels */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-x-0 gap-y-2">
           {/* Channel 1: Rain */}
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">

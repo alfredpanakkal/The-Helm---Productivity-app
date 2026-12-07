@@ -849,6 +849,7 @@ export default function App() {
 
   return (
     <div className={`min-h-screen transition-colors duration-300 font-sans ${styles.bodyBg} relative overflow-hidden`}>
+      <a className="skip-link" href="#app-main">Skip to content</a>
       <div className="flex h-screen overflow-hidden relative z-10">
         
         {/* SIDEBAR NAVIGATION GRID */}
@@ -870,7 +871,6 @@ export default function App() {
           
           {/* HEADER BACKDROP */}
           <header className="nav absolute top-0 left-0 right-0 h-16 sm:h-20 z-30 bg-[var(--app-bg)] border-b border-[var(--card-border)]">
-            <a className="skip-link" href="#app-main">Skip to content</a>
             <div className="wrap h-full flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">

@@ -37,7 +37,9 @@ jobs:
         run: |
           mkdir -p .taste-skill
           node .agents/skills/design-taste-frontend/scripts/start.mjs deal \
-            --page software --trade saas --history .taste-skill/history.json
+            --page software --trade saas --types-only --history .taste-skill/history.json
+          node .agents/skills/design-taste-frontend/scripts/start.mjs css \
+            --page software --palette white-link-blue --type geist --radius soft --history .taste-skill/history.json
           node .agents/skills/design-taste-frontend/scripts/moments.mjs pick \
             --page software --count 1 --seed helm-productivity-2026-12-02 \
             --kind text --fits section,statement --json

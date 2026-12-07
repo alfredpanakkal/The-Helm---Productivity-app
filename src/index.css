@@ -664,7 +664,9 @@ header .wrap > div:first-child > div:first-child > svg {
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tactile-btn:hover,
-  .tactile-btn-primary:hover {
+  .tactile-btn-primary:hover,
+  button[id^="mobile-tab-"]:hover,
+  button[id^="desktop-tab-"]:hover {
     transform: translateY(-1px);
   }
 }
