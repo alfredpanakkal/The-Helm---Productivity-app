@@ -81,7 +81,7 @@ export interface AppSettings {
   pomodoroMinutes: number;
   shortBreakMinutes: number;
   longBreakMinutes: number;
-  roundsBeforeLongBreak: number;
+  roundsBeforeLongBreak?: number;
   autoStartBreaks: boolean;
   autoStartPomodoros: boolean;
   activeTheme: ThemePreference;
