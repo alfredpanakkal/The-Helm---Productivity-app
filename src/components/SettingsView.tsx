@@ -228,7 +228,7 @@ export default function SettingsView({
                 max="90"
                 value={settings.pomodoroMinutes}
                 onChange={(e) => updateSetting('pomodoroMinutes', parseInt(e.target.value))}
-                className="w-full accent-[var(--accent-primary)] cursor-pointer"
+                className="min-h-[44px] w-full accent-[var(--accent-primary)] cursor-pointer"
               />
             </div>
 
@@ -262,7 +262,7 @@ export default function SettingsView({
                 max="45"
                 value={settings.longBreakMinutes}
                 onChange={(e) => updateSetting('longBreakMinutes', parseInt(e.target.value))}
-                className="w-full accent-sky-400 cursor-pointer"
+                className="min-h-[44px] w-full accent-sky-400 cursor-pointer"
               />
             </div>
 
