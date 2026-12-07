@@ -828,13 +828,13 @@ header .wrap > div:first-child > div:first-child > svg {
 .wave-front { stroke: var(--accent-primary); stroke-width: 2.25; }
 .wave-back { stroke: #60a5fa; stroke-width: 1.75; opacity: .55; }
 .helm-wave-box.is-playing .helm-wave {
-  transform: translate3d(0,0,0) scaleY(.82);
+  transform: translate3d(0,0,0) scaleY(var(--helm-wave-scale, .82));
 }
 .helm-wave-box.is-playing .wave-front { animation: helm-wave-flow 7.2s linear infinite; }
 .helm-wave-box.is-playing .wave-back { animation: helm-wave-flow 10.8s linear infinite reverse; }
 @keyframes helm-wave-flow {
-  from { transform: translate3d(0,0,0) scaleY(.82); }
-  to { transform: translate3d(-50%,0,0) scaleY(.82); }
+  from { transform: translate3d(0,0,0) scaleY(var(--helm-wave-scale, .82)); }
+  to { transform: translate3d(-50%,0,0) scaleY(var(--helm-wave-scale, .82)); }
 }
 @keyframes helm-sheet-enter {
   from { opacity: .6; transform: translate3d(0,1rem,0); }
