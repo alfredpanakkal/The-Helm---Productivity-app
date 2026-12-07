@@ -1,0 +1,27 @@
+/* Home-screen structure: keep the session controls, timer and task in one
+   predictable vertical sequence across viewport sizes. Visual styling is
+   intentionally kept in the later responsive/design phases. */
+#focus-session-section #pomodoro-timer-card.helm-timer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#focus-session-section .helm-timer-details {
+  display: contents;
+}
+
+#focus-session-section .helm-timer-details > div:first-child {
+  order: 1;
+}
+
+#focus-session-section .helm-timer-main {
+  order: 2;
+  width: 100%;
+  justify-content: center;
+}
+
+#focus-session-section .helm-task-picker {
+  order: 3;
+  width: 100%;
+}
