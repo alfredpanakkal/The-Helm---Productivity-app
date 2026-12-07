@@ -315,12 +315,6 @@ export default function App() {
               setTimerMode(mode);
               setTimerInitialDuration(initialDuration);
               setTimerSelectedTaskId(selectedTaskId || '');
-            const restoredRounds = Number(cloudCompletedFocusRounds);
-            const safeRestoredRounds = Number.isFinite(restoredRounds)
-              ? Math.max(0, Math.floor(restoredRounds))
-              : Number(localStorage.getItem('completed_focus_rounds') || 0);
-            setCompletedFocusRounds(safeRestoredRounds);
-            localStorage.setItem('completed_focus_rounds', String(safeRestoredRounds));
               const restoredRounds = Number(cloudCompletedFocusRounds);
               const safeRestoredRounds = Number.isFinite(restoredRounds)
                 ? Math.max(0, Math.floor(restoredRounds))
@@ -452,7 +446,13 @@ export default function App() {
             setTimerMode(mode);
             setTimerInitialDuration(initialDuration);
             setTimerSelectedTaskId(selectedTaskId || '');
-            
+            const restoredRounds = Number(cloudCompletedFocusRounds);
+            const safeRestoredRounds = Number.isFinite(restoredRounds)
+              ? Math.max(0, Math.floor(restoredRounds))
+              : Number(localStorage.getItem('completed_focus_rounds') || 0);
+            setCompletedFocusRounds(safeRestoredRounds);
+            localStorage.setItem('completed_focus_rounds', String(safeRestoredRounds));
+
             if (isRunning && expectedEnd) {
               const now = Date.now();
               const remaining = Math.max(0, Math.round((expectedEnd - now) / 1000));
