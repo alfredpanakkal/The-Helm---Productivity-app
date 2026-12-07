@@ -80,7 +80,7 @@ export default function FocusInsights({ sessions, projects, tasks }: FocusInsigh
             <h3 className="font-semibold text-base">Focus time</h3>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">Completed Pomodoro sessions</p>
           </div>
-          <div className="flex flex-wrap gap-2" aria-label="Focus statistics period">
+          <div className="flex flex-wrap gap-2" aria-label="Focus statistics period" role="group">
             {periods.map(item => (
               <button
                 key={item.id}
