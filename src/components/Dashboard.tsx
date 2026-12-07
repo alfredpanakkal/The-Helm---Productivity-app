@@ -264,7 +264,7 @@ export default function Dashboard({
                     study: [50, 10, 20]
                   } as const;
                   const preset = presets[event.target.value as keyof typeof presets];
-                  if (preset) onApplyPreset(...preset);
+                  if (preset) onApplyPreset(preset[0], preset[1], preset[2]);
                   setSelectedPreset('custom');
                 }}
                 className="tactile-input min-h-[44px] w-28 px-2 text-sm text-[var(--text-primary)] disabled:opacity-50"
