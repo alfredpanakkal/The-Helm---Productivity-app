@@ -33,7 +33,7 @@ interface MusicPlayerProps {
 }
 
 export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }: MusicPlayerProps) {
-  const [isPlaying, setIsPlaying] = React.useState(false);
+  const [isPlaying, setIsPlaying] = React.useState(() => volumeSettings.rain > 0 || volumeSettings.forest > 0 || volumeSettings.waves > 0 || volumeSettings.noise > 0);
 
 
 
@@ -41,9 +41,10 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     setVolumeSettings(prev => ({ ...prev, [type]: val }));
     audioEngine.setVolume(type, val);
     
-    // Auto-enable isPlaying if any atmospheric sound is turned on
-    if (type !== 'master' && val > 0) {
-      setIsPlaying(true);
+    // Keep the visualizer and status aligned with the actual ambient channel mix.
+    if (type !== 'master') {
+      const next = { ...volumeSettings, [type]: val };
+      setIsPlaying(next.rain > 0 || next.forest > 0 || next.waves > 0 || next.noise > 0);
     }
   };
 
@@ -174,12 +175,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <CloudRain className={`w-5 h-5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <button type="button" aria-pressed={volumeSettings.rain > 0} onClick={() => handleVolumeChange('rain', volumeSettings.rain > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Rain</button>
+                <button type="button" aria-label={(volumeSettings.rain > 0 ? "Disable " : "Enable ") + "Rain sound"} aria-pressed={volumeSettings.rain > 0} onClick={() => handleVolumeChange('rain', volumeSettings.rain > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Rain</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
             </div>
             <input
               id="slider-volume-rain"
+              aria-label="Rain volume"
               type="range"
               min="0"
               max="100"
@@ -194,12 +196,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Trees className={`w-5 h-5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <button type="button" aria-pressed={volumeSettings.forest > 0} onClick={() => handleVolumeChange('forest', volumeSettings.forest > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Forest</button>
+                <button type="button" aria-label={(volumeSettings.forest > 0 ? "Disable " : "Enable ") + "Forest sound"} aria-pressed={volumeSettings.forest > 0} onClick={() => handleVolumeChange('forest', volumeSettings.forest > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Forest</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
             </div>
             <input
               id="slider-volume-forest"
+              aria-label="Forest volume"
               type="range"
               min="0"
               max="100"
@@ -214,12 +217,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Waves className={`w-5 h-5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <button type="button" aria-pressed={volumeSettings.waves > 0} onClick={() => handleVolumeChange('waves', volumeSettings.waves > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Ocean</button>
+                <button type="button" aria-label={(volumeSettings.waves > 0 ? "Disable " : "Enable ") + "Ocean sound"} aria-pressed={volumeSettings.waves > 0} onClick={() => handleVolumeChange('waves', volumeSettings.waves > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Ocean</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
             </div>
             <input
               id="slider-volume-waves"
+              aria-label="Ocean volume"
               type="range"
               min="0"
               max="100"
@@ -234,12 +238,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Radio className={`w-5 h-5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <button type="button" aria-pressed={volumeSettings.noise > 0} onClick={() => handleVolumeChange('noise', volumeSettings.noise > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Brown noise</button>
+                <button type="button" aria-label={(volumeSettings.noise > 0 ? "Disable " : "Enable ") + "Brown noise sound"} aria-pressed={volumeSettings.noise > 0} onClick={() => handleVolumeChange('noise', volumeSettings.noise > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Brown noise</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>
             </div>
             <input
               id="slider-volume-noise"
+              aria-label="Brown noise volume"
               type="range"
               min="0"
               max="100"
