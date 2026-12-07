@@ -663,12 +663,9 @@ export default function App() {
       updatedTasks = tasks.map(t => {
         if (t.id === taskId) {
           const newActual = t.actualPomodoros + 1;
-          // Auto-move task to "Done" if estimated is reached
-          const newStatus = newActual >= t.estimatedPomodoros ? 'done' as const : t.status;
           return {
             ...t,
-            actualPomodoros: newActual,
-            status: newStatus
+            actualPomodoros: newActual
           };
         }
         return t;
