@@ -1195,7 +1195,13 @@ header .wrap > div:first-child > div:first-child > svg {
 }
 
 .helm-focus-heading > button {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 180px;
+  min-height: 44px;
+  height: 44px;
+  border-radius: 0.65rem;
 }
 
 .helm-timer-card {
@@ -1267,9 +1273,8 @@ header .wrap > div:first-child > div:first-child > svg {
 
 .helm-stat-grid {
   gap: 0;
-  margin: 0 0 1.5rem;
-  border-top: 1px solid var(--card-border);
-  border-bottom: 1px solid var(--card-border);
+  margin: 0 0 1rem;
+  border: 0;
 }
 
 .helm-stat-card {
@@ -1300,6 +1305,16 @@ header .wrap > div:first-child > div:first-child > svg {
 
 #focus-soundscape-section {
   min-height: 100svh;
+}
+
+@media (max-width: 767px) {
+  #focus-soundscape-section {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .helm-stat-card {
+    min-height: 76px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1439,4 +1454,23 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-stat-card span {
     font-size: 0.68rem;
   }
+}
+
+.helm-timer-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.helm-timer-dots span {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--input-border);
+}
+
+.helm-timer-dots span.is-complete {
+  background: var(--accent-primary);
 }

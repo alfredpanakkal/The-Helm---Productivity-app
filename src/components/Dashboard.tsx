@@ -178,12 +178,37 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
-          <div className="helm-focus-heading mb-6 flex flex-col items-start gap-4">
+          <div className="helm-focus-heading mb-6 flex flex-col items-start gap-3">
             <div className="min-w-0">
               <p className="helm-eyebrow">FOCUS SESSION</p>
-              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer for deep work</h1>
-              <p className="text-sm text-[var(--text-secondary)] mt-2">Focus, be productive, achieve more.</p>
+              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">{settings.pomodoroMinutes || 25}-minute Pomodoro timer</h1>
+              <p className="text-sm text-[var(--text-secondary)] mt-2">A focused workspace for deep work.</p>
             </div>
+            {isRunning ? (
+              <button
+                id="btn-timer-pause"
+                onClick={pauseTimer}
+                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                type="button"
+                aria-label="Pause timer"
+                title="Pause timer"
+              >
+                <Pause className="w-4 h-4 fill-current" />
+                <span>Pause</span>
+              </button>
+            ) : (
+              <button
+                id="btn-timer-start"
+                onClick={startTimer}
+                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                type="button"
+                aria-label="Start focus session"
+                title="Start focus session"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Start focus session</span>
+              </button>
+            )}
           </div>
           <div className="space-y-4">
         <motion.div
@@ -427,6 +452,11 @@ export default function Dashboard({
                       {formatTime(timeLeft)}
                     </span>
                     <span className="helm-timer-round">ROUND {mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} OF {roundsBeforeLongBreak}</span>
+                    <div className="helm-timer-dots" aria-hidden="true">
+                      {Array.from({ length: roundsBeforeLongBreak }, (_, index) => (
+                        <span key={index} className={index < (mode === 'longBreak' ? roundsBeforeLongBreak : completedFocusRounds) ? 'is-complete' : ''} />
+                      ))}
+                    </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -443,31 +473,6 @@ export default function Dashboard({
                 >
                   <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
-                {isRunning ? (
-                  <button
-                    id="btn-timer-pause"
-                    onClick={pauseTimer}
-                    className="touch-target px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                    type="button"
-                    aria-label="Pause timer"
-                    title="Pause timer"
-                  >
-                    <Pause className="w-4 h-4 fill-current" />
-                    <span>Pause</span>
-                  </button>
-                ) : (
-                  <button
-                    id="btn-timer-start"
-                    onClick={startTimer}
-                    className="touch-target px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                    type="button"
-                    aria-label="Start focus session"
-                    title="Start focus session"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Start focus</span>
-                  </button>
-                )}
                 <button
                   id="btn-timer-skip"
                   onClick={skipTimer}
@@ -490,17 +495,6 @@ export default function Dashboard({
 
       <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-8 sm:py-16">
         <div className="wrap w-full">
-          <div className="helm-session-progress" role="group" aria-label={`Session progress: ${mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak} focus rounds completed`}>
-            <div className="helm-session-progress-heading">
-              <span>Session progress</span>
-              <strong>{mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds, roundsBeforeLongBreak)} / {roundsBeforeLongBreak}</strong>
-            </div>
-            <div className="helm-session-dots" aria-hidden="true">
-              {Array.from({ length: roundsBeforeLongBreak }, (_, index) => (
-                <span key={index} className={index < (mode === 'longBreak' ? roundsBeforeLongBreak : completedFocusRounds) ? 'is-complete' : ''} />
-              ))}
-            </div>
-          </div>
           <div id="dashboard-mini-stats" data-moment="counter-rolls" className="helm-stat-grid" role="group" aria-label="Productivity summary">
             <div className="helm-stat-card"><Timer aria-hidden="true" /><strong>{stats.completedPomodoros}</strong><span>Sessions</span></div>
             <div className="helm-stat-card"><Briefcase aria-hidden="true" /><strong>{stats.level}</strong><span>Level</span></div>
