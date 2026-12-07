@@ -795,9 +795,9 @@ export default function App() {
     const statusText = timerMode === 'pomodoro' ? 'Focus' : 'Break';
     
     if (timerIsRunning) {
-      document.title = `[${formatted}] ${statusText} | Pomodoro Pro`;
+      document.title = `[${formatted}] ${statusText} | The Helm`;
     } else {
-      document.title = 'Pomodoro Pro — Productivity Suite';
+      document.title = 'The Helm — Pomodoro timer';
     }
   }, [timerTimeLeft, timerIsRunning, timerMode]);
 
@@ -849,6 +849,7 @@ export default function App() {
 
   return (
     <div className={`min-h-screen transition-colors duration-300 font-sans ${styles.bodyBg} relative overflow-hidden`}>
+      <a className="skip-link" href="#app-main">Skip to content</a>
       <div className="flex h-screen overflow-hidden relative z-10">
         
         {/* SIDEBAR NAVIGATION GRID */}
@@ -869,7 +870,7 @@ export default function App() {
         <div className="relative flex-1 min-w-0 h-full overflow-hidden">
           
           {/* HEADER BACKDROP */}
-          <header className="absolute top-0 left-0 right-0 h-16 sm:h-20 z-30 bg-[var(--app-bg)] border-b border-[var(--card-border)]">
+          <header className="nav absolute top-0 left-0 right-0 h-16 sm:h-20 z-30 bg-[var(--app-bg)] border-b border-[var(--card-border)]">
             <div className="wrap h-full flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
@@ -906,7 +907,7 @@ export default function App() {
                   onClick={() => setIsAuthModalOpen(true)}
                   className="min-h-[44px] px-3 py-0 sm:px-4 tactile-btn-primary text-xs font-medium cursor-pointer"
                 >
-                  Login
+                  Sign in to sync
                 </button>
               )}
             </div>
@@ -914,7 +915,7 @@ export default function App() {
           </header>
 
           {/* MAIN TAB PAGES RENDERING AREA */}
-          <main id="app-main" className="app-main absolute inset-0 overflow-y-auto overscroll-contain">
+          <main id="app-main" className="app-main relative h-full overflow-y-auto overscroll-contain">
             {currentTab === 'timer' && (
               <Dashboard
                 theme={activeTheme}

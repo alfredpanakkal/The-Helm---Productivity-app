@@ -37,7 +37,9 @@ jobs:
         run: |
           mkdir -p .taste-skill
           node .agents/skills/design-taste-frontend/scripts/start.mjs deal \
-            --page software --trade saas --history .taste-skill/history.json
+            --page software --trade saas --types-only --history .taste-skill/history.json
+          node .agents/skills/design-taste-frontend/scripts/start.mjs css \
+            --page software --palette white-link-blue --type geist --radius soft --history .taste-skill/history.json
           node .agents/skills/design-taste-frontend/scripts/moments.mjs pick \
             --page software --count 1 --seed helm-productivity-2026-12-02 \
             --kind text --fits section,statement --json
@@ -89,11 +91,7 @@ jobs:
             --out .taste-skill/consistency
           consistency_status=$?
           if [ "$consistency_status" -ne 0 ]; then
-            # Exact waivers cover the React mount, centred timer readout, functional timer-screen
-            # wrapper, intentionally inset soundscape channel grid, and the Master volume and
-            # Completion sound labels inside nested control cards (the same deliberate 16px card
-            # gutter the checker already exempts on the sibling channel rows); all other findings
-            # remain blocking.
+            # The React mount is the required application root; every other finding remains blocking.
             node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
 
@@ -105,11 +103,6 @@ jobs:
           ];
           const allowedFindings = new Set([
             'container-edges|div#root',
-            'container-edges|span#digital-clock-display',
-            'container-edges|section#focus-session-section > div.wrap.app-content-wrap',
-            'row-lines|div#music-player-panel > div:nth-of-type(3) > div.grid.grid-cols-2',
-            'container-edges|div.tactile-card > div.flex.items-center > div.flex.items-center > label.cursor-pointer',
-            'container-edges|div.wrap.w-full > div.mt-4.flex > div.flex.items-center > span'
           ]);
           const isDocumentedAppException = finding =>
             allowedFindings.has(`${finding.check}|${finding.sel}`);

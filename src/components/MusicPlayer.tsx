@@ -5,8 +5,6 @@
 
 import React from 'react';
 import { 
-  Volume2, 
-  VolumeX, 
   CloudRain, 
   Trees, 
   Waves, 
@@ -285,8 +283,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     <>
       <div className="mb-3 sm:mb-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="music-player-heading" className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus Soundscape</h2>
-          <p className="text-[10px] text-[var(--text-secondary)]">Procedural synthesizer — 100% offline</p>
+          <h2 id="music-player-heading" className="font-bold text-base tracking-tight text-[var(--text-primary)]">Soundscape controls</h2>
+          <p className="text-[10px] text-[var(--text-secondary)]">Sound runs locally in your browser.</p>
         </div>
         {isPlaying ? (
           <button
@@ -303,10 +301,10 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </span>
         )}
       </div>
-      <div id="music-player-panel" role="region" aria-labelledby="music-player-heading" className="tactile-card p-4 sm:p-5">
+      <div id="music-player-panel" data-ui="soundscape-mixer" role="region" aria-labelledby="music-player-heading" className="tactile-card p-0">
 
       {/* Real-time Web Audio Synthesizer Visualizer */}
-      <div className="mb-3 sm:mb-4">
+      <div className="mb-3 sm:mb-4 px-4 pt-4">
         <div className="relative rounded-xl overflow-hidden tactile-progress-track p-1 border-0">
           <canvas
             ref={canvasRef}
@@ -323,7 +321,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           type="button"
           aria-pressed={volumeSettings.rain > 0 && volumeSettings.noise > 0}
           onClick={() => applyPreset('rainyStudy')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.rain > 0 && volumeSettings.noise > 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -336,7 +334,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           type="button"
           aria-pressed={volumeSettings.forest > 0}
           onClick={() => applyPreset('forestCabin')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.forest > 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -349,7 +347,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           type="button"
           aria-pressed={volumeSettings.waves > 0}
           onClick={() => applyPreset('oceanFocus')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.waves > 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -362,7 +360,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           type="button"
           aria-pressed={volumeSettings.noise > 0 && volumeSettings.rain === 0}
           onClick={() => applyPreset('whiteOut')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.noise > 0 && volumeSettings.rain === 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -375,10 +373,9 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       {/* Main Mixers */}
       <div className="space-y-2.5">
         {/* Master Volume */}
-        <div className="p-2.5 sm:p-3 tactile-card bg-[var(--input-bg)]">
+        <div className="py-3">
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-              {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-[var(--text-primary)]" /> : <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
               <label htmlFor="slider-volume-master" className="cursor-pointer">Master volume</label>
             </div>
             <span className="text-[11px] font-mono font-bold text-[var(--text-primary)] tabular-nums">{volumeSettings.master}%</span>
@@ -395,7 +392,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
         </div>
 
         {/* 4 Procedural Channels */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-x-0 gap-y-2">
           {/* Channel 1: Rain */}
           <div className={`p-2.5 sm:p-3 tactile-card transition-colors ${volumeSettings.rain > 0 ? 'bg-[var(--input-bg)]' : ''}`}>
             <div className="flex items-center justify-between mb-1.5">
