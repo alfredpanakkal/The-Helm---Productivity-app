@@ -25,3 +25,215 @@
   order: 3;
   width: 100%;
 }
+
+
+/* Focus-screen art direction: quiet white canvas, navy typography and one blue action. */
+#focus-session-section {
+  --focus-ink: #10213d;
+  --focus-muted: #718096;
+  --focus-blue: #0871c7;
+  --focus-blue-hover: #075fa8;
+  --focus-ring: #dce8f3;
+  background: #fff;
+  color: var(--focus-ink);
+}
+
+#focus-session-section .helm-focus-heading {
+  align-items: center;
+  gap: .55rem;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+}
+
+#focus-session-section .helm-focus-heading > div {
+  width: 100%;
+}
+
+#focus-session-section .helm-focus-heading h1 {
+  max-width: none;
+  color: var(--focus-ink);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 750;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+
+#focus-session-section .helm-focus-heading p:last-child {
+  color: var(--focus-muted);
+  font-size: .95rem;
+}
+
+#focus-session-section .helm-eyebrow {
+  color: var(--focus-blue);
+}
+
+#focus-session-section #pomodoro-timer-card {
+  gap: 1.25rem;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#focus-session-section .helm-timer-details > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  margin: 0;
+}
+
+#focus-session-section .helm-timer-details > div:first-child > span {
+  width: auto;
+  color: var(--focus-muted);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+#focus-session-section .helm-timer-details > div:first-child > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+}
+
+#focus-session-section .helm-timer-details > div:first-child > div > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#focus-session-section .helm-timer-details select {
+  width: auto;
+  min-width: 112px;
+  min-height: 42px;
+  padding: .55rem 2rem .55rem .9rem;
+  border: 1px solid #e3eaf1;
+  border-radius: 999px;
+  background: #f7f9fc;
+  color: var(--focus-ink);
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+#focus-session-section .helm-timer-details select:focus-visible,
+#focus-session-section button:focus-visible,
+#focus-session-section input:focus-visible {
+  outline: 3px solid rgb(8 113 199 / 24%);
+  outline-offset: 2px;
+}
+
+#focus-session-section .helm-timer-main {
+  align-items: center;
+}
+
+#focus-session-section .helm-timer-main > div:first-child {
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#focus-session-section .helm-timer-dial {
+  width: clamp(250px, 30vw, 340px);
+  height: clamp(250px, 30vw, 340px);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #edf2f7;
+}
+
+#focus-session-section .helm-timer-dial > svg {
+  padding: .5rem !important;
+}
+
+#focus-session-section .helm-timer-dial > svg circle:first-child {
+  stroke: var(--focus-ring);
+}
+
+#focus-session-section #digital-clock-display {
+  color: var(--focus-ink);
+  font-family: var(--font-sans);
+  font-size: clamp(3.5rem, 7vw, 5.25rem);
+  font-weight: 760;
+  letter-spacing: -.075em;
+  line-height: 1;
+}
+
+#focus-session-section .helm-timer-round {
+  margin-top: .65rem;
+  color: var(--focus-muted);
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+#focus-session-section .helm-timer-controls {
+  justify-content: center;
+  gap: .7rem;
+  margin-top: 0;
+}
+
+#focus-session-section #btn-timer-start,
+#focus-session-section #btn-timer-pause {
+  display: inline-flex;
+  min-width: 190px;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: .75rem 1.5rem;
+  border: 1px solid var(--focus-blue);
+  border-radius: 999px;
+  background: var(--focus-blue);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgb(8 113 199 / 18%);
+}
+
+#focus-session-section #btn-timer-start:hover,
+#focus-session-section #btn-timer-pause:hover {
+  background: var(--focus-blue-hover);
+  border-color: var(--focus-blue-hover);
+}
+
+#focus-session-section #btn-timer-reset,
+#focus-session-section #btn-timer-skip {
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border: 1px solid #e3eaf1;
+  border-radius: 50%;
+  background: #fff;
+  color: #52647b;
+}
+
+#focus-session-section #btn-timer-reset:hover,
+#focus-session-section #btn-timer-skip:hover {
+  background: #f4f8fc;
+  color: var(--focus-ink);
+}
+
+#focus-session-section .helm-task-picker > label {
+  color: var(--focus-muted);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+#focus-session-section .helm-task-picker .tactile-card,
+#focus-session-section .helm-task-picker .tactile-input {
+  border: 1px solid #e3eaf1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+}
