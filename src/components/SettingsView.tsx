@@ -166,7 +166,11 @@ export default function SettingsView({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-24 md:pb-6">\n      <div className="lg:col-span-12">\n        <h2 className="text-xl font-semibold tracking-tight">Settings</h2>\n        <p className="text-sm text-[var(--text-secondary)] mt-1">Configure your focus sessions, sound and data.</p>\n      </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-24 md:pb-6">
+      <div className="lg:col-span-12">
+        <h2 className="text-xl font-semibold tracking-tight">Settings</h2>
+        <p className="text-sm text-[var(--text-secondary)] mt-1">Configure your focus sessions, sound and data.</p>
+      </div>
       
       {/* LEFT COLUMN: Sliders & Auditory Alarms (size 7/12) */}
       <div className="lg:col-span-7 space-y-6">
