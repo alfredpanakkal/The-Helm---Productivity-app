@@ -213,6 +213,10 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
+          <div className="helm-focus-title" aria-label="Focus timer">
+            <h1>Focus timer</h1>
+            <p>{settings.pomodoroMinutes || 25}-minute focus sessions</p>
+          </div>
           <div className="space-y-4">
         <motion.div
           id="pomodoro-timer-card"
@@ -287,7 +291,7 @@ export default function Dashboard({
           </section>
 
           {/* Inline Select & Type Focus Target Widget */}
-          <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10 helm-task-picker">
+          <div ref={containerRef} className="w-full mb-3 relative z-10 helm-task-picker">
             <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
             {activeTask ? (
               <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
@@ -321,7 +325,7 @@ export default function Dashboard({
               </div>
             ) : (
               <div className="relative w-full">
-                <div className="flex items-center gap-2 px-3 py-1.5 min-h-[44px] tactile-input">
+                <div className="flex w-full items-center gap-2 px-3 py-1.5 min-h-[44px] tactile-input">
                   <Target className="w-3.5 h-3.5 text-[var(--text-secondary)] ml-1 shrink-0" />
                   <input
                     id="focus-task-select"
@@ -469,7 +473,6 @@ export default function Dashboard({
                     >
                       {formatTime(timeLeft)}
                     </span>
-                    <span className="helm-timer-round">ROUND {mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} OF {roundsBeforeLongBreak}</span>
                     <div className="helm-timer-dots" aria-hidden="true">
                       {Array.from({ length: roundsBeforeLongBreak }, (_, index) => (
                         <span key={index} className={index < (mode === 'longBreak' ? roundsBeforeLongBreak : completedFocusRounds) ? 'is-complete' : ''} />
