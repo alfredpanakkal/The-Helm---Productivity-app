@@ -121,9 +121,10 @@ export default function App() {
   const [timerInitialDuration, setTimerInitialDuration] = React.useState(initialState.current.settings.pomodoroMinutes * 60);
   const [timerExpectedEnd, setTimerExpectedEnd] = React.useState<number | null>(null);
   const [timerSelectedTaskId, setTimerSelectedTaskId] = React.useState<string>('');
-  const [completedFocusRounds, setCompletedFocusRounds] = React.useState<number>(() =>
-    Math.max(0, Number(localStorage.getItem('completed_focus_rounds') || 0))
-  );
+  const [completedFocusRounds, setCompletedFocusRounds] = React.useState<number>(() => {
+    const storedRounds = Number(localStorage.getItem('completed_focus_rounds') || 0);
+    return Number.isFinite(storedRounds) ? Math.max(0, Math.floor(storedRounds)) : 0;
+  });
 
   // Update default durations when settings update (but only if NOT running and has no paused progress)
   React.useEffect(() => {
@@ -196,6 +197,7 @@ export default function App() {
           initialDuration: initial,
           expectedEnd: expected,
           selectedTaskId: taskId,
+          completedFocusRounds: Number(localStorage.getItem('completed_focus_rounds') || 0),
           lastUpdated: Date.now()
         }
       }).catch(err => console.error('Failed to sync timer state', err));
@@ -308,11 +310,23 @@ export default function App() {
             }
             
             if (cloudData.timerState) {
-              const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated } = cloudData.timerState;
+              const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated, completedFocusRounds: cloudCompletedFocusRounds } = cloudData.timerState;
               
               setTimerMode(mode);
               setTimerInitialDuration(initialDuration);
               setTimerSelectedTaskId(selectedTaskId || '');
+            const restoredRounds = Number(cloudCompletedFocusRounds);
+            const safeRestoredRounds = Number.isFinite(restoredRounds)
+              ? Math.max(0, Math.floor(restoredRounds))
+              : Number(localStorage.getItem('completed_focus_rounds') || 0);
+            setCompletedFocusRounds(safeRestoredRounds);
+            localStorage.setItem('completed_focus_rounds', String(safeRestoredRounds));
+              const restoredRounds = Number(cloudCompletedFocusRounds);
+              const safeRestoredRounds = Number.isFinite(restoredRounds)
+                ? Math.max(0, Math.floor(restoredRounds))
+                : Number(localStorage.getItem('completed_focus_rounds') || 0);
+              setCompletedFocusRounds(safeRestoredRounds);
+              localStorage.setItem('completed_focus_rounds', String(safeRestoredRounds));
               
               if (isRunning && expectedEnd && lastUpdated) {
                 const now = Date.now();
@@ -428,7 +442,7 @@ export default function App() {
       if (docSnap.exists()) {
         const cloudData = docSnap.data();
         if (cloudData.timerState) {
-          const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated } = cloudData.timerState;
+          const { isRunning, mode, timeLeft, initialDuration, expectedEnd, selectedTaskId, lastUpdated, completedFocusRounds: cloudCompletedFocusRounds } = cloudData.timerState;
           
           // Compare with local storage to see if we need to sync
           const localLastSaved = parseInt(localStorage.getItem('timer_last_saved') || '0', 10);
