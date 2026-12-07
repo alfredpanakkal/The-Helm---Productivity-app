@@ -926,7 +926,7 @@ header .wrap > div:first-child > div:first-child > svg {
   border-radius: 0.9rem;
 }
 
-.helm-timer-details > div[ref] {
+.helm-timer-details > .helm-task-picker {
   max-width: none;
   margin-bottom: 0;
 }
@@ -961,6 +961,8 @@ header .wrap > div:first-child > div:first-child > svg {
   }
 
   #root > .min-h-screen > .flex.h-screen > .relative.flex-1 {
+    flex: 0 0 calc(100% - 232px);
+    max-width: calc(100% - 232px);
     width: calc(100% - 232px);
     margin-left: 232px;
   }
@@ -982,6 +984,8 @@ header .wrap > div:first-child > div:first-child > svg {
   }
 
   #root > .min-h-screen > .flex.h-screen > .relative.flex-1 {
+    flex: 0 0 calc(100% - 64px);
+    max-width: calc(100% - 64px);
     width: calc(100% - 64px);
     margin-left: 64px;
   }
