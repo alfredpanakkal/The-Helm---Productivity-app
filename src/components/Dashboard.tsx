@@ -212,7 +212,7 @@ export default function Dashboard({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-[var(--text-secondary)]">Quick presets</p>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">Round {Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} of {roundsBeforeLongBreak}</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">{mode === 'longBreak' ? `Long break · ${roundsBeforeLongBreak} of ${roundsBeforeLongBreak} rounds complete` : `Round ${Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak}`}</p>
               </div>
               <div className="flex flex-wrap gap-2" aria-label="Timer presets">
                 {[
@@ -227,7 +227,7 @@ export default function Dashboard({
                     type="button"
                     disabled={isRunning}
                     onClick={() => onApplyPreset(preset.focus, preset.short, preset.long)}
-                    className="min-h-[40px] rounded-full border border-[var(--card-border)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[44px] rounded-full border border-[var(--card-border)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {preset.label}
                   </button>
