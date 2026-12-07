@@ -914,9 +914,9 @@ header .wrap > div:first-child > div:first-child > svg {
 }
 .helm-primary-action {
   display: flex;
-  width: min(420px, calc(100% - 3rem));
+  width: 100%;
   min-height: 48px;
-  margin: .5rem auto 0;
+  margin: .5rem 0 0;
   padding: .7rem 1.25rem;
   border-radius: 999px;
 }
@@ -934,6 +934,7 @@ header .wrap > div:first-child > div:first-child > svg {
   }
   .helm-focus-page > .wrap {
     width: min(calc(100% - 1.5rem), 34rem);
+    margin-inline: auto;
   }
   .helm-task-picker {
     width: calc(100% + 1.7rem);
@@ -942,9 +943,9 @@ header .wrap > div:first-child > div:first-child > svg {
     margin-right: -.85rem;
   }
   .helm-primary-action {
-    width: calc(100% - 1.5rem);
-    max-width: 28rem;
-    margin-top: .35rem;
+    width: calc(100% - 8px);
+    max-width: none;
+    margin: .35rem auto 0;
   }
   .helm-timer-controls {
     justify-content: center;
