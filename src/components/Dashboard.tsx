@@ -84,6 +84,7 @@ export default function Dashboard({
 }: DashboardProps) {
   const prefersReducedMotion = useReducedMotion();
   const [showSoundControls, setShowSoundControls] = React.useState(false);
+  const soundSheetRef = React.useRef<HTMLElement | null>(null);
   const activeSound = [
     volumeSettings.rain > 0 && 'Rain',
     volumeSettings.forest > 0 && 'Forest',
@@ -94,10 +95,30 @@ export default function Dashboard({
   React.useEffect(() => {
     if (!showSoundControls) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowSoundControls(false);
+      if (event.key === 'Escape') {
+        setShowSoundControls(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = soundSheetRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.getElementById('open-sound-controls')?.focus();
+    };
   }, [showSoundControls]);
 
   // Selected Task
@@ -525,6 +546,7 @@ export default function Dashboard({
         }}>
           <section
             id="focus-soundscape-sheet"
+            ref={soundSheetRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="focus-soundscape-title"
