@@ -171,13 +171,41 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
-          <div className="mb-4">
-            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
-            <p className="text-sm text-[var(--text-secondary)] mt-2">Start with a 25-minute focus session.</p>
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
+              <p className="text-sm text-[var(--text-secondary)] mt-2">Start with a 25-minute focus session.</p>
+            </div>
+            {isRunning ? (
+              <button
+                id="btn-timer-pause"
+                onClick={pauseTimer}
+                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto"
+                type="button"
+                aria-label="Pause timer"
+                title="Pause"
+              >
+                <Pause className="w-4 h-4 fill-current" />
+                <span>Pause</span>
+              </button>
+            ) : (
+              <button
+                id="btn-timer-start"
+                onClick={startTimer}
+                className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto"
+                type="button"
+                aria-label="Start focus session"
+                title="Start focus session"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Start focus session</span>
+              </button>
+            )}
           </div>
           <div className="space-y-4">
         <motion.div
           id="pomodoro-timer-card"
+          data-ui="timer-workspace"
           data-enter
           initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -194,9 +222,9 @@ export default function Dashboard({
 
           <div className="w-full min-w-0">
           {/* Current interval */}
-          <div className="mb-4 mt-1 flex flex-wrap items-center justify-between gap-3 w-[calc(100%+2rem)] -ml-4 sm:w-[calc(100%+3.5rem)] sm:-ml-7 lg:w-[calc(100%+4rem)] lg:-ml-8">
+          <div className="mb-4 mt-1 flex flex-wrap items-center justify-between gap-3 w-full">
             <span className="w-full text-left sm:w-auto sm:text-left text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
-              {mode === 'pomodoro' ? 'FOCUS SESSION' : mode === 'shortBreak' ? 'SHORT BREAK' : 'LONG BREAK'}
+              {mode === 'pomodoro' ? 'Focus session' : mode === 'shortBreak' ? 'Short break' : 'Long break'}
             </span>
             <div className="flex items-center gap-2">
               <label htmlFor="timer-mode-select" className="text-xs font-medium text-[var(--text-secondary)]">Session type</label>
@@ -217,7 +245,7 @@ export default function Dashboard({
           </div>
 
           {/* Inline Select & Type Focus Target Widget */}
-          <div ref={containerRef} className="w-[calc(100%+2rem)] max-w-md mr-auto -ml-4 sm:w-[calc(100%+3.5rem)] sm:-ml-7 lg:w-[calc(100%+4rem)] lg:-ml-8 mb-3 relative z-10">
+          <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10">
             <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
             {activeTask ? (
               <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
@@ -345,14 +373,10 @@ export default function Dashboard({
           </div>
           </div>
 
-          <div className="w-full min-w-0 flex items-center justify-center">
+          <div className="w-full min-w-0 flex items-start justify-start">
           {/* Timer instrument and controls */}
           <div className="flex w-full flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 lg:gap-3 xl:gap-5">
-            <figure
-              aria-label="Pomodoro countdown timer"
-              className="relative flex shrink-0 items-center justify-center w-44 h-44 sm:w-64 sm:h-64 xl:w-[304px] xl:h-[304px] rounded-full"
-            >
-              <figcaption className="sr-only">Pomodoro countdown timer</figcaption>
+            <div className="relative flex shrink-0 items-center justify-center w-44 h-44 sm:w-64 sm:h-64 xl:w-[304px] xl:h-[304px] rounded-full">
               <svg className="pointer-events-none absolute inset-0 w-full h-full p-3 sm:p-4" viewBox="0 0 200 200" aria-hidden="true">
                 <g transform="rotate(-90 100 100)">
                   <circle
@@ -394,36 +418,9 @@ export default function Dashboard({
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </figure>
+            </div>
 
-            <div className="flex flex-col items-center sm:items-start gap-3">
-              {isRunning ? (
-                <button
-                  id="btn-timer-pause"
-                  onClick={pauseTimer}
-                  className="touch-target h-11 px-3 sm:px-4 tactile-btn-primary text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                  type="button"
-                  aria-label="Pause timer"
-                  title="Pause"
-                >
-                  <Pause className="w-4 h-4 fill-current" />
-                  <span>Pause</span>
-                </button>
-              ) : (
-                <button
-                  id="btn-timer-start"
-                  onClick={startTimer}
-                  className="touch-target h-11 px-2 sm:px-4 tactile-btn-primary text-xs sm:text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                  type="button"
-                  aria-label="Start focus session"
-                  title="Start focus session"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>Start focus session</span>
-                </button>
-              )}
-
-              <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3">
                 <button
                   id="btn-timer-reset"
                   onClick={resetTimer}
@@ -445,7 +442,6 @@ export default function Dashboard({
                   <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
-            </div>
           </div>
           </div>
         </motion.div>
