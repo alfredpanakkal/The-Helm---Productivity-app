@@ -10,14 +10,14 @@ import {
   RotateCcw, 
   SkipForward, 
   Briefcase, 
-  Timer, 
   BellRing,
   X,
   ChevronDown,
   Plus,
   Target,
+  Volume2,
 } from 'lucide-react';
-import { Task, Project, TimerMode, AppTheme, UserStats } from '../types';
+import { Task, Project, TimerMode, AppTheme } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -27,7 +27,6 @@ interface DashboardProps {
   tasks: Task[];
   projects: Project[];
   setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
-  stats: UserStats;
   settings: any;
   onSessionComplete: (type: TimerMode, durationSeconds: number, taskId: string | null, projectId: string | null) => void;
   volumeSettings: {
@@ -62,7 +61,6 @@ export default function Dashboard({
   tasks,
   projects,
   setTasks,
-  stats,
   settings,
   onSessionComplete,
   volumeSettings,
@@ -85,6 +83,43 @@ export default function Dashboard({
   onApplyPreset
 }: DashboardProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [showSoundControls, setShowSoundControls] = React.useState(false);
+  const soundSheetRef = React.useRef<HTMLElement | null>(null);
+  const activeSound = volumeSettings.master > 0 ? [
+    volumeSettings.rain > 0 && 'Rain',
+    volumeSettings.forest > 0 && 'Forest',
+    volumeSettings.waves > 0 && 'Ocean',
+    volumeSettings.noise > 0 && 'Brown noise'
+  ].filter(Boolean).join(' + ') : '';
+
+  React.useEffect(() => {
+    if (!showSoundControls) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowSoundControls(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = soundSheetRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.getElementById('open-sound-controls')?.focus();
+    };
+  }, [showSoundControls]);
 
   // Selected Task
   const activeTask = tasks.find(t => t.id === selectedTaskId);
@@ -178,12 +213,9 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
-          <div className="helm-focus-heading mb-6 flex flex-col items-start gap-3">
-            <div className="min-w-0">
-              <p className="helm-eyebrow">FOCUS SESSION</p>
-              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">{settings.pomodoroMinutes || 25}-minute Pomodoro timer</h1>
-              <p className="text-sm text-[var(--text-secondary)] mt-2">A focused workspace for deep work.</p>
-            </div>
+          <div className="helm-focus-title" aria-label="Focus timer">
+            <h1>Focus timer</h1>
+            <p>{settings.pomodoroMinutes || 25}-minute focus sessions</p>
           </div>
           <div className="space-y-4">
         <motion.div
@@ -254,9 +286,12 @@ export default function Dashboard({
               </select>
             </div>
           </div>
+          <section aria-label="Session plan" data-moment="counter-rolls" className="helm-session-moment text-xs text-[var(--text-secondary)] tabular-nums">
+            Focus {settings.pomodoroMinutes || 25} min · Break {settings.shortBreakMinutes || 5} min · {roundsBeforeLongBreak} rounds
+          </section>
 
           {/* Inline Select & Type Focus Target Widget */}
-          <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10 helm-task-picker">
+          <div ref={containerRef} className="w-full mb-3 relative z-10 helm-task-picker">
             <label htmlFor="focus-task-select" className="block text-xs font-medium text-[var(--text-secondary)] mb-2 text-left">Focus task</label>
             {activeTask ? (
               <div className="flex items-center justify-between gap-3 w-full px-4 py-2.5 tactile-card bg-[var(--input-bg)] text-[var(--text-primary)]">
@@ -290,7 +325,7 @@ export default function Dashboard({
               </div>
             ) : (
               <div className="relative w-full">
-                <div className="flex items-center gap-2 px-3 py-1.5 min-h-[44px] tactile-input">
+                <div className="flex w-full items-center gap-2 px-3 py-1.5 min-h-[44px] tactile-input">
                   <Target className="w-3.5 h-3.5 text-[var(--text-secondary)] ml-1 shrink-0" />
                   <input
                     id="focus-task-select"
@@ -382,6 +417,18 @@ export default function Dashboard({
               </div>
             )}
           </div>
+            <button
+              type="button"
+              id="open-sound-controls"
+              aria-haspopup="dialog"
+              aria-expanded={showSoundControls}
+              onClick={() => setShowSoundControls(true)}
+              className="helm-sound-trigger inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--card-border)] px-3 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <Volume2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{activeSound || 'Focus sounds'}</span>
+              <span className="text-xs tabular-nums">{activeSound ? 'On' : 'Off'}</span>
+            </button>
           </div>
 
           <div className="w-full min-w-0 flex items-start justify-start helm-timer-main">
@@ -426,7 +473,6 @@ export default function Dashboard({
                     >
                       {formatTime(timeLeft)}
                     </span>
-                    <span className="helm-timer-round">ROUND {mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds + 1, roundsBeforeLongBreak)} OF {roundsBeforeLongBreak}</span>
                     <div className="helm-timer-dots" aria-hidden="true">
                       {Array.from({ length: roundsBeforeLongBreak }, (_, index) => (
                         <span key={index} className={index < (mode === 'longBreak' ? roundsBeforeLongBreak : completedFocusRounds) ? 'is-complete' : ''} />
@@ -458,73 +504,69 @@ export default function Dashboard({
                 >
                   <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
-                {isRunning ? (
-                  <button
-                    id="btn-timer-pause"
-                    onClick={pauseTimer}
-                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                    type="button"
-                    aria-label="Pause timer"
-                    title="Pause timer"
-                  >
-                    <Pause className="w-4 h-4 fill-current" />
-                    <span>Pause</span>
-                  </button>
-                ) : (
-                  <button
-                    id="btn-timer-start"
-                    onClick={startTimer}
-                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                    type="button"
-                    aria-label="Start focus session"
-                    title="Start focus session"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Start focus session</span>
-                  </button>
-                )}
+
               </div>
           </div>
           </div>
         </motion.div>
           </div>
+        <button
+          id={isRunning ? "btn-timer-pause" : "btn-timer-start"}
+          type="button"
+          onClick={isRunning ? pauseTimer : startTimer}
+          aria-label={isRunning ? "Pause timer" : "Start focus session"}
+          className="helm-primary-action touch-target tactile-btn-primary inline-flex items-center justify-center gap-2 text-sm font-medium"
+        >
+          {isRunning ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+          <span>{isRunning ? "Pause" : "Start focus session"}</span>
+        </button>
           </div>
         </div>
-
       </section>
 
-      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-8 sm:py-16">
-        <div className="wrap w-full">
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="helm-stat-grid" role="group" aria-label="Productivity summary">
-            <div className="helm-stat-card"><Timer aria-hidden="true" /><strong>{stats.completedPomodoros}</strong><span>Sessions</span></div>
-            <div className="helm-stat-card"><Briefcase aria-hidden="true" /><strong>{stats.level}</strong><span>Level</span></div>
-            <div className="helm-stat-card"><Target aria-hidden="true" /><strong>{stats.streakDays}</strong><span>Day streak</span></div>
-          </div>
-
-
-          <MusicPlayer
-            theme={theme}
-            volumeSettings={volumeSettings}
-            setVolumeSettings={setVolumeSettings}
-          />
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-              <span>Completion sound: <span className="font-medium text-[var(--text-primary)] capitalize">{settings.activeSoundPreset}</span></span>
-              <BellRing className="w-4 h-4" aria-hidden="true" />
+      {showSoundControls && (
+        <div className="helm-sound-overlay" onClick={(event) => {
+          if (event.target === event.currentTarget) setShowSoundControls(false);
+        }}>
+          <section
+            id="focus-soundscape-sheet"
+            ref={soundSheetRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="focus-soundscape-title"
+            className="helm-sound-sheet"
+          >
+            <div className="helm-sound-sheet-handle" aria-hidden="true" />
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 id="focus-soundscape-title" className="text-lg font-semibold text-[var(--text-primary)]">Focus soundscapes</h2>
+                <p className="text-xs text-[var(--text-secondary)]">Sound runs locally in your browser.</p>
+              </div>
+              <button type="button" onClick={() => setShowSoundControls(false)} className="touch-target rounded-full tactile-btn" aria-label="Close sound controls" autoFocus>
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              id="btn-test-alert"
-              type="button"
-              aria-label="Test completion sound"
-              onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
-              className="touch-target px-4 tactile-btn text-sm cursor-pointer"
-            >
-              Start test sound
-            </button>
-          </div>
+            <div className="helm-sound-sheet-content">
+              <MusicPlayer theme={theme} volumeSettings={volumeSettings} setVolumeSettings={setVolumeSettings} />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--card-border)] pt-4">
+                <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                  <span>Completion sound: <span className="font-medium capitalize text-[var(--text-primary)]">{settings.activeSoundPreset}</span></span>
+                  <BellRing className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <button
+                  id="btn-test-alert"
+                  type="button"
+                  aria-label="Test completion sound"
+                  onClick={() => audioEngine.playAlert(settings.activeSoundPreset)}
+                  className="touch-target px-4 tactile-btn text-sm"
+                >
+                  Test sound
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
+      )}
 
     </>
   );

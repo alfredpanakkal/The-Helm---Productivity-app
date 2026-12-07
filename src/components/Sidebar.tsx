@@ -37,7 +37,7 @@ export default function Sidebar({
   let menuItems = [
     { id: 'timer', label: 'Timer', icon: Timer },
     { id: 'projects', label: 'Tasks', icon: ListTodo },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'analytics', label: 'Stats', icon: BarChart3 },
     { id: 'achievements', label: 'Awards', icon: Award },
     { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'about', label: 'About', icon: Info },

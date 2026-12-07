@@ -9,12 +9,9 @@ import {
   Trees, 
   Waves, 
   Radio, 
-  Play, 
   Square,
-  Sparkles
 } from 'lucide-react';
 import { AppTheme } from '../types';
-import { THEME_MAP } from '../utils/themeUtils';
 import { audioEngine } from '../utils/AudioEngine';
 
 interface MusicPlayerProps {
@@ -36,185 +33,28 @@ interface MusicPlayerProps {
 }
 
 export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }: MusicPlayerProps) {
-  const styles = THEME_MAP[theme];
-  const [isPlaying, setIsPlaying] = React.useState(false);
-  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const hasAmbientChannel = volumeSettings.rain > 0 || volumeSettings.forest > 0 || volumeSettings.waves > 0 || volumeSettings.noise > 0;
+  const [isPlaying, setIsPlaying] = React.useState(() => volumeSettings.master > 0 && hasAmbientChannel);
+  const effectiveGain = (volumeSettings.master / 100) * Math.max(
+    volumeSettings.rain * 0.0025,
+    volumeSettings.forest * 0.002,
+    volumeSettings.waves * 0.003,
+    volumeSettings.noise * 0.0025
+  );
+  const waveScale = 0.12 + Math.min(1, effectiveGain / 0.3) * 0.78;
 
-  // Real-time Canvas visualization loop
-  React.useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationFrameId: number;
-    const analyser = audioEngine.getAnalyser();
-    const bufferLength = analyser ? analyser.frequencyBinCount : 32;
-    const dataArray = new Uint8Array(bufferLength);
-
-    // Track smoothed values for each bar to avoid jitter and animate decay smoothly
-    const barCount = 32;
-    const smoothedHeights = new Float32Array(barCount).fill(2);
-
-    // Pick visualizer colors according to the active user theme
-    let primaryColor = '#18181b';
-    let reflectionColor = 'rgba(24, 24, 27, 0.15)';
-
-    if (theme === 'dark' || theme === 'amoled' || theme === 'indigo') {
-      primaryColor = '#fafafa';
-      reflectionColor = 'rgba(250, 250, 250, 0.15)';
-    }
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const drawStaticFallback = () => {
-      const w = canvas.width;
-      const h = canvas.height;
-      const dpr = window.devicePixelRatio || 1;
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = primaryColor;
-      const baseline = h * 0.58;
-      const gap = 2.5 * dpr;
-      const barWidth = (w / barCount) - gap;
-
-      for (let i = 0; i < barCount; i++) {
-        const envelope = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(i * 0.48));
-        const barHeight = Math.max(2 * dpr, h * envelope);
-        const x = i * (barWidth + gap) + gap / 2;
-        ctx.fillRect(x, baseline - barHeight, barWidth, barHeight);
-      }
-    };
-
-    const resizeCanvas = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = (rect.width || 300) * dpr;
-      canvas.height = (rect.height || 70) * dpr;
-
-      if (!isPlaying || prefersReducedMotion || document.hidden) {
-        drawStaticFallback();
-      }
-    };
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    const resizeObserver = new ResizeObserver(() => {
-      resizeCanvas();
-    });
-    if (canvas.parentElement) {
-      resizeObserver.observe(canvas.parentElement);
-    }
-
-    let time = 0;
-
-    const render = () => {
-      const w = canvas.width;
-      const h = canvas.height;
-      const dpr = window.devicePixelRatio || 1;
-
-      if (!isPlaying || prefersReducedMotion || document.hidden) {
-        drawStaticFallback();
-        return;
-      }
-
-      ctx.clearRect(0, 0, w, h);
-      animationFrameId = requestAnimationFrame(render);
-      time += 0.03;
-
-      // Check if sound is active
-      let hasSound = false;
-      if (isPlaying && analyser) {
-        analyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          sum += dataArray[i];
-        }
-        if (sum > 5) {
-          hasSound = true;
-        }
-      }
-
-      const barWidth = (w / barCount) - (2.5 * dpr);
-      const gap = 2.5 * dpr;
-      const midY = h * 0.58; // Midpoint line for reflection splitting
-
-      for (let i = 0; i < barCount; i++) {
-        let targetHeight = 2 * dpr;
-
-        if (hasSound) {
-          // Map frequency bins symmetrically or left-to-right
-          // We use lower frequencies on the left, scaling up to mids/highs on the right
-          const dataIndex = Math.floor((i / barCount) * (bufferLength * 0.65));
-          const val = dataArray[dataIndex] || 0;
-          const maxPossibleHeight = h * 0.52;
-          targetHeight = Math.max(2 * dpr, (val / 255) * maxPossibleHeight);
-        } else {
-          // Soothing ambient breathing wave when idle
-          const idleWave = Math.sin(time * 1.5 + i * 0.35) * 3.5 * dpr;
-          targetHeight = Math.max(1.5 * dpr, 4 * dpr + idleWave);
-        }
-
-        // Smoothen height transformations to avoid jarring snaps
-        if (targetHeight > smoothedHeights[i]) {
-          smoothedHeights[i] += (targetHeight - smoothedHeights[i]) * 0.4; // Snappy growth
-        } else {
-          smoothedHeights[i] += (targetHeight - smoothedHeights[i]) * 0.12; // Silky decay
-        }
-
-        const x = i * (barWidth + gap) + gap / 2;
-        const mainBarHeight = smoothedHeights[i];
-        const radius = Math.min(barWidth / 2, 2.5 * dpr);
-
-        // 1. Draw Main Upward Bar
-        ctx.fillStyle = primaryColor;
-        ctx.beginPath();
-        if ((ctx as any).roundRect) {
-          (ctx as any).roundRect(x, midY - mainBarHeight, barWidth, mainBarHeight, [radius, radius, 0, 0]);
-        } else {
-          ctx.rect(x, midY - mainBarHeight, barWidth, mainBarHeight);
-        }
-        ctx.fill();
-
-        // 2. Draw Faded Symmetrical Mirror Reflection Bar
-        ctx.fillStyle = reflectionColor;
-        ctx.beginPath();
-        const reflectionHeight = mainBarHeight * 0.5; // Reflection is 50% scale
-        if ((ctx as any).roundRect) {
-          (ctx as any).roundRect(x, midY + (2.5 * dpr), barWidth, reflectionHeight, [0, 0, radius, radius]);
-        } else {
-          ctx.rect(x, midY + (2.5 * dpr), barWidth, reflectionHeight);
-        }
-        ctx.fill();
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (!document.hidden && isPlaying && !prefersReducedMotion) {
-        render();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    render();
-
-    return () => {
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('resize', resizeCanvas);
-      resizeObserver.disconnect();
-    };
-  }, [isPlaying, theme]);
 
   const handleVolumeChange = (type: 'master' | 'rain' | 'forest' | 'waves' | 'noise', val: number) => {
     setVolumeSettings(prev => ({ ...prev, [type]: val }));
     audioEngine.setVolume(type, val);
     
-    // Auto-enable isPlaying if any atmospheric sound is turned on
-    if (type !== 'master' && val > 0) {
-      setIsPlaying(true);
+    // Keep the visualizer and status aligned with the actual ambient channel mix.
+    if (type === 'master') {
+      setIsPlaying(val > 0 && (volumeSettings.rain > 0 || volumeSettings.forest > 0 || volumeSettings.waves > 0 || volumeSettings.noise > 0));
+    } else {
+      const next = { ...volumeSettings, [type]: val };
+      setIsPlaying(next.master > 0 && (next.rain > 0 || next.forest > 0 || next.waves > 0 || next.noise > 0));
     }
   };
 
@@ -306,68 +146,15 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       {/* Real-time Web Audio Synthesizer Visualizer */}
       <div className="mb-3 sm:mb-4 px-4 pt-4">
         <div className="relative rounded-xl overflow-hidden tactile-progress-track p-1 border-0">
-          <canvas
-            ref={canvasRef}
-            aria-hidden="true"
-            className="music-visualizer w-full block h-[70px]"
-          />
+          <div className={`helm-wave-box ${isPlaying ? 'is-playing' : ''}`} style={{ '--helm-wave-scale': waveScale } as React.CSSProperties} aria-hidden="true">
+            <svg className="helm-wave wave-back" viewBox="0 0 2400 60" preserveAspectRatio="none">
+              <path d="M0 30 C150 5 150 5 300 30 S450 55 600 30 S750 5 900 30 S1050 55 1200 30 M1200 30 C1350 5 1350 5 1500 30 S1650 55 1800 30 S1950 5 2100 30 S2250 55 2400 30" />
+            </svg>
+            <svg className="helm-wave wave-front" viewBox="0 0 2400 60" preserveAspectRatio="none">
+              <path d="M0 30 C150 5 150 5 300 30 S450 55 600 30 S750 5 900 30 S1050 55 1200 30 M1200 30 C1350 5 1350 5 1500 30 S1650 55 1800 30 S1950 5 2100 30 S2250 55 2400 30" />
+            </svg>
+          </div>
         </div>
-      </div>
-
-      {/* Preset Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4">
-        <button
-          id="music-preset-rain"
-          type="button"
-          aria-pressed={volumeSettings.rain > 0 && volumeSettings.noise > 0}
-          onClick={() => applyPreset('rainyStudy')}
-          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.rain > 0 && volumeSettings.noise > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
-        >
-          <CloudRain className="w-4 h-4" aria-hidden="true" /> Rain
-        </button>
-        <button
-          id="music-preset-forest"
-          type="button"
-          aria-pressed={volumeSettings.forest > 0}
-          onClick={() => applyPreset('forestCabin')}
-          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.forest > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
-        >
-          <Trees className="w-4 h-4" aria-hidden="true" /> Forest
-        </button>
-        <button
-          id="music-preset-ocean"
-          type="button"
-          aria-pressed={volumeSettings.waves > 0}
-          onClick={() => applyPreset('oceanFocus')}
-          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.waves > 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
-        >
-          <Waves className="w-4 h-4" aria-hidden="true" /> Ocean
-        </button>
-        <button
-          id="music-preset-brown"
-          type="button"
-          aria-pressed={volumeSettings.noise > 0 && volumeSettings.rain === 0}
-          onClick={() => applyPreset('whiteOut')}
-          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-            volumeSettings.noise > 0 && volumeSettings.rain === 0
-              ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
-              : 'tactile-btn text-[var(--text-secondary)]'
-          }`}
-        >
-          <Radio className="w-4 h-4" aria-hidden="true" /> Brown noise
-        </button>
       </div>
 
       {/* Main Mixers */}
@@ -398,12 +185,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <CloudRain className={`w-5 h-5 ${volumeSettings.rain > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <label htmlFor="slider-volume-rain" className="cursor-pointer">Rain</label>
+                <button type="button" aria-label={(volumeSettings.rain > 0 ? "Disable " : "Enable ") + "Rain sound"} aria-pressed={volumeSettings.rain > 0} onClick={() => handleVolumeChange('rain', volumeSettings.rain > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Rain</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.rain}%</span>
             </div>
             <input
               id="slider-volume-rain"
+              aria-label="Rain volume"
               type="range"
               min="0"
               max="100"
@@ -418,12 +206,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Trees className={`w-5 h-5 ${volumeSettings.forest > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <label htmlFor="slider-volume-forest" className="cursor-pointer">Forest</label>
+                <button type="button" aria-label={(volumeSettings.forest > 0 ? "Disable " : "Enable ") + "Forest sound"} aria-pressed={volumeSettings.forest > 0} onClick={() => handleVolumeChange('forest', volumeSettings.forest > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Forest</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.forest}%</span>
             </div>
             <input
               id="slider-volume-forest"
+              aria-label="Forest volume"
               type="range"
               min="0"
               max="100"
@@ -438,12 +227,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Waves className={`w-5 h-5 ${volumeSettings.waves > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <label htmlFor="slider-volume-waves" className="cursor-pointer">Ocean</label>
+                <button type="button" aria-label={(volumeSettings.waves > 0 ? "Disable " : "Enable ") + "Ocean sound"} aria-pressed={volumeSettings.waves > 0} onClick={() => handleVolumeChange('waves', volumeSettings.waves > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Ocean</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.waves}%</span>
             </div>
             <input
               id="slider-volume-waves"
+              aria-label="Ocean volume"
               type="range"
               min="0"
               max="100"
@@ -458,12 +248,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
                 <Radio className={`w-5 h-5 ${volumeSettings.noise > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} />
-                <label htmlFor="slider-volume-noise" className="cursor-pointer">Brown noise</label>
+                <button type="button" aria-label={(volumeSettings.noise > 0 ? "Disable " : "Enable ") + "Brown noise sound"} aria-pressed={volumeSettings.noise > 0} onClick={() => handleVolumeChange('noise', volumeSettings.noise > 0 ? 0 : 50)} className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]">Brown noise</button>
               </div>
               <span className="text-[10px] font-mono text-[var(--text-secondary)] tabular-nums">{volumeSettings.noise}%</span>
             </div>
             <input
               id="slider-volume-noise"
+              aria-label="Brown noise volume"
               type="range"
               min="0"
               max="100"

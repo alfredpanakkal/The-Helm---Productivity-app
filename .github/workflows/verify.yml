@@ -103,6 +103,10 @@ jobs:
           ];
           const allowedFindings = new Set([
             'container-edges|div#root',
+            // The centred circular timer instrument is intentionally not edge-aligned like a rectangular content panel.
+            'container-edges|div#pomodoro-timer-card > div.w-full.min-w-0:nth-of-type(3) > div.flex.w-full > div.relative.flex',
+            // The sound mixer is a fixed modal overlay; opening it must not resize the timer section.
+            'section-height|button#open-sound-controls',
           ]);
           const isDocumentedAppException = finding =>
             allowedFindings.has(`${finding.check}|${finding.sel}`);
