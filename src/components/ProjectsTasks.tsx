@@ -141,7 +141,7 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
                 type="button"
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
-                className={`min-h-10 rounded-full border px-3 text-xs font-medium ${filter === value ? 'border-[var(--accent-primary)] bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'border-[var(--card-border)] text-[var(--text-secondary)]'}`}
+                className={`min-h-11 rounded-full border px-3 text-xs font-medium ${filter === value ? 'border-[var(--accent-primary)] bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'border-[var(--card-border)] text-[var(--text-secondary)]'}`}
               >
                 {label}
               </button>
