@@ -36,7 +36,8 @@ export default function FocusInsights({ sessions, projects, tasks }: FocusInsigh
   const periodStart = new Date(now);
   periodStart.setHours(0, 0, 0, 0);
   if (period === '12m') periodStart.setFullYear(periodStart.getFullYear() - 1);
-  else periodStart.setDate(periodStart.getDate() - (period === '7d' ? 6 : 27));
+  else if (period === '7d') periodStart.setDate(periodStart.getDate() - 6);
+  else if (period === '28d') periodStart.setDate(periodStart.getDate() - 27);
 
   const periodSeconds = focusSessions.reduce((total, session) => {
     const started = new Date(session.startedAt);
