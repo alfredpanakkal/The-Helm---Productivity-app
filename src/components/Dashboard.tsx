@@ -85,12 +85,12 @@ export default function Dashboard({
   const prefersReducedMotion = useReducedMotion();
   const [showSoundControls, setShowSoundControls] = React.useState(false);
   const soundSheetRef = React.useRef<HTMLElement | null>(null);
-  const activeSound = [
+  const activeSound = volumeSettings.master > 0 ? [
     volumeSettings.rain > 0 && 'Rain',
     volumeSettings.forest > 0 && 'Forest',
     volumeSettings.waves > 0 && 'Ocean',
     volumeSettings.noise > 0 && 'Brown noise'
-  ].filter(Boolean).join(' + ');
+  ].filter(Boolean).join(' + ') : '';
 
   React.useEffect(() => {
     if (!showSoundControls) return;
