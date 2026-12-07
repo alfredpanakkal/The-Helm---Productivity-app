@@ -245,7 +245,7 @@ export default function SettingsView({
                 max="30"
                 value={settings.shortBreakMinutes}
                 onChange={(e) => updateSetting('shortBreakMinutes', parseInt(e.target.value))}
-                className="w-full accent-[var(--accent-primary)] cursor-pointer"
+                className="min-h-[44px] w-full accent-[var(--accent-primary)] cursor-pointer"
               />
             </div>
 
@@ -278,7 +278,7 @@ export default function SettingsView({
                 max="15"
                 value={settings.roundsBeforeLongBreak || 4}
                 onChange={(e) => updateSetting('roundsBeforeLongBreak', parseInt(e.target.value, 10))}
-                className="w-full accent-[var(--accent-primary)] cursor-pointer"
+                className="min-h-[44px] w-full accent-[var(--accent-primary)] cursor-pointer"
               />
               <div className="flex justify-between text-xs text-[var(--text-secondary)] mt-1">
                 <span>2 rounds</span>
