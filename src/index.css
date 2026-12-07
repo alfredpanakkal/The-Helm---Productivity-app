@@ -1474,3 +1474,24 @@ header .wrap > div:first-child > div:first-child > svg {
 .helm-timer-dots span.is-complete {
   background: var(--accent-primary);
 }
+
+
+/* Small-screen rhythm: keep the live timer readout distinct from section headings. */
+@media (max-width: 767px) {
+  #digital-clock-display {
+    display: inline-block;
+    font-size: 24px;
+    line-height: 1.5;
+    transform: scale(1.6);
+    transform-origin: center;
+  }
+
+  .helm-stat-grid {
+    margin-bottom: 0.25rem;
+  }
+
+  .helm-nav-item:hover {
+    background: var(--input-bg);
+    transform: translateY(-1px);
+  }
+}
