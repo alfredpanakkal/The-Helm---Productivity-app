@@ -1073,3 +1073,9 @@ header .wrap > div:first-child > div:first-child > svg {
     margin-right: -10px !important;
   }
 }
+
+@media (max-width: 767px) {
+  #focus-session-section.helm-focus-page {
+    padding-bottom: .25rem;
+  }
+}
