@@ -889,3 +889,9 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-sound-overlay { align-items: center; padding: 1.5rem; }
   .helm-sound-sheet { border-bottom: 1px solid var(--card-border); border-radius: 1.35rem; }
 }
+
+@media (max-width: 767px) {
+  .helm-timer-controls #btn-timer-reset { order: 1; }
+  .helm-timer-controls #btn-timer-start, .helm-timer-controls #btn-timer-pause { order: 2; }
+  .helm-timer-controls #btn-timer-skip { order: 3; }
+}
