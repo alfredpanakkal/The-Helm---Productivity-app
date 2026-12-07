@@ -35,8 +35,7 @@ export default function FocusInsights({ sessions, projects, tasks }: FocusInsigh
   const now = new Date();
   const periodStart = new Date(now);
   periodStart.setHours(0, 0, 0, 0);
-  if (period === 'today') { /* current local calendar day */ }
-  else if (period === '12m') periodStart.setFullYear(periodStart.getFullYear() - 1);
+  if (period === '12m') periodStart.setFullYear(periodStart.getFullYear() - 1);
   else periodStart.setDate(periodStart.getDate() - (period === '7d' ? 6 : 27));
 
   const periodSeconds = focusSessions.reduce((total, session) => {
@@ -87,7 +86,7 @@ export default function FocusInsights({ sessions, projects, tasks }: FocusInsigh
                 type="button"
                 aria-pressed={period === item.id}
                 onClick={() => setPeriod(item.id)}
-                className={`min-h-[40px] rounded-full border px-3 text-xs font-medium ${period === item.id ? 'border-[var(--accent-primary)] bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'border-[var(--card-border)] text-[var(--text-secondary)]'}`}
+                className={`min-h-[44px] rounded-full border px-3 text-xs font-medium ${period === item.id ? 'border-[var(--accent-primary)] bg-[var(--accent-light-bg)] text-[var(--accent-primary)]' : 'border-[var(--card-border)] text-[var(--text-secondary)]'}`}
               >
                 {item.label}
               </button>
