@@ -292,3 +292,154 @@
     font-size: .66rem;
   }
 }
+
+
+/* Responsive shell: let the focus page grow with its content instead of clipping it. */
+#focus-session-section.helm-focus-page {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+  padding-top: clamp(5.75rem, 9vh, 7rem);
+  padding-bottom: 1.5rem;
+}
+
+#focus-session-section .helm-timer-main,
+#focus-session-section .helm-timer-main > div:first-child {
+  min-width: 0;
+}
+
+#focus-session-section .helm-timer-controls {
+  flex-wrap: wrap;
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  #focus-session-section .wrap.app-content-wrap {
+    width: calc(100% - 48px);
+    max-width: 720px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  #focus-session-section #pomodoro-timer-card {
+    padding: 1rem .5rem;
+  }
+
+  #focus-session-section .helm-timer-dial {
+    width: clamp(260px, 38vw, 320px);
+    height: clamp(260px, 38vw, 320px);
+  }
+
+  #focus-session-section .helm-timer-controls {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (min-width: 900px) {
+  #focus-session-section .wrap.app-content-wrap {
+    max-width: 1120px;
+  }
+
+  #focus-session-section #pomodoro-timer-card {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  #focus-session-section.helm-focus-page {
+    padding-top: 5.5rem;
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  #focus-session-section .wrap.app-content-wrap {
+    width: calc(100% - 32px);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  #focus-session-section .helm-focus-heading {
+    margin-bottom: 1rem;
+  }
+
+  #focus-session-section .helm-focus-heading h1 {
+    font-size: clamp(1.75rem, 7.2vw, 2.25rem);
+  }
+
+  #focus-session-section #pomodoro-timer-card {
+    gap: 1rem;
+    padding: .5rem 0;
+  }
+
+  #focus-session-section .helm-timer-details > div:first-child > div {
+    width: 100%;
+    gap: .45rem;
+  }
+
+  #focus-session-section .helm-timer-details select {
+    min-width: 0;
+    max-width: 48%;
+    min-height: 44px;
+    flex: 1 1 112px;
+  }
+
+  #focus-session-section .helm-timer-dial {
+    width: min(78vw, 280px);
+    height: min(78vw, 280px);
+  }
+
+  #focus-session-section #digital-clock-display {
+    font-size: clamp(3.25rem, 14vw, 4.25rem);
+  }
+
+  #focus-session-section .helm-timer-controls {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  #focus-session-section #btn-timer-reset {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #focus-session-section #btn-timer-start,
+  #focus-session-section #btn-timer-pause {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    padding-inline: .6rem;
+  }
+
+  #focus-session-section #btn-timer-skip {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  #focus-session-section .helm-task-picker {
+    margin-top: .15rem;
+  }
+}
+
+@media (max-width: 359px) {
+  #focus-session-section .helm-timer-dial {
+    width: min(76vw, 250px);
+    height: min(76vw, 250px);
+  }
+
+  #focus-session-section #btn-timer-start,
+  #focus-session-section #btn-timer-pause {
+    font-size: .78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #focus-session-section *,
+  #focus-soundscape-section #dashboard-mini-stats * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
