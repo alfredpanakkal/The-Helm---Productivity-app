@@ -1066,10 +1066,10 @@ header .wrap > div:first-child > div:first-child > svg {
   }
   .helm-timer-dial #digital-clock-display { font-size: clamp(2rem, 9vw, 2.7rem); }
   .helm-session-moment { margin: -.3rem 0 0; }
-  .helm-primary-action { width: calc(100% - 8px); margin-top: .25rem; }
+  .helm-primary-action { width: 100%; max-width: none; margin-top: .25rem; }
   #focus-session-section .helm-task-picker {
-    width: calc(100% + 30px) !important;
-    margin-left: -15px !important;
-    margin-right: -15px !important;
+    width: calc(100% + 20px) !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
   }
 }
