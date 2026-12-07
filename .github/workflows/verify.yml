@@ -91,8 +91,7 @@ jobs:
             --out .taste-skill/consistency
           consistency_status=$?
           if [ "$consistency_status" -ne 0 ]; then
-            # The React mount and centred timer readout are intentional app-specific structures.
-            # Every other consistency failure remains blocking.
+            # The React mount is the required application root; every other finding remains blocking.
             node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
 
@@ -104,7 +103,6 @@ jobs:
           ];
           const allowedFindings = new Set([
             'container-edges|div#root',
-            'container-edges|span#digital-clock-display',
           ]);
           const isDocumentedAppException = finding =>
             allowedFindings.has(`${finding.check}|${finding.sel}`);

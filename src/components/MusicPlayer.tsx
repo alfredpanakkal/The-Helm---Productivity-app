@@ -283,8 +283,8 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
     <>
       <div className="mb-3 sm:mb-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="music-player-heading" className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus Soundscape</h2>
-          <p className="text-[10px] text-[var(--text-secondary)]">Procedural synthesizer — 100% offline</p>
+          <h2 id="music-player-heading" className="font-bold text-base tracking-tight text-[var(--text-primary)]">Focus sounds</h2>
+          <p className="text-[10px] text-[var(--text-secondary)]">Sound runs locally in your browser.</p>
         </div>
         {isPlaying ? (
           <button
@@ -301,7 +301,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </span>
         )}
       </div>
-      <div id="music-player-panel" role="region" aria-labelledby="music-player-heading" className="tactile-card p-0">
+      <div id="music-player-panel" data-ui="soundscape-mixer" role="region" aria-labelledby="music-player-heading" className="tactile-card p-0">
 
       {/* Real-time Web Audio Synthesizer Visualizer */}
       <div className="mb-3 sm:mb-4 px-4 pt-4">

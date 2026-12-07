@@ -3,10 +3,5 @@
     "check": "container-edges",
     "target": "div#root",
     "reason": "The React mount is the required application root and cannot be replaced by a page section."
-  },
-  {
-    "check": "container-edges",
-    "target": "span#digital-clock-display",
-    "reason": "The timer readout is intentionally centred inside its circular progress instrument."
   }
 ]

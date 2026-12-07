@@ -173,7 +173,7 @@ export default function Dashboard({
       )}
           <div className="mb-4">
             <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer</h1>
-            <p className="text-sm text-[var(--text-secondary)] mt-2">Set a session, choose a task, and begin.</p>
+            <p className="text-sm text-[var(--text-secondary)] mt-2">Start with a 25-minute focus session.</p>
           </div>
           <div className="space-y-4">
         <motion.div
@@ -182,7 +182,7 @@ export default function Dashboard({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
-          data-ui="timer-workspace" data-visual="timer" className="tactile-card w-full p-4 sm:p-7 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 items-start relative overflow-hidden"
+          className="tactile-card w-full p-4 sm:p-7 lg:p-8 grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 items-start relative overflow-hidden"
         >
           {/* Dynamic Progress indicator bar in background header */}
           <div className="absolute top-0 left-0 right-0 h-1 tactile-progress-track rounded-none border-x-0 border-t-0 overflow-hidden">
@@ -348,9 +348,11 @@ export default function Dashboard({
           <div className="w-full min-w-0 flex items-center justify-center">
           {/* Timer instrument and controls */}
           <div className="flex w-full flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 lg:gap-3 xl:gap-5">
-            <motion.div
-              className="relative flex shrink-0 items-center justify-center w-44 h-44 sm:w-64 sm:h-64 lg:w-48 lg:h-48 xl:w-56 xl:h-56 rounded-full"
+            <figure
+              aria-label="Pomodoro countdown timer"
+              className="relative flex shrink-0 items-center justify-center w-44 h-44 sm:w-64 sm:h-64 xl:w-[304px] xl:h-[304px] rounded-full"
             >
+              <figcaption className="sr-only">Pomodoro countdown timer</figcaption>
               <svg className="pointer-events-none absolute inset-0 w-full h-full p-3 sm:p-4" viewBox="0 0 200 200" aria-hidden="true">
                 <g transform="rotate(-90 100 100)">
                   <circle
@@ -392,7 +394,7 @@ export default function Dashboard({
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </motion.div>
+            </figure>
 
             <div className="flex flex-col items-center sm:items-start gap-3">
               {isRunning ? (
