@@ -209,7 +209,7 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
             onChange={event => setProjectName(event.target.value)}
             placeholder="New project"
             maxLength={60}
-            className="tactile-input min-h-10 min-w-0 flex-1 px-3 text-sm text-[var(--text-primary)]"
+            className="tactile-input min-h-11 min-w-0 flex-1 px-3 text-sm text-[var(--text-primary)]"
           />
           <button type="submit" disabled={!projectName.trim()} aria-label="Add project" className="touch-target w-10 rounded-lg bg-[var(--accent-primary)] text-white disabled:opacity-50">
             <Plus className="mx-auto h-4 w-4" />
