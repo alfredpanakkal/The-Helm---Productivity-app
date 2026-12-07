@@ -273,8 +273,9 @@ export default function App() {
       setTimerTimeLeft(focus * 60);
       setTimerInitialDuration(focus * 60);
       setTimerExpectedEnd(null);
+      saveTimerToLocalStorage(false, 'pomodoro', focus * 60, focus * 60, null, timerSelectedTaskId);
     }
-  }, [timerIsRunning]);
+  }, [timerIsRunning, timerSelectedTaskId, saveTimerToLocalStorage]);
 
   // Listen for Auth changes and restore cloud state
   React.useEffect(() => {
