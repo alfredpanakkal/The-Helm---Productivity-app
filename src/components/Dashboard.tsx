@@ -282,9 +282,9 @@ export default function Dashboard({
               </select>
             </div>
           </div>
-          <p data-moment="counter-rolls" className="helm-session-moment text-xs text-[var(--text-secondary)] tabular-nums">
+          <section aria-label="Session plan" data-moment="counter-rolls" className="helm-session-moment text-xs text-[var(--text-secondary)] tabular-nums">
             Focus {settings.pomodoroMinutes || 25} min · Break {settings.shortBreakMinutes || 5} min · {roundsBeforeLongBreak} rounds
-          </p>
+          </section>
 
           {/* Inline Select & Type Focus Target Widget */}
           <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10 helm-task-picker">
@@ -507,8 +507,6 @@ export default function Dashboard({
           </div>
         </motion.div>
           </div>
-          </div>
-        </div>
         <button
           id={isRunning ? "btn-timer-pause" : "btn-timer-start"}
           type="button"
@@ -519,6 +517,8 @@ export default function Dashboard({
           {isRunning ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
           <span>{isRunning ? "Pause" : "Start focus session"}</span>
         </button>
+          </div>
+        </div>
       </section>
 
       {showSoundControls && (
