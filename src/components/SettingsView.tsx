@@ -384,7 +384,7 @@ export default function SettingsView({
           </p>
           <div className="space-y-2">
             {[
-              { id: 'projects', label: 'Projects & Tasks' },
+              { id: 'projects', label: 'Tasks and projects' },
               { id: 'analytics', label: 'Analytics' },
               { id: 'achievements', label: 'Awards' },
               { id: 'about', label: 'About' }
