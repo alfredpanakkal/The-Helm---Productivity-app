@@ -213,13 +213,6 @@ export default function Dashboard({
           <span className="font-medium text-[var(--text-primary)] text-xs">{announcement}</span>
         </div>
       )}
-          <div className="helm-focus-heading mb-6 flex flex-col items-start gap-3">
-            <div className="min-w-0">
-              <p className="helm-eyebrow">FOCUS SESSION</p>
-              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">{settings.pomodoroMinutes || 25}-minute Pomodoro timer</h1>
-              <p className="text-sm text-[var(--text-secondary)] mt-2">A focused workspace for deep work.</p>
-            </div>
-          </div>
           <div className="space-y-4">
         <motion.div
           id="pomodoro-timer-card"
@@ -289,6 +282,9 @@ export default function Dashboard({
               </select>
             </div>
           </div>
+          <p data-moment="counter-rolls" className="helm-session-moment text-xs text-[var(--text-secondary)] tabular-nums">
+            Focus {settings.pomodoroMinutes || 25} min · Break {settings.shortBreakMinutes || 5} min · {roundsBeforeLongBreak} rounds
+          </p>
 
           {/* Inline Select & Type Focus Target Widget */}
           <div ref={containerRef} className="w-full max-w-md mr-auto mb-3 relative z-10 helm-task-picker">
@@ -505,31 +501,7 @@ export default function Dashboard({
                 >
                   <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
-                {isRunning ? (
-                  <button
-                    id="btn-timer-pause"
-                    onClick={pauseTimer}
-                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                    type="button"
-                    aria-label="Pause timer"
-                    title="Pause timer"
-                  >
-                    <Pause className="w-4 h-4 fill-current" />
-                    <span>Pause</span>
-                  </button>
-                ) : (
-                  <button
-                    id="btn-timer-start"
-                    onClick={startTimer}
-                    className="touch-target h-11 px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                    type="button"
-                    aria-label="Start focus session"
-                    title="Start focus session"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Start focus session</span>
-                  </button>
-                )}
+
               </div>
           </div>
           </div>
@@ -537,11 +509,20 @@ export default function Dashboard({
           </div>
           </div>
         </div>
-
+        <button
+          id={isRunning ? "btn-timer-pause" : "btn-timer-start"}
+          type="button"
+          onClick={isRunning ? pauseTimer : startTimer}
+          aria-label={isRunning ? "Pause timer" : "Start focus session"}
+          className="helm-primary-action touch-target tactile-btn-primary inline-flex items-center justify-center gap-2 text-sm font-medium"
+        >
+          {isRunning ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+          <span>{isRunning ? "Pause" : "Start focus session"}</span>
+        </button>
       </section>
 
       {showSoundControls && (
-        <div className="helm-sound-overlay" onMouseDown={(event) => {
+        <div className="helm-sound-overlay" onClick={(event) => {
           if (event.target === event.currentTarget) setShowSoundControls(false);
         }}>
           <section
