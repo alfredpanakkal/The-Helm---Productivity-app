@@ -181,34 +181,9 @@ export default function Dashboard({
           <div className="helm-focus-heading mb-6 flex flex-col items-start gap-4">
             <div className="min-w-0">
               <p className="helm-eyebrow">FOCUS SESSION</p>
-              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Make room for deep work</h1>
+              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">Pomodoro timer for deep work</h1>
               <p className="text-sm text-[var(--text-secondary)] mt-2">Focus, be productive, achieve more.</p>
             </div>
-            {isRunning ? (
-              <button
-                id="btn-timer-pause"
-                onClick={pauseTimer}
-                className="touch-target h-11 w-full sm:w-auto px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                type="button"
-                aria-label="Pause timer"
-                title="Pause"
-              >
-                <Pause className="w-4 h-4 fill-current" />
-                <span>Pause</span>
-              </button>
-            ) : (
-              <button
-                id="btn-timer-start"
-                onClick={startTimer}
-                className="touch-target h-11 w-full sm:w-auto px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
-                type="button"
-                aria-label="Start focus session"
-                title="Start focus session"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Start focus session</span>
-              </button>
-            )}
           </div>
           <div className="space-y-4">
         <motion.div
@@ -468,6 +443,31 @@ export default function Dashboard({
                 >
                   <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
+                {isRunning ? (
+                  <button
+                    id="btn-timer-pause"
+                    onClick={pauseTimer}
+                    className="touch-target px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                    type="button"
+                    aria-label="Pause timer"
+                    title="Pause timer"
+                  >
+                    <Pause className="w-4 h-4 fill-current" />
+                    <span>Pause</span>
+                  </button>
+                ) : (
+                  <button
+                    id="btn-timer-start"
+                    onClick={startTimer}
+                    className="touch-target px-4 tactile-btn-primary text-sm font-medium cursor-pointer inline-flex items-center gap-2"
+                    type="button"
+                    aria-label="Start focus session"
+                    title="Start focus session"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Start focus</span>
+                  </button>
+                )}
                 <button
                   id="btn-timer-skip"
                   onClick={skipTimer}
@@ -482,7 +482,15 @@ export default function Dashboard({
           </div>
           </div>
         </motion.div>
-          <div className="helm-session-progress" aria-label={`Session progress: ${mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak} focus rounds completed`}>
+          </div>
+          </div>
+        </div>
+
+      </section>
+
+      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-8 sm:py-16">
+        <div className="wrap w-full">
+          <div className="helm-session-progress" role="group" aria-label={`Session progress: ${mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds, roundsBeforeLongBreak)} of ${roundsBeforeLongBreak} focus rounds completed`}>
             <div className="helm-session-progress-heading">
               <span>Session progress</span>
               <strong>{mode === 'longBreak' ? roundsBeforeLongBreak : Math.min(completedFocusRounds, roundsBeforeLongBreak)} / {roundsBeforeLongBreak}</strong>
@@ -493,27 +501,10 @@ export default function Dashboard({
               ))}
             </div>
           </div>
-          <div className="helm-stat-grid" aria-label="Productivity summary">
+          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="helm-stat-grid" role="group" aria-label="Productivity summary">
             <div className="helm-stat-card"><Timer aria-hidden="true" /><strong>{stats.completedPomodoros}</strong><span>Sessions</span></div>
             <div className="helm-stat-card"><Briefcase aria-hidden="true" /><strong>{stats.level}</strong><span>Level</span></div>
             <div className="helm-stat-card"><Target aria-hidden="true" /><strong>{stats.streakDays}</strong><span>Day streak</span></div>
-          </div>
-          </div>
-          </div>
-        </div>
-
-      </section>
-
-      <section id="focus-soundscape-section" className="focus-soundscape-ground min-h-[100svh] py-8 sm:py-16">
-        <div className="wrap w-full">
-          <div id="dashboard-mini-stats" data-moment="counter-rolls" className="mb-4 sm:mb-5 py-2 sm:py-4">
-            <p className="text-sm text-[var(--text-secondary)]">
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.completedPomodoros}</span> {stats.completedPomodoros === 1 ? "session" : "sessions"}
-              · 
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.level}</span> level
-              · 
-              <span className="t-stat text-xl font-semibold tabular-nums text-[var(--text-primary)]">{stats.streakDays}</span>-day streak
-            </p>
           </div>
 
 
