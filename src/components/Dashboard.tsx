@@ -536,7 +536,7 @@ export default function Dashboard({
                 <h2 id="focus-soundscape-title" className="text-lg font-semibold text-[var(--text-primary)]">Focus soundscapes</h2>
                 <p className="text-xs text-[var(--text-secondary)]">Sound runs locally in your browser.</p>
               </div>
-              <button type="button" onClick={() => setShowSoundControls(false)} className="touch-target rounded-full tactile-btn" aria-label="Close sound controls">
+              <button type="button" onClick={() => setShowSoundControls(false)} className="touch-target rounded-full tactile-btn" aria-label="Close sound controls" autoFocus>
                 <X className="h-4 w-4" />
               </button>
             </div>
