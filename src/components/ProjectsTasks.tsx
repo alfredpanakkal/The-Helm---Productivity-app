@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Circle, Folder, Plus, Trash2, X } from 'lucide-react';
+import { Check, Circle, Folder, Plus, Trash2 } from 'lucide-react';
 import { AppTheme, Project, Task } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 
