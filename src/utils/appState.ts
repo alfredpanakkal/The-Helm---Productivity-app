@@ -93,6 +93,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   pomodoroMinutes: 25,
   shortBreakMinutes: 5,
   longBreakMinutes: 15,
+  roundsBeforeLongBreak: 4,
   autoStartBreaks: false,
   autoStartPomodoros: false,
   activeTheme: 'slate',
