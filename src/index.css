@@ -895,3 +895,67 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-timer-controls #btn-timer-start, .helm-timer-controls #btn-timer-pause { order: 2; }
   .helm-timer-controls #btn-timer-skip { order: 3; }
 }
+
+
+/* Finish-gate refinements: the timer is the hero, not a marketing header. */
+.helm-focus-page {
+  box-sizing: border-box;
+  height: 100dvh;
+  min-height: 100dvh;
+  padding-top: 5.25rem;
+  padding-bottom: .75rem;
+  overflow: hidden;
+}
+.helm-focus-heading { display: none; }
+.helm-focus-page > .wrap {
+  width: min(calc(100% - 8rem), 1280px);
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.helm-primary-action {
+  display: flex;
+  width: min(420px, calc(100% - 3rem));
+  min-height: 48px;
+  margin: .5rem auto 0;
+  padding: .7rem 1.25rem;
+  border-radius: 999px;
+}
+.helm-session-moment {
+  margin: -.45rem 0 .15rem;
+  text-align: left;
+  letter-spacing: .01em;
+}
+@media (max-width: 767px) {
+  .helm-focus-page {
+    height: calc(100dvh - 44px - env(safe-area-inset-bottom));
+    min-height: 0;
+    padding: calc(4.5rem + env(safe-area-inset-top)) 0 .35rem;
+    overflow: visible;
+  }
+  .helm-focus-page > .wrap {
+    width: min(calc(100% - 1.5rem), 34rem);
+  }
+  .helm-task-picker {
+    width: calc(100% + 1.7rem);
+    max-width: none;
+    margin-left: -.85rem;
+    margin-right: -.85rem;
+  }
+  .helm-primary-action {
+    width: calc(100% - 1.5rem);
+    max-width: 28rem;
+    margin-top: .35rem;
+  }
+  .helm-timer-controls {
+    justify-content: center;
+    gap: 1rem;
+  }
+  .helm-session-moment { margin: -.35rem 0 .1rem; }
+}
+@media (min-width: 768px) and (max-width: 899px) {
+  .helm-focus-page {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
