@@ -869,7 +869,8 @@ export default function App() {
         <div className="relative flex-1 min-w-0 h-full overflow-hidden">
           
           {/* HEADER BACKDROP */}
-          <header className="absolute top-0 left-0 right-0 h-16 sm:h-20 z-30 bg-[var(--app-bg)] border-b border-[var(--card-border)]">
+          <header className="nav absolute top-0 left-0 right-0 h-16 sm:h-20 z-30 bg-[var(--app-bg)] border-b border-[var(--card-border)]">
+            <a className="skip-link" href="#app-main">Skip to content</a>
             <div className="wrap h-full flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
@@ -906,7 +907,7 @@ export default function App() {
                   onClick={() => setIsAuthModalOpen(true)}
                   className="min-h-[44px] px-3 py-0 sm:px-4 tactile-btn-primary text-xs font-medium cursor-pointer"
                 >
-                  Login
+                  Sign in to sync
                 </button>
               )}
             </div>
@@ -914,7 +915,7 @@ export default function App() {
           </header>
 
           {/* MAIN TAB PAGES RENDERING AREA */}
-          <main id="app-main" className="app-main absolute inset-0 overflow-y-auto overscroll-contain">
+          <main id="app-main" className="app-main relative h-full overflow-y-auto overscroll-contain">
             {currentTab === 'timer' && (
               <Dashboard
                 theme={activeTheme}

@@ -303,10 +303,10 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
           </span>
         )}
       </div>
-      <div id="music-player-panel" role="region" aria-labelledby="music-player-heading" className="tactile-card p-4 sm:p-5">
+      <div id="music-player-panel" role="region" aria-labelledby="music-player-heading" className="tactile-card p-0">
 
       {/* Real-time Web Audio Synthesizer Visualizer */}
-      <div className="mb-3 sm:mb-4">
+      <div className="mb-3 sm:mb-4 px-4 pt-4">
         <div className="relative rounded-xl overflow-hidden tactile-progress-track p-1 border-0">
           <canvas
             ref={canvasRef}
@@ -317,13 +317,13 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       </div>
 
       {/* Preset Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 sm:mb-4 px-4">
         <button
           id="music-preset-rain"
           type="button"
           aria-pressed={volumeSettings.rain > 0 && volumeSettings.noise > 0}
           onClick={() => applyPreset('rainyStudy')}
-          className={`min-h-10 px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`touch-target min-h-[44px] px-3 text-sm font-medium cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
             volumeSettings.rain > 0 && volumeSettings.noise > 0
               ? 'tactile-btn-pressed text-[var(--text-primary)] bg-[var(--input-bg)]'
               : 'tactile-btn text-[var(--text-secondary)]'
@@ -375,7 +375,7 @@ export default function MusicPlayer({ theme, volumeSettings, setVolumeSettings }
       {/* Main Mixers */}
       <div className="space-y-2.5">
         {/* Master Volume */}
-        <div className="p-2.5 sm:p-3 tactile-card bg-[var(--input-bg)]">
+        <div className="px-4 py-3 border-y border-[var(--card-border)]">
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
               {volumeSettings.master > 0 ? <Volume2 className="w-3.5 h-3.5 text-[var(--text-primary)]" /> : <VolumeX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
