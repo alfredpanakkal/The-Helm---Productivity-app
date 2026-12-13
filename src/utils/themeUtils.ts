@@ -43,7 +43,7 @@ export const THEME_MAP: Record<AppTheme, ThemeStyles> = new Proxy({} as any, {
       textPrimary: 'text-[var(--text-primary)] font-semibold',
       textSecondary: 'text-[var(--text-secondary)] font-medium',
       border: 'border-[var(--card-border)]',
-      accent: 'bg-[var(--accent-primary)] text-white',
+      accent: 'bg-[var(--accent-primary)] text-[var(--accent-foreground)]',
       accentHover: 'hover:bg-[var(--accent-hover)]',
       accentLight: 'bg-[var(--accent-light-bg)] text-[var(--accent-light)] border border-[var(--accent-primary)]/20',
       sidebarBg: 'bg-[var(--nav-bg)] border-r border-[var(--card-border)]',
