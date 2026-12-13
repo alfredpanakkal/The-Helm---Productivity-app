@@ -306,7 +306,12 @@ export default function App() {
               setHabits(parsedState.habits || []);
               setSessions(parsedState.sessions || []);
               setAchievements(parsedState.achievements || []);
-              setSettings(parsedState.settings || settings);
+              setSettings({
+                ...settings,
+                ...(parsedState.settings || {}),
+                activeTheme: normalizeThemePreference(parsedState.settings?.activeTheme),
+                activeFont: 'inter',
+              });
               setStats(parsedState.stats || stats);
             }
             
@@ -847,6 +852,7 @@ export default function App() {
     const importedSettings = {
       ...newState.settings,
       activeTheme: normalizeThemePreference(newState.settings?.activeTheme),
+      activeFont: 'inter',
     };
     setSettings(importedSettings);
     setStats(newState.stats);
@@ -874,6 +880,7 @@ export default function App() {
 
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', activeTheme);
+    document.documentElement.classList.toggle('dark', activeTheme === 'dark');
     document.documentElement.setAttribute('data-font', activeFont);
     document.documentElement.style.colorScheme = activeTheme;
   }, [activeTheme, activeFont]);
