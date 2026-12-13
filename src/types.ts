@@ -8,9 +8,9 @@ export type TaskStatus = 'backlog' | 'todo' | 'doing' | 'review' | 'done';
 export type TimerMode = 'pomodoro' | 'shortBreak' | 'longBreak';
 export type HabitFrequency = 'daily' | 'weekly' | 'monthly';
 export type ProjectStatus = 'active' | 'archived' | 'completed';
-export type AppTheme = 'slate' | 'emerald' | 'indigo' | 'sand' | 'dark' | 'light' | 'amoled';
+export type AppTheme = 'light' | 'dark' | 'slate' | 'emerald' | 'indigo' | 'sand' | 'amoled';
 export type ThemePreference = AppTheme | 'system';
-export type FontSelection = 'geist' | 'plus-jakarta' | 'inter' | 'system' | 'playfair' | 'mono';
+export type FontSelection = 'inter' | 'geist' | 'plus-jakarta' | 'system' | 'playfair' | 'mono';
 
 export interface Subtask {
   id: string;
