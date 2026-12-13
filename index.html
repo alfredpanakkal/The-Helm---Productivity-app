@@ -55,11 +55,9 @@
           // Use the operating-system preference when saved state is unavailable.
         }
         const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-        const theme = preference === 'dark' || preference === 'amoled'
-          ? 'dark'
-          : preference === 'system'
-            ? (systemDark ? 'dark' : 'light')
-            : 'light';
+        const isDarkPreference = preference === 'dark' || preference === 'amoled';
+        const isLightPreference = ['light', 'slate', 'emerald', 'indigo', 'sand'].includes(preference);
+        const theme = isDarkPreference ? 'dark' : isLightPreference ? 'light' : (systemDark ? 'dark' : 'light');
         document.documentElement.dataset.theme = theme;
         document.documentElement.classList.toggle('dark', theme === 'dark');
         document.documentElement.dataset.font = 'inter';
