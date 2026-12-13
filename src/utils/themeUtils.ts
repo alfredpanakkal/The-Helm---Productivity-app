@@ -3,22 +3,36 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { AppTheme } from '../types';
+import { AppTheme, ThemePreference } from '../types';
 
 export interface ThemeStyles {
-  bodyBg: string;         // Full background of app
-  cardBg: string;         // Individual card background
-  cardBgHover: string;    // Hover states for cards
-  textPrimary: string;    // Primary typography color
-  textSecondary: string;  // Subtext typography color
-  border: string;         // Standard borders
-  accent: string;         // Primary theme color
-  accentHover: string;    // Accent hover color
-  accentLight: string;    // Tinted accent background (for tags/badges)
-  sidebarBg: string;      // Sidebar backdrop
-  headerBg: string;       // Header backdrop
-  glowEffect: string;     // Glow/shadow style
+  bodyBg: string;
+  cardBg: string;
+  cardBgHover: string;
+  textPrimary: string;
+  textSecondary: string;
+  border: string;
+  accent: string;
+  accentHover: string;
+  accentLight: string;
+  sidebarBg: string;
+  headerBg: string;
+  glowEffect: string;
 }
+
+/** Map stored theme choices to the supported Helm appearance without losing intent. */
+export const normalizeThemePreference = (preference?: ThemePreference | string | null): ThemePreference => {
+  if (preference === 'system') return 'system';
+  if (preference === 'dark' || preference === 'amoled') return 'dark';
+  if (preference === 'light' || preference === 'slate' || preference === 'emerald' || preference === 'indigo' || preference === 'sand') return 'light';
+  return 'system';
+};
+
+/** Resolve the saved preference against the current operating-system theme. */
+export const resolveActiveTheme = (preference: ThemePreference | string | null | undefined, systemTheme: 'light' | 'dark'): AppTheme => {
+  const normalized = normalizeThemePreference(preference);
+  return normalized === 'system' ? systemTheme : normalized;
+};
 
 export const THEME_MAP: Record<AppTheme, ThemeStyles> = new Proxy({} as any, {
   get() {
