@@ -149,6 +149,7 @@ export const loadState = (): AppState => {
           ...DEFAULT_SETTINGS,
           ...(parsed.settings || {}),
           activeTheme: normalizeThemePreference(parsed.settings?.activeTheme),
+          activeFont: 'inter',
         },
         stats: parsed.stats || DEFAULT_STATS,
       };
