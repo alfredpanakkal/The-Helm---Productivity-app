@@ -97,7 +97,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   </h1>
                   
                 </div>
-                <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed text-sm">
+                <p className="text-[var(--text-secondary)] leading-relaxed text-sm">
                   A Pomodoro timer and task manager for focused work. Plan projects, organize tasks, and use optional ambient soundscapes during a session.
                 </p>
               </div>
@@ -110,9 +110,9 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <Timer className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Focus sessions</h3>
+                  <h3 className="text-base font-bold font-sans text-[var(--text-primary)]">Focus sessions</h3>
                 </div>
-                <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
+                <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside">
                   <li>Configurable Pomodoro intervals.</li>
                   <li>Ambient soundscapes.</li>
                   <li>Long and short break tracking.</li>
@@ -124,9 +124,9 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <FolderKanban className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Projects and tasks</h3>
+                  <h3 className="text-base font-bold font-sans text-[var(--text-primary)]">Projects and tasks</h3>
                 </div>
-                <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
+                <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside">
                   <li>Hierarchical task breakdown.</li>
                   <li>Drag-and-drop prioritization.</li>
                   <li>Time estimation & tracking.</li>
@@ -138,9 +138,9 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <BarChart3 className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Analytics & Insights</h3>
+                  <h3 className="text-base font-bold font-sans text-[var(--text-primary)]">Analytics & Insights</h3>
                 </div>
-                <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
+                <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside">
                   <li>Visualized productivity trends.</li>
                   <li>Focus distribution mapping.</li>
                   <li>Historical session logs.</li>
@@ -152,9 +152,9 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <CloudLightning className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Cloud Sync</h3>
+                  <h3 className="text-base font-bold font-sans text-[var(--text-primary)]">Cloud Sync</h3>
                 </div>
-                <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
+                <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] list-disc list-inside">
                   <li>Real-time state persistence.</li>
                   <li>Secure offline-first architecture.</li>
                   <li>JSON data export and import.</li>
@@ -164,32 +164,32 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
             {/* Target Audience ("Built For") */}
             <section className={`p-6 rounded-3xl border ${styles.border} ${styles.cardBg}`}>
-              <h2 className="text-lg font-bold font-sans text-neutral-900 dark:text-white mb-4">Designed For</h2>
+              <h2 className="text-lg font-bold font-sans text-[var(--text-primary)] mb-4">Designed For</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-sm">
+                  <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-sm">
                     <Briefcase className="w-4 h-4 text-neutral-500" />
                     Knowledge Workers
                   </div>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                     Professionals requiring uninterrupted focus for high-value output.
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-sm">
+                  <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-sm">
                     <User className="w-4 h-4 text-neutral-500" />
                     Independent Creators
                   </div>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                     Writers, designers, and developers balancing multiple projects.
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-sm">
+                  <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-sm">
                     <Users className="w-4 h-4 text-neutral-500" />
                     Students & Academics
                   </div>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                     Individuals tackling rigorous study schedules and research.
                   </p>
                 </div>
@@ -214,10 +214,10 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   <MessageSquarePlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold font-sans text-neutral-900 dark:text-white mb-1">
+                  <h2 className="text-lg font-bold font-sans text-[var(--text-primary)] mb-1">
                     Feedback & Support
                   </h2>
-                  <p className="text-neutral-600 dark:text-neutral-400 text-xs leading-relaxed">
+                  <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
                     Questions, feature suggestions, or advice? Reach out below.
                   </p>
                 </div>
@@ -226,8 +226,8 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
               {!currentUser ? (
                 <div className="py-8 text-center flex flex-col items-center justify-center h-[300px]">
                   <Info className="w-10 h-10 text-neutral-400 mb-4" />
-                  <h3 className="text-base font-bold text-neutral-900 dark:text-white mb-2">Authentication Required</h3>
-                  <p className="text-neutral-600 dark:text-neutral-400 mb-6 text-xs max-w-[250px]">
+                  <h3 className="text-base font-bold text-[var(--text-primary)] mb-2">Authentication Required</h3>
+                  <p className="text-[var(--text-secondary)] mb-6 text-xs max-w-[250px]">
                     To submit feedback directly to the development team, you must be signed in.
                   </p>
                   <button
@@ -249,7 +249,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                           <User className="w-3 h-3" />
                         )}
                       </div>
-                      <span className="text-xs font-bold text-neutral-900 dark:text-white truncate max-w-[120px]">
+                      <span className="text-xs font-bold text-[var(--text-primary)] truncate max-w-[120px]">
                         {currentUser.displayName || currentUser.email || 'User'}
                       </span>
                     </div>
@@ -280,7 +280,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                             className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg border transition-all ${
                               isSelected 
                                 ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-neutral-900 dark:border-white ' 
-                                : `bg-transparent text-neutral-600 dark:text-neutral-400 ${styles.border} hover:bg-neutral-100 dark:hover:bg-neutral-800`
+                                : `bg-transparent text-[var(--text-secondary)] ${styles.border} hover:bg-neutral-100 dark:hover:bg-neutral-800`
                             }`}
                           >
                             <Icon className={`w-3.5 h-3.5 ${isSelected ? 'opacity-100' : 'opacity-70'}`} />
@@ -302,7 +302,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                       value={feedbackSubject}
                       onChange={(e) => setFeedbackSubject(e.target.value)}
                       placeholder="e.g., Feature request"
-                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-neutral-900 dark:text-white  focus:ring-2 focus:ring-indigo-500/50 text-xs`}
+                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-[var(--text-primary)]  focus:ring-2 focus:ring-indigo-500/50 text-xs`}
                     />
                   </div>
 
@@ -318,7 +318,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                       onChange={(e) => setFeedbackText(e.target.value)}
                       placeholder="Write your feedback..."
                       rows={4}
-                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-neutral-900 dark:text-white  focus:ring-2 focus:ring-indigo-500/50 text-xs resize-none`}
+                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-[var(--text-primary)]  focus:ring-2 focus:ring-indigo-500/50 text-xs resize-none`}
                     ></textarea>
                   </div>
 
