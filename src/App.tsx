@@ -25,7 +25,7 @@ import {
 
 import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode, AppTheme } from './types';
 import { loadState, saveState, getCleanState } from './utils/appState';
-import { THEME_MAP } from './utils/themeUtils';
+import { THEME_MAP, normalizeThemePreference, resolveActiveTheme } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
 import { getNextFocusRound } from './utils/timerCycle';
 
@@ -515,7 +515,7 @@ export default function App() {
       settings,
       stats
     };
-    saveState(newState);
+    saveState({ ...newState, settings: importedSettings });
 
     if (currentUser) {
       const saveToFirestore = async () => {
@@ -844,7 +844,11 @@ export default function App() {
     setHabits(newState.habits);
     setSessions(newState.sessions);
     setAchievements(newState.achievements);
-    setSettings(newState.settings);
+    const importedSettings = {
+      ...newState.settings,
+      activeTheme: normalizeThemePreference(newState.settings?.activeTheme),
+    };
+    setSettings(importedSettings);
     setStats(newState.stats);
     
     // Save to localStorage
@@ -865,17 +869,13 @@ export default function App() {
   };
 
   // Grab active theme & font styles safely according to Helm UI guidelines
-  const activeTheme: AppTheme = settings.activeTheme === 'system'
-    ? (systemTheme === 'dark' ? 'dark' : 'slate')
-    : settings.activeTheme === 'dark' || settings.activeTheme === 'amoled'
-      ? 'dark'
-      : 'slate';
-
-  const activeFont = 'geist';
+  const activeTheme: AppTheme = resolveActiveTheme(settings.activeTheme, systemTheme);
+  const activeFont = 'inter';
 
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', activeTheme);
     document.documentElement.setAttribute('data-font', activeFont);
+    document.documentElement.style.colorScheme = activeTheme;
   }, [activeTheme, activeFont]);
 
   const styles = THEME_MAP[activeTheme] || THEME_MAP['slate'];
