@@ -135,11 +135,11 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
             <X className="w-4 h-4" />
           </button>
           
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white mb-3 shadow-inner">
-            <LockKeyhole className="w-6 h-6 text-white" />
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-[var(--accent-foreground)] mb-3 shadow-inner">
+            <LockKeyhole className="w-6 h-6 text-[var(--accent-foreground)]" />
           </div>
           
-          <h3 id="auth-modal-title" className="text-lg font-bold text-white">
+          <h3 id="auth-modal-title" className="text-lg font-bold text-[var(--accent-foreground)]">
             {currentUser ? 'Cloud Active Account' : 'Connect Focus Cloud'}
           </h3>
           <p className="text-xs text-[var(--accent-foreground)]/85 mt-1 max-w-xs mx-auto">
@@ -204,9 +204,9 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-foreground)] font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
-                <Chrome className="w-4.5 h-4.5 text-white fill-current" />
+                <Chrome className="w-4.5 h-4.5 text-[var(--accent-foreground)] fill-current" />
                 <span>Continue with Google Account</span>
               </button>
 
