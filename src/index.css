@@ -815,7 +815,7 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-task-picker > label { display: none; }
   .helm-task-picker .tactile-card { min-height: 42px; padding-block: .35rem; }
   .helm-task-picker input { min-height: 44px; }
-  .helm-sound-trigger { min-height: 38px; padding-inline: .8rem; font-size: .78rem; }
+  .helm-sound-trigger { min-height: 44px; padding-inline: .8rem; font-size: .78rem; }
   .helm-timer-dial { width: min(52vw, 218px); height: min(52vw, 218px); }
   .helm-timer-dial #digital-clock-display { font-size: clamp(2.4rem, 11vw, 3.4rem); }
   .helm-timer-round { display: none; }
