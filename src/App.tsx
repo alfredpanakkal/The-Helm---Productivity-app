@@ -520,7 +520,7 @@ export default function App() {
       settings,
       stats
     };
-    saveState({ ...newState, settings: importedSettings });
+    saveState(newState);
 
     if (currentUser) {
       const saveToFirestore = async () => {
