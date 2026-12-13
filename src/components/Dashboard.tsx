@@ -366,7 +366,7 @@ export default function Dashboard({
                     aria-autocomplete="list"
                     aria-haspopup="listbox"
                     aria-expanded={showSuggestions}
-                    aria-controls="focus-task-suggestions"
+                    aria-controls={showSuggestions ? "focus-task-suggestions" : undefined}
                     aria-activedescendant={showSuggestions ? activeSuggestionId : undefined}
                     placeholder="Choose or create a task"
                     className="w-full min-h-[44px] bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
