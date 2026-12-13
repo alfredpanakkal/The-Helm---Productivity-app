@@ -151,7 +151,7 @@ input[type="range"]::-moz-range-thumb {
   color: var(--text-primary);
   font-weight: 600;
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .neu-btn:hover, .tactile-btn:hover {
@@ -173,7 +173,7 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: none;
   color: #ffffff;
   font-weight: 600;
-  min-height: 40px;
+  min-height: 44px;
   transition: background-color 150ms ease, transform 150ms ease;
 }
 
@@ -336,8 +336,8 @@ input[type="range"]::-moz-range-thumb {
 
 .tactile-btn {
   box-sizing: border-box;
-  min-height: 40px;
-  height: 40px;
+  min-height: 44px;
+  height: 44px;
   padding-block: 0;
 }
 
@@ -763,7 +763,7 @@ header .wrap > div:first-child > div:first-child > svg {
 }
 .helm-wave path { vector-effect: non-scaling-stroke; }
 .wave-front { stroke: var(--accent-primary); stroke-width: 2.25; }
-.wave-back { stroke: #60a5fa; stroke-width: 1.75; opacity: .55; }
+.wave-back { stroke: var(--text-secondary); stroke-width: 1.75; opacity: .55; }
 .helm-wave-box.is-playing .helm-wave {
   transform: translate3d(0,0,0) scaleY(var(--helm-wave-scale, .82));
 }
@@ -805,11 +805,11 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-timer-details > div:first-child { margin: 0; gap: .35rem; }
   .helm-timer-details > div:first-child > span { display: none; }
   .helm-timer-details > div:first-child > div { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
-  .helm-timer-details select { height: 40px; min-height: 40px; }
+  .helm-timer-details select { height: 44px; min-height: 44px; }
   .helm-task-picker { margin-bottom: 0; }
   .helm-task-picker > label { display: none; }
   .helm-task-picker .tactile-card { min-height: 42px; padding-block: .35rem; }
-  .helm-task-picker input { min-height: 40px; }
+  .helm-task-picker input { min-height: 44px; }
   .helm-sound-trigger { min-height: 38px; padding-inline: .8rem; font-size: .78rem; }
   .helm-timer-dial { width: min(52vw, 218px); height: min(52vw, 218px); }
   .helm-timer-dial #digital-clock-display { font-size: clamp(2.4rem, 11vw, 3.4rem); }
