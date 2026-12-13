@@ -107,10 +107,10 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg}`}>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <Timer className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Focus sessions</h3>
+                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Focus sessions</h3>
                 </div>
                 <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
                   <li>Configurable Pomodoro intervals.</li>
@@ -121,10 +121,10 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
               <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} `}>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <FolderKanban className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Projects and tasks</h3>
+                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Projects and tasks</h3>
                 </div>
                 <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
                   <li>Hierarchical task breakdown.</li>
@@ -135,10 +135,10 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
               <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} `}>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <BarChart3 className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Analytics & Insights</h3>
+                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Analytics & Insights</h3>
                 </div>
                 <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
                   <li>Visualized productivity trends.</li>
@@ -149,10 +149,10 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
               <div className={`p-5 rounded-2xl border ${styles.border} ${styles.cardBg} `}>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)]">
                     <CloudLightning className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold font-display text-neutral-900 dark:text-white">Cloud Sync</h3>
+                  <h3 className="text-base font-bold font-sans text-neutral-900 dark:text-white">Cloud Sync</h3>
                 </div>
                 <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400 list-disc list-inside">
                   <li>Real-time state persistence.</li>
@@ -164,7 +164,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
             {/* Target Audience ("Built For") */}
             <section className={`p-6 rounded-3xl border ${styles.border} ${styles.cardBg}`}>
-              <h2 className="text-lg font-bold font-display text-neutral-900 dark:text-white mb-4">Designed For</h2>
+              <h2 className="text-lg font-bold font-sans text-neutral-900 dark:text-white mb-4">Designed For</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-sm">
@@ -210,11 +210,11 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
           <div className="lg:w-[420px] shrink-0">
             <section className={`p-6 rounded-3xl border ${styles.border} ${styles.cardBg} h-full`}>
               <div className="flex gap-3 mb-6 pb-4 border-b border-neutral-200 dark:border-neutral-800">
-                <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
+                <div className="p-2 rounded-xl bg-[var(--accent-light-bg)] text-[var(--accent-light)] shrink-0">
                   <MessageSquarePlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold font-display text-neutral-900 dark:text-white mb-1">
+                  <h2 className="text-lg font-bold font-sans text-neutral-900 dark:text-white mb-1">
                     Feedback & Support
                   </h2>
                   <p className="text-neutral-600 dark:text-neutral-400 text-xs leading-relaxed">
