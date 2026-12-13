@@ -30,6 +30,7 @@
   --text-primary: #1D211E;
   --text-secondary: #5D665F;
   --accent-primary: #2F6B4F;
+  --accent-foreground: #FFFFFF;
   --accent-hover: #25583F;
   --helm-light-green: #DDEFE0;
   --nav-bg: #FFFFFF;
@@ -56,6 +57,7 @@
   --text-primary: #E9EDE9;
   --text-secondary: #9FA69F;
   --accent-primary: #8FCBA8;
+  --accent-foreground: #0E1210;
   --accent-hover: #B7E2C9;
   --helm-light-green: #1C2A22;
   --nav-bg: #151A17;
@@ -171,7 +173,7 @@ input[type="range"]::-moz-range-thumb {
   background-color: var(--accent-primary);
   border: 1px solid transparent;
   box-shadow: none;
-  color: #ffffff;
+  color: var(--accent-foreground);
   font-weight: 600;
   min-height: 44px;
   transition: background-color 150ms ease, transform 150ms ease;
