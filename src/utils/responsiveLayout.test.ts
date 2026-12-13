@@ -15,6 +15,11 @@ test('mobile focus workspace can grow without being pinned behind the bottom doc
   assert.match(focusRule[1], /padding-bottom:\s*\.25rem/);
   assert.match(focusRule[1], /overflow:\s*visible/);
   assert.match(finalMobileOverrides, /#app-main\s*\{[^}]*padding-bottom:\s*calc\(45px \+ env\(safe-area-inset-bottom\)\)/s);
+  const dockRules = [...css.matchAll(/#bottom-dock-nav\s*\{([^}]+)\}/g)];
+  assert.ok(
+    dockRules.some(([, declarations]) => /height:\s*calc\(45px \+ env\(safe-area-inset-bottom\)\)/.test(declarations)),
+    'the mobile dock height must match the reserved content space',
+  );
 });
 
 test('timer mode and preset selectors keep the shared 44px touch target', () => {
