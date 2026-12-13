@@ -213,7 +213,7 @@ export default function SettingsView({
 
         {/* TIMER INTERVAL SETTINGS */}
         <div id="settings-intervals-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
-          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
+          <div className="flex items-center gap-2 mb-4 border-b border-[var(--card-border)] pb-2">
             <Sliders className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Timer Durations</h3>
           </div>
@@ -291,7 +291,7 @@ export default function SettingsView({
             </div>
 
             {/* Auto start options */}
-            <div className="pt-3 border-t border-neutral-500/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--input-bg)] text-xs text-neutral-700 dark:text-[var(--text-secondary)] select-none cursor-pointer">
                 <input
                   id="checkbox-auto-breaks"
@@ -319,7 +319,7 @@ export default function SettingsView({
 
         {/* ALARM CHIME SELECTION */}
         <div id="settings-alarm-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
-          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
+          <div className="flex items-center gap-2 mb-4 border-b border-[var(--card-border)] pb-2">
             <BellRing className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Alarms & Bell Ringers</h3>
           </div>
@@ -336,8 +336,8 @@ export default function SettingsView({
                     onClick={() => updateSetting('activeSoundPreset', opt.id)}
                     className={`p-3 text-xs font-semibold rounded-xl text-left border flex items-center gap-2.5 transition-colors cursor-pointer ${
                       isSelected 
-                        ? 'border-indigo-500 bg-indigo-500/10 text-[var(--accent-light)]' 
-                        : 'border-neutral-500/10 text-[var(--text-secondary)] hover:bg-neutral-500/5'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-light-bg)] text-[var(--accent-light)]' 
+                        : 'border-[var(--card-border)] text-[var(--text-secondary)] hover:bg-[var(--card-bg-hover)]'
                     }`}
                   >
                     <span>{opt.label}</span>
@@ -347,7 +347,7 @@ export default function SettingsView({
             </div>
 
             {/* Test alert & volumes */}
-            <div className="pt-3 border-t border-neutral-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="pt-3 border-t border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <label className="flex items-center gap-2.5 text-xs text-[var(--text-secondary)] select-none cursor-pointer">
                 <input
                   id="checkbox-alarm-enabled"
@@ -364,7 +364,7 @@ export default function SettingsView({
                   id="btn-test-chime"
                   type="button"
                   onClick={handleTestAlarm}
-                  className="px-3.5 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-colors text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-2 bg-[var(--accent-primary)] text-white rounded-xl hover:bg-[var(--accent-hover)] transition-colors text-xs font-semibold cursor-pointer"
                 >
                   🔊 Test alarm chime
                 </button>
@@ -379,7 +379,7 @@ export default function SettingsView({
               <div className="lg:col-span-5 space-y-6">
         {/* TAB VISIBILITY PREFERENCES */}
         <div id="settings-visibility-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
-          <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
+          <div className="flex items-center gap-2 mb-4 border-b border-[var(--card-border)] pb-2">
             <LayoutDashboard className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Navigation Visibility</h3>
           </div>
@@ -395,7 +395,7 @@ export default function SettingsView({
             ].map(tab => {
               const isHidden = (settings.hiddenTabs || []).includes(tab.id);
               return (
-                <div key={tab.id} className="flex items-center justify-between p-3 rounded-xl border border-neutral-500/10 hover:bg-neutral-500/5 transition-colors">
+                <div key={tab.id} className="flex items-center justify-between p-3 rounded-xl border border-[var(--card-border)] hover:bg-[var(--card-bg-hover)] transition-colors">
                   <span className="text-sm font-medium">{tab.label}</span>
                   <button
                     type="button"
@@ -420,7 +420,7 @@ export default function SettingsView({
 
         {/* DATA BACKUPS EXPORT / IMPORT */}
         <div id="settings-backup-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
-          <div className="flex items-center gap-2 mb-3 border-b border-neutral-500/5 pb-2">
+          <div className="flex items-center gap-2 mb-3 border-b border-[var(--card-border)] pb-2">
             <Import className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Import / Export</h3>
           </div>
@@ -428,11 +428,11 @@ export default function SettingsView({
             Download your completed session logs, habits, and tasks schema as a portable offline-safe JSON backup or restore past backups safely.
           </p>
 
-          <div className="grid grid-cols-1 gap-2 border-t border-neutral-500/5 pt-4">
+          <div className="grid grid-cols-1 gap-2 border-t border-[var(--card-border)] pt-4">
             <button
               id="btn-export-backup"
               onClick={handleExport}
-              className="p-3.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-[var(--accent-primary)] border border-indigo-500/20 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="p-3.5 bg-[var(--accent-light-bg)] hover:bg-[var(--card-bg-hover)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/20 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download Offline Backup (.json)</span>
