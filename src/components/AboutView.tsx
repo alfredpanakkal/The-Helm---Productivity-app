@@ -302,7 +302,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                       value={feedbackSubject}
                       onChange={(e) => setFeedbackSubject(e.target.value)}
                       placeholder="e.g., Feature request"
-                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-[var(--text-primary)]  focus:ring-2 focus:ring-indigo-500/50 text-xs`}
+                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-[var(--text-primary)]  focus:ring-2 focus:ring-[var(--accent-primary)] text-xs`}
                     />
                   </div>
 
@@ -318,7 +318,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                       onChange={(e) => setFeedbackText(e.target.value)}
                       placeholder="Write your feedback..."
                       rows={4}
-                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-[var(--text-primary)]  focus:ring-2 focus:ring-indigo-500/50 text-xs resize-none`}
+                      className={`w-full px-3 py-2.5 rounded-lg border ${styles.border} bg-transparent text-[var(--text-primary)]  focus:ring-2 focus:ring-[var(--accent-primary)] text-xs resize-none`}
                     ></textarea>
                   </div>
 
