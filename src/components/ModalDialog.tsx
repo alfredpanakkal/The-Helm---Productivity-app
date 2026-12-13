@@ -28,6 +28,11 @@ export default function ModalDialog({
 }: ModalDialogProps) {
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const styles = THEME_MAP[theme] || THEME_MAP.light;
+  const onCancelRef = React.useRef(onCancel);
+
+  React.useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -41,7 +46,7 @@ export default function ModalDialog({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onCancel();
+        onCancelRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -67,7 +72,7 @@ export default function ModalDialog({
       document.removeEventListener('keydown', handleKeyDown);
       previousFocus?.focus();
     };
-  }, [isOpen, onCancel]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
