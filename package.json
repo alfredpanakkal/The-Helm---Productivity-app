@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "test:analytics": "tsx --test src/utils/analytics.test.ts src/utils/timerCycle.test.ts",
     "predev": "node scripts/copy-taste-moment.mjs",
-    "prebuild": "node scripts/copy-taste-moment.mjs"
+    "prebuild": "node scripts/copy-taste-moment.mjs",
+    "test": "tsx --test src/utils/analytics.test.ts src/utils/timerCycle.test.ts src/utils/themeUtils.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
