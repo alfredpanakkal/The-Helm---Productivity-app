@@ -352,6 +352,11 @@ input[type="range"]::-moz-range-thumb {
   padding-block: 0;
 }
 
+/* Form controls and buttons keep the shared 44px minimum target. */
+:where(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]), textarea) {
+  min-height: 44px;
+}
+
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent-primary) !important;
   outline-offset: 3px !important;
