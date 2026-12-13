@@ -852,7 +852,7 @@ export default function App() {
     setStats(newState.stats);
     
     // Save to localStorage
-    saveState(newState);
+    saveState({ ...newState, settings: importedSettings });
   };
 
   // Compile export state
