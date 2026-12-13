@@ -139,7 +139,7 @@ export default function ModalDialog({
                 id="btn-dialog-confirm"
                 type="button"
                 onClick={onConfirm}
-                className={`px-4 rounded-lg text-sm font-semibold text-white transition-colors cursor-pointer min-h-11 ${type === 'warn' ? 'bg-red-600 hover:bg-red-700' : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)]'}`}
+                className={`px-4 rounded-lg text-sm font-semibold text-[var(--accent-foreground)] transition-colors cursor-pointer min-h-11 ${type === 'warn' ? 'bg-red-600 hover:bg-red-700' : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)]'}`}
               >
                 {confirmLabel}
               </button>
