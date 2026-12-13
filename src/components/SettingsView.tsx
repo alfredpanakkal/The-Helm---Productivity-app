@@ -303,7 +303,7 @@ export default function SettingsView({
                 <span>Auto-start Break intervals</span>
               </label>
 
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--input-bg)] text-xs text-neutral-700 dark:text-[var(--text-secondary)] select-none cursor-pointer">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--input-bg)] text-xs text-[var(--text-primary)] select-none cursor-pointer">
                 <input
                   id="checkbox-auto-focus"
                   type="checkbox"
