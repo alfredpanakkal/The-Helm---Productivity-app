@@ -292,7 +292,7 @@ export default function SettingsView({
 
             {/* Auto start options */}
             <div className="pt-3 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--input-bg)] text-xs text-neutral-700 dark:text-[var(--text-secondary)] select-none cursor-pointer">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--input-bg)] text-xs text-[var(--text-primary)] select-none cursor-pointer">
                 <input
                   id="checkbox-auto-breaks"
                   type="checkbox"
@@ -408,7 +408,7 @@ export default function SettingsView({
                         : [...current, tab.id];
                       updateSetting('hiddenTabs', updated);
                     }}
-                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isHidden ? 'text-neutral-500 hover:text-white' : 'text-[var(--accent-primary)] bg-[var(--accent-light-bg)] hover:bg-[var(--card-bg-hover)]'}`}
+                    className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg transition-colors cursor-pointer ${isHidden ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]' : 'text-[var(--accent-primary)] bg-[var(--accent-light-bg)] hover:bg-[var(--card-bg-hover)]'}`}
                   >
                     {isHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -441,7 +441,7 @@ export default function SettingsView({
             <button
               id="btn-trigger-import-input"
               onClick={() => fileInputRef.current?.click()}
-              className="p-3.5 bg-neutral-500/5 hover:bg-neutral-500/10 text-[var(--text-secondary)] border border-neutral-500/15 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="p-3.5 bg-[var(--input-bg)] hover:bg-[var(--card-bg-hover)] text-[var(--text-secondary)] border border-[var(--card-border)] text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               <span>Restore Backup File</span>
@@ -458,7 +458,7 @@ export default function SettingsView({
 
             <button
               onClick={onAdminClick}
-              className="p-3.5 mt-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="p-3.5 mt-2 bg-[var(--input-bg)] hover:bg-[var(--card-bg-hover)] text-[var(--text-secondary)] border border-[var(--card-border)] text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <AlertCircle className="w-4 h-4" />
               <span>Admin Dashboard</span>
