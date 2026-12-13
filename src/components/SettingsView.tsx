@@ -364,7 +364,7 @@ export default function SettingsView({
                   id="btn-test-chime"
                   type="button"
                   onClick={handleTestAlarm}
-                  className="px-3.5 py-2 bg-[var(--accent-primary)] text-white rounded-xl hover:bg-[var(--accent-hover)] transition-colors text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-2 bg-[var(--accent-primary)] text-[var(--accent-foreground)] rounded-xl hover:bg-[var(--accent-hover)] transition-colors text-xs font-semibold cursor-pointer"
                 >
                   🔊 Test alarm chime
                 </button>
