@@ -87,7 +87,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
             
             {/* Hero / Introduction Block */}
             <section className={`p-8 rounded-3xl border ${styles.border} ${styles.cardBg} flex flex-col sm:flex-row gap-6 items-center sm:items-start`}>
-              <div className="p-4 rounded-2xl bg-[var(--accent-primary)] text-white shrink-0">
+              <div className="p-4 rounded-2xl bg-[var(--accent-primary)] text-[var(--accent-foreground)] shrink-0">
                 <Ship className="w-12 h-12" strokeWidth={1.5} />
               </div>
               <div>
@@ -168,7 +168,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-sm">
-                    <Briefcase className="w-4 h-4 text-neutral-500" />
+                    <Briefcase className="w-4 h-4 text-[var(--text-secondary)]" />
                     Knowledge Workers
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -232,7 +232,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                   </p>
                   <button
                     onClick={onAuthClick}
-                    className="px-5 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors "
+                    className="px-5 py-2 text-sm bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-foreground)] font-bold rounded-xl transition-colors "
                   >
                     Sign In to Continue
                   </button>
