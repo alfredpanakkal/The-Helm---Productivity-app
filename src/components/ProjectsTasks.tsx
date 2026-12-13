@@ -169,7 +169,7 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
                     <form onSubmit={event => { event.preventDefault(); saveTaskEdit(task.id); }} className="flex gap-2">
                       <label className="sr-only" htmlFor={`edit-task-${task.id}`}>Edit task name</label>
                       <input id={`edit-task-${task.id}`} autoFocus value={editingTaskName} onChange={event => setEditingTaskName(event.target.value)} maxLength={120} className="tactile-input min-h-11 min-w-0 flex-1 px-2 text-sm" />
-                      <button type="submit" aria-label="Save task" className="touch-target w-9 text-[var(--accent-primary)]"><Save className="mx-auto h-4 w-4" /></button>
+                      <button type="submit" aria-label="Save task" className="touch-target w-11 text-[var(--accent-primary)]"><Save className="mx-auto h-4 w-4" /></button>
                       <button type="button" aria-label="Cancel edit" onClick={() => setEditingTaskId(null)} className="touch-target w-9 text-[var(--text-secondary)]"><X className="mx-auto h-4 w-4" /></button>
                     </form>
                   ) : (
