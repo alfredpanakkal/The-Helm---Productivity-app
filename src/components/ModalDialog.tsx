@@ -149,7 +149,7 @@ export default function ModalDialog({
               id="btn-dialog-ok"
               type="button"
               onClick={onConfirm}
-              className="px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-sm font-semibold text-white transition-colors cursor-pointer min-h-11"
+              className="px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-sm font-semibold text-[var(--accent-foreground)] transition-colors cursor-pointer min-h-11"
             >
               Okay
             </button>
