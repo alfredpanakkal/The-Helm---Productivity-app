@@ -52,8 +52,8 @@ const contrastRatio = (foreground: string, background: string): number => {
 
 test('shared Moss text and action token pairs meet WCAG AA contrast', () => {
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
-  const lightBlock = css.match(/:root, \\[data-theme="light"\\][^{]*\\{([^}]+)\\}/)?.[1];
-  const darkBlock = css.match(/\\[data-theme="dark"\\][^{]*\\{([^}]+)\\}/)?.[1];
+  const lightBlock = css.match(/:root, \[data-theme="light"\][^{]*\{([^}]+)\}/)?.[1];
+  const darkBlock = css.match(/\[data-theme="dark"\][^{]*\{([^}]+)\}/)?.[1];
   assert.ok(lightBlock, 'Light theme token block must exist');
   assert.ok(darkBlock, 'Dark theme token block must exist');
 
