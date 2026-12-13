@@ -85,22 +85,22 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
         className={`w-full max-w-md overflow-hidden rounded-3xl ${styles.cardBg} ${styles.glowEffect} relative`}
       >
         {/* Header decoration banner */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-800 p-6 text-center relative">
+        <div className="bg-[var(--accent-primary)] p-6 text-center relative">
           <button 
             onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 rounded-full bg-black/20 text-indigo-200 hover:text-white transition-colors cursor-pointer"
+            className="absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/20 text-white/80 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
           
           <div className="mx-auto w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white mb-3 shadow-inner">
-            <LockKeyhole className="w-6 h-6 text-indigo-100" />
+            <LockKeyhole className="w-6 h-6 text-white" />
           </div>
           
-          <h3 className="text-lg font-bold font-display text-white">
+          <h3 id="auth-modal-title" className="text-lg font-bold text-white">
             {currentUser ? 'Cloud Active Account' : 'Connect Focus Cloud'}
           </h3>
-          <p className="text-xs text-indigo-100/80 mt-1 max-w-xs mx-auto">
+          <p className="text-xs text-white/85 mt-1 max-w-xs mx-auto">
             {currentUser ? 'Your sessions, tasks, and analytics are safely backup-synced.' : 'Sign in to seamlessly sync focus statistics and tasks across all devices.'}
           </p>
         </div>
@@ -126,7 +126,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
             // SIGNED IN PANEL
             <div className="space-y-5 text-center">
               <div className={`p-4 bg-black/5 dark:bg-black/30 rounded-2xl border ${styles.border} flex flex-col items-center`}>
-                <div className="w-14 h-14 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-lg border border-indigo-500/30 mb-2">
+                <div className="w-14 h-14 rounded-full bg-[var(--accent-light-bg)] text-[var(--accent-light)] flex items-center justify-center font-bold text-lg border border-[var(--card-border)] mb-2">
                   {currentUser.photoURL ? (
                     <img src={currentUser.photoURL} alt="avatar" className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
                   ) : (
@@ -162,7 +162,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <Chrome className="w-4.5 h-4.5 text-white fill-current" />
                 <span>Continue with Google Account</span>
