@@ -23,9 +23,9 @@ import { audioEngine } from '../utils/AudioEngine';
 import ModalDialog from './ModalDialog';
 
 const HELM_THEMES: { id: ThemePreference; label: string; bgHex: string; accentHex: string }[] = [
-  { id: 'slate', label: 'Light', bgHex: '#FFFFFF', accentHex: '#1A4BE0' },
-  { id: 'dark', label: 'Dark', bgHex: '#111827', accentHex: '#315CC5' },
-  { id: 'system', label: 'System', bgHex: '#E5E7EB', accentHex: '#1A4BE0' }
+  { id: 'light', label: 'Light', bgHex: '#FAFAF7', accentHex: '#2F6B4F' },
+  { id: 'dark', label: 'Dark', bgHex: '#0E1210', accentHex: '#8FCBA8' },
+  { id: 'system', label: 'System', bgHex: '#F0F2EE', accentHex: '#2F6B4F' }
 ];
 
 interface SettingsViewProps {
@@ -60,7 +60,7 @@ export default function SettingsView({
     ? 'system'
     : settings.activeTheme === 'dark' || settings.activeTheme === 'amoled'
       ? 'dark'
-      : 'slate';
+      : 'light';
 
   // Helper file inputs for importing
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -214,7 +214,7 @@ export default function SettingsView({
         {/* TIMER INTERVAL SETTINGS */}
         <div id="settings-intervals-card" className={`p-6 rounded-2xl ${styles.cardBg} ${styles.glowEffect}`}>
           <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
-            <Sliders className="w-5 h-5 text-indigo-400" />
+            <Sliders className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Timer Durations</h3>
           </div>
 
@@ -222,8 +222,8 @@ export default function SettingsView({
             {/* Focus Interval Slider */}
             <div>
               <div className="flex justify-between items-center text-xs mb-1.5 font-mono">
-                <span className="text-neutral-400 font-semibold">Focus Session (Mins)</span>
-                <span className="text-indigo-400 font-bold">{settings.pomodoroMinutes} minutes</span>
+                <span className="text-[var(--text-secondary)] font-semibold">Focus Session (Mins)</span>
+                <span className="text-[var(--accent-primary)] font-bold">{settings.pomodoroMinutes} minutes</span>
               </div>
               <input
                 id="setting-duration-focus"
@@ -239,8 +239,8 @@ export default function SettingsView({
             {/* Short Break Slider */}
             <div>
               <div className="flex justify-between items-center text-xs mb-1.5 font-mono">
-                <span className="text-neutral-400 font-semibold">Short Break (Mins)</span>
-                <span className="text-emerald-400 font-bold">{settings.shortBreakMinutes} minutes</span>
+                <span className="text-[var(--text-secondary)] font-semibold">Short Break (Mins)</span>
+                <span className="text-[var(--accent-primary)] font-bold">{settings.shortBreakMinutes} minutes</span>
               </div>
               <input
                 id="setting-duration-short"
@@ -256,8 +256,8 @@ export default function SettingsView({
             {/* Long Break Slider */}
             <div>
               <div className="flex justify-between items-center text-xs mb-1.5 font-mono">
-                <span className="text-neutral-400 font-semibold">Long Break (Mins)</span>
-                <span className="text-sky-400 font-bold">{settings.longBreakMinutes} minutes</span>
+                <span className="text-[var(--text-secondary)] font-semibold">Long Break (Mins)</span>
+                <span className="text-[var(--accent-primary)] font-bold">{settings.longBreakMinutes} minutes</span>
               </div>
               <input
                 id="setting-duration-long"
@@ -266,7 +266,7 @@ export default function SettingsView({
                 max="60"
                 value={settings.longBreakMinutes}
                 onChange={(e) => updateSetting('longBreakMinutes', parseInt(e.target.value))}
-                className="min-h-[44px] w-full accent-sky-400 cursor-pointer"
+                className="min-h-[44px] w-full accent-[var(--accent-primary)] cursor-pointer"
               />
             </div>
 
@@ -292,24 +292,24 @@ export default function SettingsView({
 
             {/* Auto start options */}
             <div className="pt-3 border-t border-neutral-500/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-neutral-100 dark:bg-black/10 text-xs text-neutral-700 dark:text-neutral-300 select-none cursor-pointer">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--input-bg)] text-xs text-neutral-700 dark:text-[var(--text-secondary)] select-none cursor-pointer">
                 <input
                   id="checkbox-auto-breaks"
                   type="checkbox"
                   checked={settings.autoStartBreaks}
                   onChange={(e) => updateSetting('autoStartBreaks', e.target.checked)}
-                  className="w-4 h-4 accent-indigo-500 rounded"
+                  className="w-4 h-4 accent-[var(--accent-primary)] rounded"
                 />
                 <span>Auto-start Break intervals</span>
               </label>
 
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-neutral-100 dark:bg-black/10 text-xs text-neutral-700 dark:text-neutral-300 select-none cursor-pointer">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--input-bg)] text-xs text-neutral-700 dark:text-[var(--text-secondary)] select-none cursor-pointer">
                 <input
                   id="checkbox-auto-focus"
                   type="checkbox"
                   checked={settings.autoStartPomodoros}
                   onChange={(e) => updateSetting('autoStartPomodoros', e.target.checked)}
-                  className="w-4 h-4 accent-indigo-500 rounded"
+                  className="w-4 h-4 accent-[var(--accent-primary)] rounded"
                 />
                 <span>Auto-start Focus intervals</span>
               </label>
@@ -320,7 +320,7 @@ export default function SettingsView({
         {/* ALARM CHIME SELECTION */}
         <div id="settings-alarm-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
           <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
-            <BellRing className="w-5 h-5 text-indigo-400" />
+            <BellRing className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Alarms & Bell Ringers</h3>
           </div>
 
@@ -336,8 +336,8 @@ export default function SettingsView({
                     onClick={() => updateSetting('activeSoundPreset', opt.id)}
                     className={`p-3 text-xs font-semibold rounded-xl text-left border flex items-center gap-2.5 transition-colors cursor-pointer ${
                       isSelected 
-                        ? 'border-indigo-500 bg-indigo-500/10 text-indigo-300' 
-                        : 'border-neutral-500/10 text-neutral-400 hover:bg-neutral-500/5'
+                        ? 'border-indigo-500 bg-indigo-500/10 text-[var(--accent-light)]' 
+                        : 'border-neutral-500/10 text-[var(--text-secondary)] hover:bg-neutral-500/5'
                     }`}
                   >
                     <span>{opt.label}</span>
@@ -348,13 +348,13 @@ export default function SettingsView({
 
             {/* Test alert & volumes */}
             <div className="pt-3 border-t border-neutral-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <label className="flex items-center gap-2.5 text-xs text-neutral-300 select-none cursor-pointer">
+              <label className="flex items-center gap-2.5 text-xs text-[var(--text-secondary)] select-none cursor-pointer">
                 <input
                   id="checkbox-alarm-enabled"
                   type="checkbox"
                   checked={settings.soundEnabled}
                   onChange={(e) => updateSetting('soundEnabled', e.target.checked)}
-                  className="w-4 h-4 accent-indigo-500 rounded"
+                  className="w-4 h-4 accent-[var(--accent-primary)] rounded"
                 />
                 <span>Sound Chimes Enabled</span>
               </label>
@@ -380,10 +380,10 @@ export default function SettingsView({
         {/* TAB VISIBILITY PREFERENCES */}
         <div id="settings-visibility-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
           <div className="flex items-center gap-2 mb-4 border-b border-neutral-500/5 pb-2">
-            <LayoutDashboard className="w-5 h-5 text-indigo-400" />
+            <LayoutDashboard className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Navigation Visibility</h3>
           </div>
-          <p className="text-[11px] leading-normal text-neutral-400 mb-4">
+          <p className="text-[11px] leading-normal text-[var(--text-secondary)] mb-4">
             Toggle modules to simplify your workspace and hide what you don't need.
           </p>
           <div className="space-y-2">
@@ -421,10 +421,10 @@ export default function SettingsView({
         {/* DATA BACKUPS EXPORT / IMPORT */}
         <div id="settings-backup-card" className={`p-6 rounded-2xl ${styles.cardBg}`}>
           <div className="flex items-center gap-2 mb-3 border-b border-neutral-500/5 pb-2">
-            <Import className="w-5 h-5 text-indigo-400" />
+            <Import className="w-5 h-5 text-[var(--accent-primary)]" />
             <h3 className="font-bold text-sm">Import / Export</h3>
           </div>
-          <p className="text-[11px] leading-normal text-neutral-400 mb-4">
+          <p className="text-[11px] leading-normal text-[var(--text-secondary)] mb-4">
             Download your completed session logs, habits, and tasks schema as a portable offline-safe JSON backup or restore past backups safely.
           </p>
 
@@ -432,7 +432,7 @@ export default function SettingsView({
             <button
               id="btn-export-backup"
               onClick={handleExport}
-              className="p-3.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/20 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="p-3.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-[var(--accent-primary)] border border-indigo-500/20 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download Offline Backup (.json)</span>
@@ -441,7 +441,7 @@ export default function SettingsView({
             <button
               id="btn-trigger-import-input"
               onClick={() => fileInputRef.current?.click()}
-              className="p-3.5 bg-neutral-500/5 hover:bg-neutral-500/10 text-neutral-300 border border-neutral-500/15 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="p-3.5 bg-neutral-500/5 hover:bg-neutral-500/10 text-[var(--text-secondary)] border border-neutral-500/15 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               <span>Restore Backup File</span>
