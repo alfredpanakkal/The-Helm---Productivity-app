@@ -11,3 +11,13 @@ test('mobile focus workspace reserves the full bottom dock and safe area', () =>
   assert.match(finalMobileOverrides, /#app-main\s*\{[^}]*padding-bottom:\s*calc\(45px \+ env\(safe-area-inset-bottom\)\)/s);
   assert.match(finalMobileOverrides, /overflow:\s*visible/);
 });
+
+test('timer mode and preset selectors keep the shared 44px touch target', () => {
+  const homeCss = readFileSync(new URL('../../public/pomodoro-home.css', import.meta.url), 'utf8');
+  const selectRules = [...homeCss.matchAll(/\.helm-timer-details select\\s*\\{([^}]+)\\}/g)];
+
+  assert.ok(selectRules.length > 0, 'timer select styles must exist');
+  for (const [, declarations] of selectRules) {
+    assert.match(declarations, /min-height:\\s*44px/);
+  }
+});
