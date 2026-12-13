@@ -193,7 +193,7 @@
   border: 1px solid var(--focus-blue);
   border-radius: 999px;
   background: var(--focus-blue);
-  color: #fff;
+  color: var(--accent-foreground);
   font-size: .9rem;
   font-weight: 700;
   box-shadow: none;
