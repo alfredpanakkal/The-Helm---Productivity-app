@@ -34,7 +34,7 @@
   --focus-blue: var(--accent-primary);
   --focus-blue-hover: var(--accent-hover);
   --focus-ring: var(--accent-light-bg);
-  background: var(--app-bg);
+  background: var(--card-bg);
   color: var(--focus-ink);
 }
 
