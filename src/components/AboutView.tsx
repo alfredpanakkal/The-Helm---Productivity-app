@@ -177,7 +177,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-sm">
-                    <User className="w-4 h-4 text-neutral-500" />
+                    <User className="w-4 h-4 text-[var(--text-secondary)]" />
                     Independent Creators
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -186,7 +186,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-sm">
-                    <Users className="w-4 h-4 text-neutral-500" />
+                    <Users className="w-4 h-4 text-[var(--text-secondary)]" />
                     Students & Academics
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -240,9 +240,9 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
               ) : (
                 <form onSubmit={handleFeedbackSubmit} className="space-y-5">
                   {/* User Info */}
-                  <div className={`flex items-center justify-between p-2.5 px-3 rounded-xl border ${styles.border} bg-neutral-50 dark:bg-neutral-900/50`}>
+                  <div className={`flex items-center justify-between p-2.5 px-3 rounded-xl border ${styles.border} bg-[var(--input-bg)]`}>
                     <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-full overflow-hidden bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-neutral-500">
+                      <div className="w-6 h-6 rounded-full overflow-hidden bg-[var(--card-bg-hover)] flex items-center justify-center text-[var(--text-secondary)]">
                         {currentUser.photoURL ? (
                           <img src={currentUser.photoURL} alt="User" className="w-full h-full object-cover" />
                         ) : (
@@ -260,7 +260,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
                   {/* Categories */}
                   <div className="space-y-2">
-                    <label className="text-[10px] font-bold tracking-widest uppercase text-neutral-500">
+                    <label className="text-[10px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">
                       Category
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -293,7 +293,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
                   {/* Subject */}
                   <div className="space-y-2">
-                    <label htmlFor="feedback-subject" className="text-[10px] font-bold tracking-widest uppercase text-neutral-500">
+                    <label htmlFor="feedback-subject" className="text-[10px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">
                       Subject
                     </label>
                     <input
@@ -308,7 +308,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
 
                   {/* Message */}
                   <div className="space-y-2">
-                    <label htmlFor="feedback-message" className="text-[10px] font-bold tracking-widest uppercase text-neutral-500">
+                    <label htmlFor="feedback-message" className="text-[10px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">
                       Message
                     </label>
                     <textarea
@@ -355,7 +355,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
         </div>
         
         <div className="pb-12 text-center flex flex-col items-center gap-1 opacity-60">
-          <span className="text-[10px] font-mono tracking-widest uppercase text-neutral-400 dark:text-neutral-500">© {new Date().getFullYear()} AI Studio Systems</span>
+          <span className="text-[10px] font-mono tracking-widest uppercase text-neutral-400 dark:text-[var(--text-secondary)]">© {new Date().getFullYear()} AI Studio Systems</span>
         </div>
       </div>
     </div>
