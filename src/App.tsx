@@ -849,7 +849,7 @@ export default function App() {
     setHabits(newState.habits);
     setSessions(newState.sessions);
     setAchievements(newState.achievements);
-    const importedSettings = {
+    const importedSettings: AppSettings = {
       ...newState.settings,
       activeTheme: normalizeThemePreference(newState.settings?.activeTheme),
       activeFont: 'inter',
