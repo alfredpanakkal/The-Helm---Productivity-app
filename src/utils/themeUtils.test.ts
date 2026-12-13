@@ -60,9 +60,12 @@ test('shared Moss text and action token pairs meet WCAG AA contrast', () => {
   for (const [name, block] of [['light', lightBlock], ['dark', darkBlock]] as const) {
     const pairs = [
       ['text-primary', 'app-bg'],
+      ['text-primary', 'card-bg'],
       ['text-secondary', 'app-bg'],
+      ['text-secondary', 'card-bg'],
       ['accent-primary', 'app-bg'],
       ['accent-foreground', 'accent-primary'],
+      ['accent-foreground', 'accent-hover'],
       ['accent-light', 'accent-light-bg']
     ] as const;
 
