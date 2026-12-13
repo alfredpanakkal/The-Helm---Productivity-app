@@ -130,7 +130,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
             type="button"
             aria-label="Close account dialog"
             onClick={onClose}
-            className="absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/20 text-white/80 hover:text-white transition-colors cursor-pointer"
+            className="absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/20 text-[var(--accent-foreground)]/80 hover:text-[var(--accent-foreground)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -142,7 +142,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
           <h3 id="auth-modal-title" className="text-lg font-bold text-white">
             {currentUser ? 'Cloud Active Account' : 'Connect Focus Cloud'}
           </h3>
-          <p className="text-xs text-white/85 mt-1 max-w-xs mx-auto">
+          <p className="text-xs text-[var(--accent-foreground)]/85 mt-1 max-w-xs mx-auto">
             {currentUser ? 'Your sessions, tasks, and analytics are safely backup-synced.' : 'Sign in to seamlessly sync focus statistics and tasks across all devices.'}
           </p>
         </div>
