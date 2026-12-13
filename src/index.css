@@ -992,11 +992,13 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-timer-dial { width: 224px; height: 224px; }
 }
 @media (max-width: 767px) {
-  .helm-focus-page {
-    height: calc(100dvh - 45px - env(safe-area-inset-bottom));
+  #focus-session-section.helm-focus-page {
+    box-sizing: border-box;
+    height: auto;
     min-height: 0;
-    max-height: calc(100dvh - 45px - env(safe-area-inset-bottom));
-    padding: calc(4.25rem + env(safe-area-inset-top)) 0 .25rem;
+    max-height: none;
+    padding-top: calc(4.25rem + env(safe-area-inset-top));
+    padding-bottom: .25rem;
     overflow: visible;
   }
   .helm-focus-page > .wrap {
