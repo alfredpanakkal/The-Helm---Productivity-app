@@ -12,7 +12,7 @@
     "test:analytics": "tsx --test src/utils/analytics.test.ts src/utils/timerCycle.test.ts",
     "predev": "node scripts/copy-taste-moment.mjs",
     "prebuild": "node scripts/copy-taste-moment.mjs",
-    "test": "tsx --test src/utils/analytics.test.ts src/utils/timerCycle.test.ts src/utils/themeUtils.test.ts src/utils/taskPicker.test.ts src/utils/responsiveLayout.test.ts scripts/copy-taste-moment.test.ts"
+    "test": "tsx --test src/utils/analytics.test.ts src/utils/timerCycle.test.ts src/utils/themeUtils.test.ts src/utils/taskPicker.test.ts src/utils/responsiveLayout.test.ts src/utils/themeBootstrap.test.ts scripts/copy-taste-moment.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
