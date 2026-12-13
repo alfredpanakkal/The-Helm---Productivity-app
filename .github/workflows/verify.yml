@@ -45,16 +45,16 @@ jobs:
             --kind text --fits section,statement --json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci 2>&1 | tee install.log
 
-      - name: Run analytics tests
-        run: npm run test:analytics
+      - name: Run unit and theme tests
+        run: npm test 2>&1 | tee test.log
 
       - name: Typecheck
-        run: npm run lint
+        run: npm run lint 2>&1 | tee typecheck.log
 
       - name: Build production bundle
-        run: npm run build
+        run: npm run build 2>&1 | tee build.log
 
       - name: Start production preview
         run: |
@@ -152,6 +152,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: taste-skill-reports
-          path: .taste-skill/
+          path: |
+            .taste-skill/
+            *.log
           if-no-files-found: ignore
           include-hidden-files: true
