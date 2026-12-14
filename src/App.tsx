@@ -918,7 +918,7 @@ export default function App() {
             <div className="flex items-center gap-3">
               <a href="/" aria-label="Helm home" className="flex shrink-0 items-center">
                 <svg
-                className="h-12 w-auto shrink-0 block text-[var(--text-primary)]"
+                className="h-6 w-auto shrink-0 block text-[var(--text-primary)]"
                 viewBox="0 0 1008.0 711.3"
                 fill="currentColor"
                 aria-hidden="true"
