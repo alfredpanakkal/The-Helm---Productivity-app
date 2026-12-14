@@ -18,7 +18,6 @@ import {
   GitPullRequest, 
   MessageCircle, 
   Check,
-  Ship,
   Info
 } from 'lucide-react';
 
@@ -86,8 +85,8 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
             
             {/* Hero / Introduction Block */}
             <section className={`p-8 rounded-3xl border ${styles.border} ${styles.cardBg} flex flex-col sm:flex-row gap-6 items-center sm:items-start`}>
-              <div className="p-4 rounded-2xl bg-[var(--accent-primary)] text-[var(--accent-foreground)] shrink-0">
-                <Ship className="w-12 h-12" strokeWidth={1.5} />
+              <div className="shrink-0 flex items-center justify-center">
+                <img src="/logo.svg" alt="Helm" className="h-16 w-16 object-contain" />
               </div>
               <div>
                 <div className="flex items-center gap-3 mb-2">
