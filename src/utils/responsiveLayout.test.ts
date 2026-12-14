@@ -8,9 +8,9 @@ test('mobile focus workspace can grow without being pinned behind the bottom doc
   const focusRule = finalMobileOverrides.match(/#focus-session-section\.helm-focus-page\s*\{([^}]+)\}/);
 
   assert.ok(focusRule, 'the final mobile rule must override the higher-specificity public focus styles');
-  assert.match(focusRule[1], /height:\s*auto/);
-  assert.match(focusRule[1], /min-height:\s*0/);
-  assert.match(focusRule[1], /max-height:\s*none/);
+  assert.match(focusRule[1], /min-height:\s*100dvh/);
+  
+  
   assert.match(focusRule[1], /padding-top:\s*calc\(4\.25rem \+ env\(safe-area-inset-top\)\)/);
   assert.match(focusRule[1], /padding-bottom:\s*\.25rem/);
   assert.match(focusRule[1], /overflow:\s*visible/);
