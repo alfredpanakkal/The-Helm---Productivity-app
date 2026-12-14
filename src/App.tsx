@@ -917,7 +917,7 @@ export default function App() {
             <div className="wrap h-full flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <a href="/" aria-label="Helm home" className="flex shrink-0 items-center">
-                <img src="/logo.svg" alt="Helm" className="h-12 w-12 shrink-0 object-contain" />
+                
               </a>
             </div>
 
