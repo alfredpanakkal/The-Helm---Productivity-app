@@ -26,71 +26,120 @@ export default function ModalDialog({
   onCancel,
   theme
 }: ModalDialogProps) {
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+  const styles = THEME_MAP[theme] || THEME_MAP.light;
+  const onCancelRef = React.useRef(onCancel);
+
+  React.useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    const getFocusable = () => dialog?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    );
+    getFocusable()?.[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCancelRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (!focusable?.length) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus();
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  const styles = THEME_MAP[theme] || THEME_MAP.dark;
-
-  // Icon selector based on type
   const getIcon = () => {
     switch (type) {
       case 'confirm':
-        return <HelpCircle className="w-6 h-6 text-indigo-500 shrink-0" />;
+        return <HelpCircle className="w-6 h-6 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />;
       case 'warn':
-        return <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0" />;
+        return <AlertTriangle className="w-6 h-6 text-amber-500 shrink-0" aria-hidden="true" />;
       case 'success':
-        return <CheckCircle className="w-6 h-6 text-emerald-500 shrink-0" />;
+        return <CheckCircle className="w-6 h-6 text-emerald-500 shrink-0" aria-hidden="true" />;
       default:
-        return <Info className="w-6 h-6 text-blue-500 shrink-0" />;
+        return <Info className="w-6 h-6 text-blue-500 shrink-0" aria-hidden="true" />;
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-      <div 
+      <div
+        ref={dialogRef}
         id="modal-dialog-container"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-dialog-title"
+        aria-describedby="modal-dialog-message"
+        tabIndex={-1}
         className={`w-full max-w-sm rounded-2xl p-6 ${styles.cardBg} border ${styles.border} shadow-2xl relative animate-scale-up`}
       >
-        {/* Close Button */}
         <button
+          type="button"
           onClick={onCancel}
-          className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-neutral-500/10 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--card-bg-hover)] transition-colors cursor-pointer"
           aria-label="Close dialog"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        {/* Content */}
         <div className="flex items-start gap-4 mt-2">
-          <div className="p-2.5 rounded-xl bg-neutral-500/5">
+          <div className="p-2.5 rounded-xl bg-[var(--input-bg)]">
             {getIcon()}
           </div>
-          <div className="space-y-1.5 flex-1">
-            <h3 className={`text-sm font-bold tracking-tight ${styles.textPrimary}`}>
+          <div className="space-y-1.5 flex-1 min-w-0">
+            <h3 id="modal-dialog-title" className={`text-sm font-bold tracking-tight ${styles.textPrimary}`}>
               {title}
             </h3>
-            <p className={`text-xs ${styles.textSecondary} leading-relaxed font-normal`}>
+            <p id="modal-dialog-message" className={`text-sm ${styles.textSecondary} leading-relaxed font-normal`}>
               {message}
             </p>
           </div>
         </div>
 
-        {/* Footer Actions with large touch targets (WCAG 2.2 compliant) */}
-        <div className="flex items-center gap-3 mt-6 justify-end">
+        <div className="flex flex-wrap items-center gap-3 mt-6 justify-end">
           {type === 'confirm' || type === 'warn' ? (
             <>
               <button
                 id="btn-dialog-cancel"
+                type="button"
                 onClick={onCancel}
-                className="px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-500 hover:text-neutral-800 dark:hover:text-white transition-all cursor-pointer min-h-[40px] px-5"
+                className="px-4 rounded-lg border border-[var(--card-border)] text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--card-bg-hover)] transition-colors cursor-pointer min-h-11"
               >
                 {cancelLabel}
               </button>
               <button
                 id="btn-dialog-confirm"
+                type="button"
                 onClick={onConfirm}
-                className={`px-4 py-2.5 rounded-xl text-xs font-semibold text-white transition-all cursor-pointer min-h-[40px] px-5 ${
-                  type === 'warn' ? 'bg-red-500 hover:bg-red-600' : 'bg-indigo-500 hover:bg-indigo-600'
-                }`}
+                className={`px-4 rounded-lg text-sm font-semibold transition-colors cursor-pointer min-h-11 ${type === 'warn' ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-foreground)]'}`}
               >
                 {confirmLabel}
               </button>
@@ -98,8 +147,9 @@ export default function ModalDialog({
           ) : (
             <button
               id="btn-dialog-ok"
+              type="button"
               onClick={onConfirm}
-              className="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-xs font-semibold text-white transition-all cursor-pointer min-h-[40px]"
+              className="px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-sm font-semibold text-[var(--accent-foreground)] transition-colors cursor-pointer min-h-11"
             >
               Okay
             </button>

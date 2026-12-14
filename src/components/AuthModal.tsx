@@ -29,6 +29,41 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
   const [error, setError] = React.useState('');
   const [success, setSuccess] = React.useState('');
   const [loading, setLoading] = React.useState(false);
+  const modalRef = React.useRef<HTMLDivElement>(null);
+  const onCloseRef = React.useRef(onClose);
+
+  React.useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const modal = modalRef.current;
+    const getFocusable = () => modal?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    );
+    getFocusable()?.[0]?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (!focusable?.length) { event.preventDefault(); modal?.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -81,26 +116,33 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
       <div 
+        ref={modalRef}
         id="auth-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        tabIndex={-1}
         className={`w-full max-w-md overflow-hidden rounded-3xl ${styles.cardBg} ${styles.glowEffect} relative`}
       >
         {/* Header decoration banner */}
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-800 p-6 text-center relative">
+        <div className="bg-[var(--accent-primary)] p-6 text-center relative">
           <button 
+            type="button"
+            aria-label="Close account dialog"
             onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 rounded-full bg-black/20 text-indigo-200 hover:text-white transition-colors cursor-pointer"
+            className="absolute top-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/20 text-[var(--accent-foreground)]/80 hover:text-[var(--accent-foreground)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
           
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white mb-3 shadow-inner">
-            <LockKeyhole className="w-6 h-6 text-indigo-100" />
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-[var(--accent-foreground)] mb-3 shadow-inner">
+            <LockKeyhole className="w-6 h-6 text-[var(--accent-foreground)]" />
           </div>
           
-          <h3 className="text-lg font-bold font-display text-white">
+          <h3 id="auth-modal-title" className="text-lg font-bold text-[var(--accent-foreground)]">
             {currentUser ? 'Cloud Active Account' : 'Connect Focus Cloud'}
           </h3>
-          <p className="text-xs text-indigo-100/80 mt-1 max-w-xs mx-auto">
+          <p className="text-xs text-[var(--accent-foreground)]/85 mt-1 max-w-xs mx-auto">
             {currentUser ? 'Your sessions, tasks, and analytics are safely backup-synced.' : 'Sign in to seamlessly sync focus statistics and tasks across all devices.'}
           </p>
         </div>
@@ -126,7 +168,7 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
             // SIGNED IN PANEL
             <div className="space-y-5 text-center">
               <div className={`p-4 bg-black/5 dark:bg-black/30 rounded-2xl border ${styles.border} flex flex-col items-center`}>
-                <div className="w-14 h-14 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-lg border border-indigo-500/30 mb-2">
+                <div className="w-14 h-14 rounded-full bg-[var(--accent-light-bg)] text-[var(--accent-light)] flex items-center justify-center font-bold text-lg border border-[var(--card-border)] mb-2">
                   {currentUser.photoURL ? (
                     <img src={currentUser.photoURL} alt="avatar" className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
                   ) : (
@@ -162,9 +204,9 @@ export default function AuthModal({ isOpen, onClose, currentUser, theme }: AuthM
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-foreground)] font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
-                <Chrome className="w-4.5 h-4.5 text-white fill-current" />
+                <Chrome className="w-4.5 h-4.5 text-[var(--accent-foreground)] fill-current" />
                 <span>Continue with Google Account</span>
               </button>
 

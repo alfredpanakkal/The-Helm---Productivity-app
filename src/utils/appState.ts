@@ -4,6 +4,7 @@
  */
 
 import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats } from '../types';
+import { normalizeThemePreference } from './themeUtils';
 
 // Helper to get formatted dates
 const getPastDate = (daysAgo: number): string => {
@@ -97,7 +98,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoStartBreaks: false,
   autoStartPomodoros: false,
   activeTheme: 'system',
-  activeFont: 'geist',
+  activeFont: 'inter',
   volumeMaster: 80,
   volumeRain: 0,
   volumeForest: 0,
@@ -144,7 +145,12 @@ export const loadState = (): AppState => {
         habits: parsed.habits || INITIAL_HABITS,
         sessions: parsed.sessions || INITIAL_SESSIONS,
         achievements: parsed.achievements || INITIAL_ACHIEVEMENTS,
-        settings: parsed.settings || DEFAULT_SETTINGS,
+        settings: {
+          ...DEFAULT_SETTINGS,
+          ...(parsed.settings || {}),
+          activeTheme: normalizeThemePreference(parsed.settings?.activeTheme),
+          activeFont: 'inter',
+        },
         stats: parsed.stats || DEFAULT_STATS,
       };
     }

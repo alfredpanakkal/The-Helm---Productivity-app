@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const source = join(process.cwd(), '.agents/skills/design-taste-frontend/assets/moments');
+const source = join(process.cwd(), '.agents/vendor/taste-skill/skills/taste-skill/assets/moments');
 const destination = join(process.cwd(), 'public/assets/moments');
 const files = [
   'moments.js',

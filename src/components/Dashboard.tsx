@@ -21,6 +21,7 @@ import { Task, Project, TimerMode, AppTheme } from '../types';
 import { audioEngine } from '../utils/AudioEngine';
 import MusicPlayer from './MusicPlayer';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { getNextSuggestionIndex } from '../utils/taskPicker';
 
 interface DashboardProps {
   theme: AppTheme;
@@ -129,12 +130,24 @@ export default function Dashboard({
   const [taskInputText, setTaskInputText] = React.useState<string>('');
   const [selectedPreset, setSelectedPreset] = React.useState('custom');
   const [showSuggestions, setShowSuggestions] = React.useState<boolean>(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = React.useState(-1);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const matchingTasks = tasks.filter(task =>
+    task.status !== 'done' && task.name.toLowerCase().includes(taskInputText.toLowerCase())
+  );
+  const showCreateTaskOption = Boolean(taskInputText.trim());
+  const suggestionCount = matchingTasks.length + Number(showCreateTaskOption);
+  const activeSuggestionId = activeSuggestionIndex < 0
+    ? undefined
+    : showCreateTaskOption && activeSuggestionIndex === 0
+      ? 'focus-task-option-create'
+      : `focus-task-option-${activeSuggestionIndex}`;
 
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setShowSuggestions(false);
+        setActiveSuggestionIndex(-1);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -164,7 +177,15 @@ export default function Dashboard({
     setSelectedTaskId(newTaskId);
     setTaskInputText('');
     setShowSuggestions(false);
+    setActiveSuggestionIndex(-1);
     audioEngine.playAlert('click');
+  };
+
+  const handleSelectTask = (taskId: string) => {
+    setSelectedTaskId(taskId);
+    setTaskInputText('');
+    setShowSuggestions(false);
+    setActiveSuggestionIndex(-1);
   };
 
   const handleCreatePresetTask = (name: string, estimatedPomodoros: number = 2) => {
@@ -334,13 +355,56 @@ export default function Dashboard({
                     onChange={(e) => {
                       setTaskInputText(e.target.value);
                       setShowSuggestions(true);
+                      setActiveSuggestionIndex(-1);
                     }}
-                    onFocus={() => setShowSuggestions(true)}
+                    onFocus={() => {
+                      setShowSuggestions(true);
+                      setActiveSuggestionIndex(-1);
+                    }}
+                    role="combobox"
                     aria-label="Choose or create a focus task"
+                    aria-autocomplete="list"
+                    aria-haspopup="listbox"
+                    aria-expanded={showSuggestions}
+                    aria-controls={showSuggestions ? "focus-task-suggestions" : undefined}
+                    aria-activedescendant={showSuggestions ? activeSuggestionId : undefined}
                     placeholder="Choose or create a task"
                     className="w-full min-h-[44px] bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape' && showSuggestions) {
+                        event.preventDefault();
+                        setShowSuggestions(false);
+                        setActiveSuggestionIndex(-1);
+                        return;
+                      }
+
+                      if (
+                        showSuggestions &&
+                        (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End')
+                      ) {
+                        if (suggestionCount === 0) return;
+                        event.preventDefault();
+                        const navigationKey = event.key;
+                        setActiveSuggestionIndex(current =>
+                          getNextSuggestionIndex(current, navigationKey, suggestionCount)
+                        );
+                        return;
+                      }
+
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        if (activeSuggestionIndex >= 0) {
+                          if (showCreateTaskOption && activeSuggestionIndex === 0) {
+                            handleCreateQuickTask();
+                            return;
+                          }
+                          const taskIndex = activeSuggestionIndex - Number(showCreateTaskOption);
+                          const selectedTask = matchingTasks[taskIndex];
+                          if (selectedTask) {
+                            handleSelectTask(selectedTask.id);
+                            return;
+                          }
+                        }
                         handleCreateQuickTask();
                       }
                     }}
@@ -359,7 +423,10 @@ export default function Dashboard({
                     type="button"
                     aria-label={showSuggestions ? "Hide task suggestions" : "Show task suggestions"}
                     aria-expanded={showSuggestions}
-                    onClick={() => setShowSuggestions(!showSuggestions)}
+                    onClick={() => {
+                      setShowSuggestions(!showSuggestions);
+                      setActiveSuggestionIndex(-1);
+                    }}
                     className="touch-target min-w-[44px] rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"
                   >
                     <ChevronDown className="w-3.5 h-3.5" />
@@ -368,9 +435,20 @@ export default function Dashboard({
                 
                 {/* Dropdown suggestions */}
                 {showSuggestions && (
-                  <div className="absolute z-30 left-0 right-0 mt-2 max-h-52 overflow-y-auto tactile-card bg-[var(--card-bg)] text-left text-xs divide-y divide-[var(--input-border)]">
-                    {taskInputText.trim() && (
+                  <div
+                    id="focus-task-suggestions"
+                    role="listbox"
+                    aria-label="Task suggestions"
+                    className="absolute z-30 left-0 right-0 mt-2 max-h-52 overflow-y-auto tactile-card bg-[var(--card-bg)] text-left text-xs divide-y divide-[var(--input-border)]"
+                  >
+                    {showCreateTaskOption && (
                       <button
+                        id="focus-task-option-create"
+                        type="button"
+                        role="option"
+                        aria-selected={activeSuggestionIndex === 0}
+                        tabIndex={-1}
+                        onMouseMove={() => setActiveSuggestionIndex(0)}
                         onClick={handleCreateQuickTask}
                         className="w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-[var(--text-primary)] font-medium flex items-center gap-2 transition-colors cursor-pointer text-left"
                       >
@@ -378,36 +456,37 @@ export default function Dashboard({
                         <span>Create & select task: <strong className="text-[var(--text-primary)]">"{taskInputText.trim()}"</strong></span>
                       </button>
                     )}
-                    
-                    {tasks.filter(t => t.status !== 'done' && t.name.toLowerCase().includes(taskInputText.toLowerCase())).length > 0 ? (
-                      tasks
-                        .filter(t => t.status !== 'done' && t.name.toLowerCase().includes(taskInputText.toLowerCase()))
-                        .map(task => {
-                          const proj = projects.find(p => p.id === task.projectId);
-                          return (
-                            <button
-                              key={task.id}
-                              onClick={() => {
-                                setSelectedTaskId(task.id);
-                                setTaskInputText('');
-                                setShowSuggestions(false);
-                              }}
-                              className="w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-[var(--text-primary)] transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
-                            >
-                              <div className="flex items-center gap-2 truncate">
-                                <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[var(--text-secondary)]" />
-                                <span className="truncate font-medium">{task.name}</span>
-                              </div>
-                              <div className="flex items-center gap-1.5 shrink-0 text-[var(--text-secondary)] text-[10px] font-mono">
-                                {proj && <span className="px-1.5 py-0.5 rounded-full bg-[var(--input-bg)] text-[var(--text-primary)] truncate max-w-24">{proj.name}</span>}
-                                <span>{task.actualPomodoros}/{task.estimatedPomodoros}</span>
-                              </div>
-                            </button>
-                          );
-                        })
+
+                    {matchingTasks.length > 0 ? (
+                      matchingTasks.map((task, index) => {
+                        const proj = projects.find(p => p.id === task.projectId);
+                        const optionIndex = index + Number(showCreateTaskOption);
+                        return (
+                          <button
+                            key={task.id}
+                            id={`focus-task-option-${optionIndex}`}
+                            type="button"
+                            role="option"
+                            aria-selected={activeSuggestionIndex === optionIndex}
+                            tabIndex={-1}
+                            onMouseMove={() => setActiveSuggestionIndex(optionIndex)}
+                            onClick={() => handleSelectTask(task.id)}
+                            className="w-full px-4 py-2.5 hover:bg-[var(--input-bg)] text-[var(--text-primary)] transition-colors flex items-center justify-between gap-2 cursor-pointer text-left"
+                          >
+                            <div className="flex items-center gap-2 truncate">
+                              <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[var(--text-secondary)]" />
+                              <span className="truncate font-medium">{task.name}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0 text-[var(--text-secondary)] text-[10px] font-mono">
+                              {proj && <span className="px-1.5 py-0.5 rounded-full bg-[var(--input-bg)] text-[var(--text-primary)] truncate max-w-24">{proj.name}</span>}
+                              <span>{task.actualPomodoros}/{task.estimatedPomodoros}</span>
+                            </div>
+                          </button>
+                        );
+                      })
                     ) : (
-                      !taskInputText.trim() && (
-                        <div className="px-4 py-3 text-[var(--text-secondary)] italic text-center font-mono">
+                      !showCreateTaskOption && (
+                        <div role="option" aria-disabled="true" aria-selected="false" className="px-4 py-3 text-[var(--text-secondary)] italic text-center font-mono">
                           No active tasks found. Type to start a new one!
                         </div>
                       )

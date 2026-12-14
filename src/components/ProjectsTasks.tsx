@@ -124,7 +124,7 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
             <option value="">No project</option>
             {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
           </select>
-          <button type="submit" disabled={!taskName.trim()} className="touch-target rounded-lg bg-[var(--accent-primary)] px-4 text-sm font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={!taskName.trim()} className="touch-target rounded-lg bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--accent-foreground)] disabled:opacity-50">
             <Plus className="mr-1.5 h-4 w-4" /> Add task
           </button>
         </form>
@@ -168,8 +168,8 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
                   {editingTaskId === task.id ? (
                     <form onSubmit={event => { event.preventDefault(); saveTaskEdit(task.id); }} className="flex gap-2">
                       <label className="sr-only" htmlFor={`edit-task-${task.id}`}>Edit task name</label>
-                      <input id={`edit-task-${task.id}`} autoFocus value={editingTaskName} onChange={event => setEditingTaskName(event.target.value)} maxLength={120} className="tactile-input min-h-10 min-w-0 flex-1 px-2 text-sm" />
-                      <button type="submit" aria-label="Save task" className="touch-target w-9 text-[var(--accent-primary)]"><Save className="mx-auto h-4 w-4" /></button>
+                      <input id={`edit-task-${task.id}`} autoFocus value={editingTaskName} onChange={event => setEditingTaskName(event.target.value)} maxLength={120} className="tactile-input min-h-11 min-w-0 flex-1 px-2 text-sm" />
+                      <button type="submit" aria-label="Save task" className="touch-target w-11 text-[var(--accent-primary)]"><Save className="mx-auto h-4 w-4" /></button>
                       <button type="button" aria-label="Cancel edit" onClick={() => setEditingTaskId(null)} className="touch-target w-9 text-[var(--text-secondary)]"><X className="mx-auto h-4 w-4" /></button>
                     </form>
                   ) : (
@@ -211,7 +211,7 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
             maxLength={60}
             className="tactile-input min-h-11 min-w-0 flex-1 px-3 text-sm text-[var(--text-primary)]"
           />
-          <button type="submit" disabled={!projectName.trim()} aria-label="Add project" className="touch-target w-10 rounded-lg bg-[var(--accent-primary)] text-white disabled:opacity-50">
+          <button type="submit" disabled={!projectName.trim()} aria-label="Add project" className="touch-target w-11 rounded-lg bg-[var(--accent-primary)] text-[var(--accent-foreground)] disabled:opacity-50">
             <Plus className="mx-auto h-4 w-4" />
           </button>
         </form>

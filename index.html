@@ -14,7 +14,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="The Helm is a Pomodoro timer and task manager for focused work, project planning and optional focus soundscapes." />
@@ -44,7 +44,27 @@
     <meta name="googlebot" content="index, follow" />
     <meta name="google-site-verification" content="4s1bay3OXeqPzy-WaYKfv2LY-w2k6R0A1wUMsyEvb-8" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#FAFAF7" />
+      <script>
+      (() => {
+        let preference = 'system';
+        try {
+          const saved = localStorage.getItem('pomodoro_pro_state_v1');
+          if (saved) preference = JSON.parse(saved)?.settings?.activeTheme ?? 'system';
+        } catch {
+          // Use the operating-system preference when saved state is unavailable.
+        }
+        const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+        const isDarkPreference = preference === 'dark' || preference === 'amoled';
+        const isLightPreference = ['light', 'slate', 'emerald', 'indigo', 'sand'].includes(preference);
+        const theme = isDarkPreference ? 'dark' : isLightPreference ? 'light' : (systemDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.dataset.font = 'inter';
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0E1210' : '#FAFAF7');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

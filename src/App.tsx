@@ -25,7 +25,7 @@ import {
 
 import { AppState, Project, Task, Habit, FocusSession, Achievement, AppSettings, UserStats, TimerMode, AppTheme } from './types';
 import { loadState, saveState, getCleanState } from './utils/appState';
-import { THEME_MAP } from './utils/themeUtils';
+import { THEME_MAP, normalizeThemePreference, resolveActiveTheme } from './utils/themeUtils';
 import { audioEngine } from './utils/AudioEngine';
 import { getNextFocusRound } from './utils/timerCycle';
 
@@ -306,7 +306,12 @@ export default function App() {
               setHabits(parsedState.habits || []);
               setSessions(parsedState.sessions || []);
               setAchievements(parsedState.achievements || []);
-              setSettings(parsedState.settings || settings);
+              setSettings({
+                ...settings,
+                ...(parsedState.settings || {}),
+                activeTheme: normalizeThemePreference(parsedState.settings?.activeTheme),
+                activeFont: 'inter',
+              });
               setStats(parsedState.stats || stats);
             }
             
@@ -844,11 +849,16 @@ export default function App() {
     setHabits(newState.habits);
     setSessions(newState.sessions);
     setAchievements(newState.achievements);
-    setSettings(newState.settings);
+    const importedSettings: AppSettings = {
+      ...newState.settings,
+      activeTheme: normalizeThemePreference(newState.settings?.activeTheme),
+      activeFont: 'inter',
+    };
+    setSettings(importedSettings);
     setStats(newState.stats);
     
     // Save to localStorage
-    saveState(newState);
+    saveState({ ...newState, settings: importedSettings });
   };
 
   // Compile export state
@@ -865,17 +875,14 @@ export default function App() {
   };
 
   // Grab active theme & font styles safely according to Helm UI guidelines
-  const activeTheme: AppTheme = settings.activeTheme === 'system'
-    ? (systemTheme === 'dark' ? 'dark' : 'slate')
-    : settings.activeTheme === 'dark' || settings.activeTheme === 'amoled'
-      ? 'dark'
-      : 'slate';
-
-  const activeFont = 'geist';
+  const activeTheme: AppTheme = resolveActiveTheme(settings.activeTheme, systemTheme);
+  const activeFont = 'inter';
 
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', activeTheme);
+    document.documentElement.classList.toggle('dark', activeTheme === 'dark');
     document.documentElement.setAttribute('data-font', activeFont);
+    document.documentElement.style.colorScheme = activeTheme;
   }, [activeTheme, activeFont]);
 
   const styles = THEME_MAP[activeTheme] || THEME_MAP['slate'];

@@ -33,28 +33,24 @@ jobs:
         with:
           chrome-version: stable
 
-      - name: Deal software art direction and a focused moment
+      - name: Deal one focused moment (Helm tokens remain canonical)
         run: |
           mkdir -p .taste-skill
-          node .agents/skills/design-taste-frontend/scripts/start.mjs deal \
-            --page software --trade saas --types-only --history .taste-skill/history.json
-          node .agents/skills/design-taste-frontend/scripts/start.mjs css \
-            --page software --palette white-link-blue --type geist --radius soft --history .taste-skill/history.json
-          node .agents/skills/design-taste-frontend/scripts/moments.mjs pick \
+          node .agents/vendor/taste-skill/skills/taste-skill/scripts/moments.mjs pick \
             --page software --count 1 --seed helm-productivity-2026-12-02 \
             --kind text --fits section,statement --json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci 2>&1 | tee install.log
 
-      - name: Run analytics tests
-        run: npm run test:analytics
+      - name: Run unit and theme tests
+        run: npm test 2>&1 | tee test.log
 
       - name: Typecheck
-        run: npm run lint
+        run: npm run lint 2>&1 | tee typecheck.log
 
       - name: Build production bundle
-        run: npm run build
+        run: npm run build 2>&1 | tee build.log
 
       - name: Start production preview
         run: |
@@ -70,7 +66,7 @@ jobs:
 
       - name: Arm taste-skill finish gate
         run: |
-          node .agents/skills/design-taste-frontend/scripts/gate.mjs \
+          node .agents/vendor/taste-skill/skills/taste-skill/scripts/gate.mjs \
             --start http://127.0.0.1:4173/ \
             --kind software \
             --category "Pomodoro timer and task manager" \
@@ -81,7 +77,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          node .agents/skills/design-taste-frontend/scripts/consistency.mjs \
+          node .agents/vendor/taste-skill/skills/taste-skill/scripts/consistency.mjs \
             http://127.0.0.1:4173/ \
             --page software \
             --category "Pomodoro timer and task manager" \
@@ -134,7 +130,7 @@ jobs:
             consistency_status=$?
           fi
 
-          node .agents/skills/design-taste-frontend/scripts/gate.mjs \
+          node .agents/vendor/taste-skill/skills/taste-skill/scripts/gate.mjs \
             http://127.0.0.1:4173/ \
             --kind software \
             --category "Pomodoro timer and task manager" \
@@ -152,6 +148,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: taste-skill-reports
-          path: .taste-skill/
+          path: |
+            .taste-skill/
+            *.log
           if-no-files-found: ignore
           include-hidden-files: true

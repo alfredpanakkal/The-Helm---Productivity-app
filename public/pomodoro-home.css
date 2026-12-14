@@ -27,14 +27,14 @@
 }
 
 
-/* Focus-screen art direction: quiet white canvas, navy typography and one blue action. */
+/* Focus-screen styling uses the shared Moss theme tokens. */
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) {
-  --focus-ink: #10213d;
-  --focus-muted: #718096;
-  --focus-blue: #0871c7;
-  --focus-blue-hover: #075fa8;
-  --focus-ring: #dce8f3;
-  background: #fff;
+  --focus-ink: var(--text-primary);
+  --focus-muted: var(--text-secondary);
+  --focus-blue: var(--accent-primary);
+  --focus-blue-hover: var(--accent-hover);
+  --focus-ring: var(--accent-light-bg);
+  background: var(--app-bg);
   color: var(--focus-ink);
 }
 
@@ -117,11 +117,11 @@
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details select {
   width: auto;
   min-width: 112px;
-  min-height: 42px;
+  min-height: 44px;
   padding: .55rem 2rem .55rem .9rem;
-  border: 1px solid #e3eaf1;
+  border: 1px solid var(--card-border);
   border-radius: 999px;
-  background: #f7f9fc;
+  background: var(--input-bg);
   color: var(--focus-ink);
   font-size: .82rem;
   font-weight: 650;
@@ -130,7 +130,7 @@
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-details select:focus-visible,
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) button:focus-visible,
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) input:focus-visible {
-  outline: 3px solid rgb(8 113 199 / 24%);
+  outline: 3px solid var(--accent-primary);
   outline-offset: 2px;
 }
 
@@ -146,8 +146,8 @@
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-dial {
   width: clamp(250px, 30vw, 340px);
   height: clamp(250px, 30vw, 340px);
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #edf2f7;
+  background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--card-border);
 }
 
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-timer-dial > svg {
@@ -193,10 +193,10 @@
   border: 1px solid var(--focus-blue);
   border-radius: 999px;
   background: var(--focus-blue);
-  color: #fff;
+  color: var(--accent-foreground);
   font-size: .9rem;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgb(8 113 199 / 18%);
+  box-shadow: none;
 }
 
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-start:hover,
@@ -210,15 +210,15 @@
   width: 48px;
   min-width: 48px;
   min-height: 48px;
-  border: 1px solid #e3eaf1;
+  border: 1px solid var(--card-border);
   border-radius: 50%;
-  background: #fff;
-  color: #52647b;
+  background: var(--card-bg);
+  color: var(--text-secondary);
 }
 
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-reset:hover,
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) #btn-timer-skip:hover {
-  background: #f4f8fc;
+  background: var(--card-bg-hover);
   color: var(--focus-ink);
 }
 
@@ -232,9 +232,9 @@
 
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-task-picker .tactile-card,
 :is(#focus-session-section[data-focus-theme="slate"], #focus-session-section[data-focus-theme="light"]) .helm-task-picker .tactile-input {
-  border: 1px solid #e3eaf1;
+  border: 1px solid var(--card-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--card-bg);
   box-shadow: none;
 }
 

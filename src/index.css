@@ -1,129 +1,70 @@
 @import "tailwindcss" source(none);
 @source "../src";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
-/* ==========================================================
-   THE HELM — GEIST TYPE SYSTEM
-   ========================================================== */
-:root, [data-font="geist"] {
-  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+/* Helm typography: Inter for the interface; system mono only for technical values. */
+:root, [data-font="inter"] {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
-/* Theme: Sheet and biro (default; slate retained as the stored theme key) */
-:root, [data-theme="slate"], [data-theme="light"] {
+/* Shared Moss light theme. Legacy palette keys remain valid CSS aliases during migration. */
+:root, [data-theme="light"], [data-theme="slate"], [data-theme="emerald"], [data-theme="indigo"], [data-theme="sand"] {
   color-scheme: light;
-  /* Taste-skill software palette: Sheet and biro (white, graphite, one blue accent). */
-  --app-bg: #FFFFFF;
-  --card-bg: #F4F4F4;
-  --card-border: #E5E7EB;
+  --app-bg: #FAFAF7;
+  --card-bg: #FFFFFF;
+  --card-bg-hover: #F0F2EE;
+  --card-border: rgb(0 0 0 / 10%);
+  --card-border-hover: rgb(0 0 0 / 16%);
   --card-shadow: none;
   --card-shadow-hover: none;
-  --input-bg: #FFFFFF;
-  --input-border: #D1D5DB;
+  --input-bg: #F0F2EE;
+  --input-border: #89938A;
   --input-shadow: none;
   --btn-shadow: none;
   --btn-pressed-shadow: none;
-  --text-primary: #111111;
-  --text-secondary: #6B6B6B;
-  --accent-primary: #1A4BE0;
-  --accent-hover: #153DB8;
-  --helm-light-green: #E8EDFF;
+  --text-primary: #1D211E;
+  --text-secondary: #5D665F;
+  --accent-primary: #2F6B4F;
+  --accent-foreground: #FFFFFF;
+  --accent-hover: #25583F;
+  --helm-light-green: #DDEFE0;
   --nav-bg: #FFFFFF;
-  --card-bg-hover: #EEEEEE;
-  --card-border-hover: #D1D5DB;
-  --accent-light-bg: #E8EDFF;
-  --accent-light: #1A4BE0;
+  --accent-light-bg: #DDEFE0;
+  --accent-light: #2F6B4F;
   --glow-effect: none;
 }
 
-/* Theme 2: Emerald */
-[data-theme="emerald"] {
-  color-scheme: light;
-  --app-bg: #F2F9F5;
-  --card-bg: #FFFFFF;
-  --card-border: #D1EAE0;
-  --card-shadow: 0 2px 8px rgba(5, 150, 105, 0.04);
-  --card-shadow-hover: 0 4px 12px rgba(5, 150, 105, 0.08);
-  --input-bg: #E6F4ED;
-  --input-border: #D1EAE0;
-  --input-shadow: inset 0 1px 2px rgba(5, 150, 105, 0.04);
-  --btn-shadow: 0 1px 3px rgba(5, 150, 105, 0.08);
-  --btn-pressed-shadow: inset 0 1px 2px rgba(5, 150, 105, 0.12);
-  --text-primary: #064E3B;
-  --text-secondary: #047857;
-  --accent-primary: #059669;
-  --accent-hover: #046C4E;
-  --helm-light-green: #D1FAE5;
-}
-
-/* Theme 3: Indigo */
-[data-theme="indigo"] {
-  color-scheme: light;
-  --app-bg: #F8F9FC;
-  --card-bg: #FFFFFF;
-  --card-border: #E0E7FF;
-  --card-shadow: 0 2px 8px rgba(79, 70, 229, 0.04);
-  --card-shadow-hover: 0 4px 12px rgba(79, 70, 229, 0.08);
-  --input-bg: #EEF2FF;
-  --input-border: #E0E7FF;
-  --input-shadow: inset 0 1px 2px rgba(79, 70, 229, 0.04);
-  --btn-shadow: 0 1px 3px rgba(79, 70, 229, 0.08);
-  --btn-pressed-shadow: inset 0 1px 2px rgba(79, 70, 229, 0.12);
-  --text-primary: #1E1B4B;
-  --text-secondary: #4338CA;
-  --accent-primary: #4F46E5;
-  --accent-hover: #3730A3;
-  --helm-light-green: #E0E7FF;
-}
-
-/* Theme 4: Warm Sand */
-[data-theme="sand"] {
-  color-scheme: light;
-  --app-bg: #FAF8F5;
-  --card-bg: #FFFFFF;
-  --card-border: #E8E0D2;
-  --card-shadow: 0 2px 8px rgba(120, 53, 15, 0.04);
-  --card-shadow-hover: 0 4px 12px rgba(120, 53, 15, 0.08);
-  --input-bg: #F4EFE6;
-  --input-border: #E8E0D2;
-  --input-shadow: inset 0 1px 2px rgba(120, 53, 15, 0.04);
-  --btn-shadow: 0 1px 3px rgba(120, 53, 15, 0.08);
-  --btn-pressed-shadow: inset 0 1px 2px rgba(120, 53, 15, 0.12);
-  --text-primary: #1C1917;
-  --text-secondary: #78716C;
-  --accent-primary: #15803D;
-  --accent-hover: #166534;
-  --helm-light-green: #DCFCE7;
-}
-
-/* Theme 5: Dark Night */
+/* Shared Moss dark theme. */
 [data-theme="dark"], [data-theme="amoled"] {
   color-scheme: dark;
-  --app-bg: #111827;
-  --card-bg: #1F2937;
-  --card-border: #374151;
+  --app-bg: #0E1210;
+  --card-bg: #151A17;
+  --card-bg-hover: #1B211E;
+  --card-border: rgb(255 255 255 / 8%);
+  --card-border-hover: rgb(255 255 255 / 14%);
   --card-shadow: none;
   --card-shadow-hover: none;
-  --input-bg: #111827;
-  --input-border: #4B5563;
+  --input-bg: #1B211E;
+  --input-border: #667268;
   --input-shadow: none;
   --btn-shadow: none;
   --btn-pressed-shadow: none;
-  --text-primary: #F9FAFB;
-  --text-secondary: #9CA3AF;
-  --accent-primary: #315CC5;
-  --accent-hover: #274CA8;
-  --helm-light-green: #1E2B48;
-  --nav-bg: #111827;
-  --card-bg-hover: #273548;
-  --card-border-hover: #4B5563;
-  --accent-light-bg: #1E2B48;
-  --accent-light: #AFC4FF;
+  --text-primary: #E9EDE9;
+  --text-secondary: #9FA69F;
+  --accent-primary: #8FCBA8;
+  --accent-foreground: #0E1210;
+  --accent-hover: #B7E2C9;
+  --helm-light-green: #1C2A22;
+  --nav-bg: #151A17;
+  --accent-light-bg: #1C2A22;
+  --accent-light: #B7E2C9;
   --glow-effect: none;
 }
 
@@ -214,7 +155,7 @@ input[type="range"]::-moz-range-thumb {
   color: var(--text-primary);
   font-weight: 600;
   transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .neu-btn:hover, .tactile-btn:hover {
@@ -234,9 +175,9 @@ input[type="range"]::-moz-range-thumb {
   background-color: var(--accent-primary);
   border: 1px solid transparent;
   box-shadow: none;
-  color: #ffffff;
+  color: var(--accent-foreground);
   font-weight: 600;
-  min-height: 40px;
+  min-height: 44px;
   transition: background-color 150ms ease, transform 150ms ease;
 }
 
@@ -399,8 +340,8 @@ input[type="range"]::-moz-range-thumb {
 
 .tactile-btn {
   box-sizing: border-box;
-  min-height: 40px;
-  height: 40px;
+  min-height: 44px;
+  height: 44px;
   padding-block: 0;
 }
 
@@ -409,6 +350,11 @@ input[type="range"]::-moz-range-thumb {
   min-height: 44px;
   height: 44px;
   padding-block: 0;
+}
+
+/* Form controls and buttons keep the shared 44px minimum target. */
+:where(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]), textarea) {
+  min-height: 44px;
 }
 
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
@@ -426,7 +372,7 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   padding: 0 1rem;
   background: var(--accent-primary);
-  color: #fff;
+  color: var(--accent-foreground);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -657,6 +603,7 @@ header .wrap > div:first-child > div:first-child > svg {
 .touch-target {
   display: inline-flex;
   min-height: 44px;
+  min-width: 44px;
   height: 44px;
   align-items: center;
   justify-content: center;
@@ -695,7 +642,7 @@ header .wrap > div:first-child > div:first-child > svg {
 .helm-timer-dial{width:clamp(220px,23vw,320px);height:clamp(220px,23vw,320px);border-radius:50%;background:var(--app-bg);box-shadow:inset 0 0 0 1px var(--card-border)}
 .helm-timer-dial>svg{padding:.45rem!important}
 .helm-timer-dial>div{gap:.65rem}
-#digital-clock-display{font-family:var(--font-sans);font-size:clamp(3.25rem,6vw,5rem);font-weight:760;letter-spacing:-.075em;line-height:.98}
+#digital-clock-display{font-family:var(--font-sans);font-size:clamp(3.25rem,6vw,5rem);font-weight:760;letter-spacing:-.075em;line-height:.98;font-variant-numeric:tabular-nums;}
 .helm-timer-round{margin-top:.25rem;color:var(--text-secondary);font-size:.82rem;font-weight:650;letter-spacing:.045em}
 .helm-timer-dots{display:flex;align-items:center;justify-content:center;gap:.55rem;margin-top:.65rem}
 .helm-timer-dots span{width:.65rem;height:.65rem;border-radius:50%;background:var(--input-border)}
@@ -826,7 +773,7 @@ header .wrap > div:first-child > div:first-child > svg {
 }
 .helm-wave path { vector-effect: non-scaling-stroke; }
 .wave-front { stroke: var(--accent-primary); stroke-width: 2.25; }
-.wave-back { stroke: #60a5fa; stroke-width: 1.75; opacity: .55; }
+.wave-back { stroke: var(--text-secondary); stroke-width: 1.75; opacity: .55; }
 .helm-wave-box.is-playing .helm-wave {
   transform: translate3d(0,0,0) scaleY(var(--helm-wave-scale, .82));
 }
@@ -868,12 +815,12 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-timer-details > div:first-child { margin: 0; gap: .35rem; }
   .helm-timer-details > div:first-child > span { display: none; }
   .helm-timer-details > div:first-child > div { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
-  .helm-timer-details select { height: 40px; min-height: 40px; }
+  .helm-timer-details select { height: 44px; min-height: 44px; }
   .helm-task-picker { margin-bottom: 0; }
   .helm-task-picker > label { display: none; }
   .helm-task-picker .tactile-card { min-height: 42px; padding-block: .35rem; }
-  .helm-task-picker input { min-height: 40px; }
-  .helm-sound-trigger { min-height: 38px; padding-inline: .8rem; font-size: .78rem; }
+  .helm-task-picker input { min-height: 44px; }
+  .helm-sound-trigger { min-height: 44px; padding-inline: .8rem; font-size: .78rem; }
   .helm-timer-dial { width: min(52vw, 218px); height: min(52vw, 218px); }
   .helm-timer-dial #digital-clock-display { font-size: clamp(2.4rem, 11vw, 3.4rem); }
   .helm-timer-round { display: none; }
@@ -1045,11 +992,13 @@ header .wrap > div:first-child > div:first-child > svg {
   .helm-timer-dial { width: 224px; height: 224px; }
 }
 @media (max-width: 767px) {
-  .helm-focus-page {
-    height: calc(100dvh - 44px - env(safe-area-inset-bottom));
+  #focus-session-section.helm-focus-page {
+    box-sizing: border-box;
+    height: auto;
     min-height: 0;
-    max-height: calc(100dvh - 44px - env(safe-area-inset-bottom));
-    padding: calc(4.25rem + env(safe-area-inset-top)) 0 .25rem;
+    max-height: none;
+    padding-top: calc(4.25rem + env(safe-area-inset-top));
+    padding-bottom: .25rem;
     overflow: visible;
   }
   .helm-focus-page > .wrap {
@@ -1072,10 +1021,5 @@ header .wrap > div:first-child > div:first-child > svg {
     margin-left: -10px !important;
     margin-right: -10px !important;
   }
-}
-
-@media (max-width: 767px) {
-  #focus-session-section.helm-focus-page {
-    padding-bottom: .25rem;
-  }
+  #app-main { padding-bottom: calc(45px + env(safe-area-inset-bottom)); }
 }
