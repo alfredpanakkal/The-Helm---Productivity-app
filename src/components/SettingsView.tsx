@@ -156,7 +156,7 @@ export default function SettingsView({
         setDialog({
           isOpen: true,
           title: "Import Error",
-          message: "Invalid Schema check failed. Make sure you upload a genuine Pomodoro Pro backup file. Detail: " + (err instanceof Error ? err.message : String(err)),
+          message: "Invalid Schema check failed. Make sure you upload a valid Helm.Productivity backup file. Detail: " + (err instanceof Error ? err.message : String(err)),
           type: "warn",
           onConfirm: () => setDialog(null)
         });
@@ -183,7 +183,7 @@ export default function SettingsView({
           </div>
 
           <div>
-            <p className="text-sm text-[var(--text-secondary)] mb-3">Choose how The Helm appears on this device.</p>
+            <p className="text-sm text-[var(--text-secondary)] mb-3">Choose how Helm.Productivity appears on this device.</p>
             <div className="grid grid-cols-3 gap-2">
               {HELM_THEMES.map(option => {
                 const isSelected = selectedTheme === option.id;
