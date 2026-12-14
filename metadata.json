@@ -1,5 +1,5 @@
 {
-  "name": "The Helm",
+  "name": "Helm.Productivity",
   "description": "An offline-first professional productivity suite featuring a highly accurate Pomodoro timer, project & task management, interactive Kanban board, habit tracking, focus score analytics, procedural sound synthesizer, and gamified achievements.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
