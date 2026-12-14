@@ -916,10 +916,9 @@ export default function App() {
           <header className="nav absolute top-0 left-0 right-0 h-16 sm:h-20 z-30 bg-[var(--app-bg)] border-b border-[var(--card-border)]">
             <div className="wrap h-full flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <img src="/logo.svg" alt="" aria-hidden="true" className="h-7 w-7 shrink-0 object-contain" />
-                <span className="font-semibold text-base sm:text-lg text-[var(--text-primary)] tracking-tight">Helm.Productivity</span>
-              </div>
+              <a href="/" aria-label="Helm home" className="flex shrink-0 items-center">
+                <img src="/logo.svg" alt="Helm" className="h-12 w-12 shrink-0 object-contain" />
+              </a>
             </div>
 
             {/* Offline and state sync indicators */}
