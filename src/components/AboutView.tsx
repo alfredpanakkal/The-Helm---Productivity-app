@@ -3,7 +3,6 @@ import { AppTheme } from '../types';
 import { THEME_MAP } from '../utils/themeUtils';
 import { db, collection, addDoc } from '../utils/firebase';
 import { 
-  AlertTriangle, 
   Send, 
   User, 
   Users, 
@@ -93,7 +92,7 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
               <div>
                 <div className="flex items-center gap-3 mb-2">
                   <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
-                    The Helm
+                    Helm.Productivity
                   </h1>
                   
                 </div>
@@ -198,9 +197,9 @@ export default function AboutView({ theme, currentUser, onAuthClick }: AboutView
             
             {/* Footer / Disclaimer inline */}
             <div className={`p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/5 flex gap-3 items-start`}>
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
+              <Info className="w-5 h-5 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-800 dark:text-amber-200/70 leading-relaxed">
-                <strong className="font-semibold text-amber-900 dark:text-amber-500">Navigational Disclaimer:</strong> The Helm is provided for productivity mapping and time management purposes only. It does not replace official medical advice regarding mental fatigue, burnout, or cognitive health. Always prioritize your well-being.
+                <strong className="font-semibold text-amber-900 dark:text-amber-500">About this app:</strong> Helm.Productivity supports focused work through timed sessions, task planning and regular breaks. Adjust your sessions and take breaks in a way that works for you.
               </p>
             </div>
             
