@@ -175,7 +175,7 @@ export default function ProjectsTasks({ theme, projects, tasks, setProjects, set
                   ) : (
                     <p className={`truncate text-sm font-medium ${completed ? 'line-through text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}>{task.name}</p>
                   )}
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{project?.name || 'No project'} · {task.actualPomodoros} focus sessions</p>
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{project?.name || 'No project'} · {task.actualPomodoros}/{task.estimatedPomodoros} focus sessions</p>
                 </div>
                 {editingTaskId !== task.id && (
                   <button type="button" onClick={() => { setEditingTaskId(task.id); setEditingTaskName(task.name); }} aria-label={`Edit ${task.name}`} className="touch-target w-9 shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
